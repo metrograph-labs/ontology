@@ -261,6 +261,26 @@ export interface KindDef {
    * when it has no type.
    */
   readonly option?: string;
+  /**
+   * The rules across the attributes of the kind. A subkind gets the rules of its parent. The JSON Schema of the kind
+   * shows each rule as `if` and `then`.
+   */
+  readonly requirements?: readonly Requirement[];
+}
+
+/** A value that a requirement compares with an attribute. */
+export type RequirementValue = string | number | boolean | null;
+
+/**
+ * A rule across the attributes of a kind: when each attribute of `when` has its value, each attribute of `then` has
+ * a value. Example: a planned function has a size and an acceptance.
+ */
+export interface Requirement {
+  readonly description: string;
+  /** The attributes and the values that start the rule. */
+  readonly when: Readonly<Record<string, RequirementValue>>;
+  /** The attributes that then have a value. */
+  readonly then: readonly string[];
 }
 
 /**

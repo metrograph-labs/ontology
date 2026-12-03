@@ -30,6 +30,8 @@ The spine is the general part of each registry:
 
 `instance-of` names no kind of particular. An add-on adds its kinds to it with an extension.
 
+The attribute `name` of `entity` is optional. `nameOf(entity)` gives the name, or the id when the entity has no name.
+
 ## Make a registry with an add-on
 
 ```ts
@@ -56,6 +58,23 @@ registry.validateEntity({ id: "lib.book.dune", kind: "book", attrs: { name: "Dun
 ```
 
 `spineRegistry(...addOns)` joins the spine and the add-ons with `composeRegistryInput`. The registry refuses a kind, a relation kind or a facet that two parts declare. An extension can only add kinds to the ends of a relation kind. A narrower relation kind must stay inside the ends of its parent, so an add-on extends the parent too.
+
+## Rules across attributes
+
+A kind can have requirements: when each attribute of `when` has its value, each attribute of `then` has a value. A subkind gets the requirements of its parent.
+
+```ts
+const task = {
+  name: "task",
+  parent: "entity",
+  mode: "occurrent",
+  description: "A task.",
+  attributes: { state: z.enum(["planned", "done"]), due: z.string().optional() },
+  requirements: [{ description: "a planned task has a due date", when: { state: "planned" }, then: ["due"] }],
+};
+```
+
+The registry refuses a requirement that names an attribute that the kind does not have. The JSON Schema of the kind shows each requirement as `if` and `then` in `allOf`.
 
 ## Check entities and edges
 
@@ -89,7 +108,7 @@ const stale = await staleGenerated(registry, "generated"); // [] when the files 
 
 | File | Contents |
 | --- | --- |
-| `duckdb.sql` | The tables `entities` and `edges`, and a view `v_<kind>` with a column for each attribute. A quantity gives a number column and a unit column. |
+| `duckdb.sql` | The tables `entities` and `edges`, and a view `v_<kind>` with a column for each attribute. A quantity gives a number column and a unit column. The envelope columns are `envelope_scope`, `envelope_valid_from`, `envelope_valid_to` and `envelope_observed_at`. |
 | `sqlite.sql` | The tables `entities` and `edges`, with JSON attributes. |
 | `registry.json` | Each kind and each relation kind, with the JSON Schema of its attributes and qualifiers. |
 | `jsonschema.json` | The JSON Schemas of an entity, an edge and the full attributes of each kind. |

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import type { Requirement } from "./grammar.ts";
 import { relationId } from "./grammar.ts";
 import { Registry, RegistryError } from "./registry.ts";
 import { spineRegistry } from "./spine.ts";
@@ -202,6 +203,55 @@ describe("entity validation", () => {
     // A kind with no default scope gives no scope
     const place = registry.validateEntity({ id: "self.place.z", kind: "place", attrs: { name: "Z" }, envelope: {} });
     expect(place.envelope["scope"]).toBeUndefined();
+  });
+});
+
+describe("requirements", () => {
+  const planned = {
+    description: "a planned function has a size",
+    when: { state: "planned" },
+    then: ["size"],
+  };
+  const withRule = () =>
+    new Registry({
+      kinds: [
+        { name: "entity", parent: null, mode: "top", description: "", attributes: {} },
+        {
+          name: "function",
+          parent: "entity",
+          mode: "information",
+          description: "",
+          attributes: { state: z.enum(["planned", "shipped"]), size: z.string().optional() },
+          requirements: [planned],
+        },
+        { name: "helper", parent: "function", mode: "information", description: "", attributes: {} },
+      ],
+      relations: [],
+    });
+
+  it("checks the attributes of a rule when its condition holds, also in a subkind", () => {
+    const registry = withRule();
+    const entity = (kind: string, attrs: Record<string, unknown>) => () =>
+      registry.validateEntity({ id: `x.${kind}.one`, kind, attrs });
+    expect(entity("function", { state: "planned", size: "S" })).not.toThrow();
+    expect(entity("function", { state: "shipped" })).not.toThrow();
+    expect(entity("function", { state: "planned" })).toThrow(/size: required: a planned function has a size/);
+    expect(entity("helper", { state: "planned" })).toThrow(/a planned function has a size/);
+    expect(registry.effectiveRequirements("helper")).toEqual([planned]);
+  });
+
+  it("refuses a rule that names an attribute the kind does not have, or has no condition", () => {
+    const kind = (requirements: readonly Requirement[]) => () =>
+      new Registry({
+        kinds: [
+          { name: "entity", parent: null, mode: "top", description: "", attributes: { state: z.string() } },
+          { name: "thing", parent: "entity", mode: "continuant", description: "", attributes: {}, requirements },
+        ],
+        relations: [],
+      });
+    expect(kind([{ description: "", when: { state: "x" }, then: ["ghost"] }])).toThrow(/unknown attribute ghost/);
+    expect(kind([{ description: "", when: {}, then: ["state"] }])).toThrow(/needs a when and a then/);
+    expect(kind([{ description: "", when: { state: "x" }, then: ["state"] }])).not.toThrow();
   });
 });
 

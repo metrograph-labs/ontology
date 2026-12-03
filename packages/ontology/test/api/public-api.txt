@@ -39,6 +39,8 @@ type RelationExtension: build/header.chunk.d.mts#RelationExtension
 type RelationJson: build/index.d.mts#RelationJson
 type RelationKindDef: build/header.chunk.d.mts#RelationKindDef
 type RelationLike: build/header.chunk.d.mts#RelationLike
+type Requirement: build/header.chunk.d.mts#Requirement
+type RequirementValue: build/header.chunk.d.mts#RequirementValue
 type RoleDef: build/header.chunk.d.mts#RoleDef
 type RoleFillers: build/header.chunk.d.mts#RoleFillers
 SCOPES: build/header.chunk.d.mts#SCOPES
@@ -184,6 +186,7 @@ interface KindDef {
   readonly staleAfterDays?: number;
   readonly ladder?: string;
   readonly option?: string;
+  readonly requirements?: readonly Requirement[];
 }
 
 ### build/header.chunk.d.mts#MODES
@@ -231,6 +234,7 @@ declare class Registry {
   ladderOf(kindName: string): string | undefined;
   optionOf(kindName: string): string | undefined;
   effectiveShape(kindName: string): AttrShape;
+  effectiveRequirements(kindName: string): readonly Requirement[];
   effectiveSchema(kindName: string): z.ZodType;
   validateEntity(raw: unknown): Entity;
   relationIdOf(edge: RelationLike): string;
@@ -287,6 +291,16 @@ interface RelationLike {
   readonly roles?: RoleFillers | undefined;
   readonly qualifiers?: Record<string, unknown> | undefined;
 }
+
+### build/header.chunk.d.mts#Requirement
+interface Requirement {
+  readonly description: string;
+  readonly when: Readonly<Record<string, RequirementValue>>;
+  readonly then: readonly string[];
+}
+
+### build/header.chunk.d.mts#RequirementValue
+type RequirementValue = string | number | boolean | null;
 
 ### build/header.chunk.d.mts#RoleDef
 interface RoleDef {
@@ -411,6 +425,7 @@ interface KindJson {
   readonly facets?: string[];
   readonly defaultScope?: string;
   readonly staleAfterDays?: number;
+  readonly requirements?: Requirement[];
 }
 
 ### build/index.d.mts#RegistryJson

@@ -11,6 +11,7 @@ import type {
   NamedReference,
   RelationExtension,
   RelationKindDef,
+  Requirement,
   RoleFillers,
 } from "./grammar.ts";
 import { edgeSchema, entityIdSchema, entitySchema, isRelationId, keyedRelationId, NAME_PATTERN, relationId } from "./grammar.ts";
@@ -264,6 +265,20 @@ export class Registry {
         }
       }
     }
+    for (const kind of kinds.values()) {
+      const shape = this.effectiveShape(kind.name);
+      for (const requirement of kind.requirements ?? []) {
+        const names = [...Object.keys(requirement.when), ...requirement.then];
+        if (Object.keys(requirement.when).length === 0 || requirement.then.length === 0) {
+          throw new RegistryError(`kind ${kind.name}: a requirement needs a when and a then`);
+        }
+        for (const name of names) {
+          if (!(name in shape)) {
+            throw new RegistryError(`kind ${kind.name}: a requirement names unknown attribute ${name}`);
+          }
+        }
+      }
+    }
     for (const deadline of input.deadlines ?? []) {
       if (!kinds.has(deadline.kind)) {
         throw new RegistryError(`deadline ${deadline.attribute} is on unknown kind ${deadline.kind}`);
@@ -434,11 +449,30 @@ export class Registry {
     return shape;
   }
 
-  /** This method gives the strict schema of the attributes of a kind. */
+  /** This method gives the requirements of a kind: the requirements of its ancestors, then its own. */
+  effectiveRequirements(kindName: string): readonly Requirement[] {
+    return this.ancestry(kindName).flatMap((kind) => kind.requirements ?? []);
+  }
+
+  /** This method gives the strict schema of the attributes of a kind, with the check of its requirements. */
   effectiveSchema(kindName: string): z.ZodType {
     const cached = this.schemaCache.get(kindName);
     if (cached !== undefined) return cached;
-    const schema = z.strictObject(this.effectiveShape(kindName));
+    const requirements = this.effectiveRequirements(kindName);
+    const object = z.strictObject(this.effectiveShape(kindName));
+    const schema =
+      requirements.length === 0
+        ? object
+        : object.superRefine((attrs: Record<string, unknown>, context) => {
+            for (const requirement of requirements) {
+              if (!Object.entries(requirement.when).every(([name, value]) => attrs[name] === value)) continue;
+              for (const name of requirement.then) {
+                if (attrs[name] === undefined) {
+                  context.addIssue({ code: "custom", path: [name], message: `required: ${requirement.description}` });
+                }
+              }
+            }
+          });
     this.schemaCache.set(kindName, schema);
     return schema;
   }

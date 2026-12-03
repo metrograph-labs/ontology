@@ -63,11 +63,12 @@ const attrColumn = (key: string, shape: ColumnShape): string => {
 const columnNames = (key: string, shape: ColumnShape): string[] =>
   shape.kind === "quantity" ? [key, `${key}_unit`] : [key];
 
+// The envelope columns have the prefix envelope_, so an attribute of an add-on can have the name scope or valid_from
 const ENVELOPE_COLUMNS = [
-  "envelope->>'scope' AS scope",
-  "envelope->>'valid_from' AS valid_from",
-  "envelope->>'valid_to' AS valid_to",
-  "envelope->>'observed_at' AS observed_at",
+  "envelope->>'scope' AS envelope_scope",
+  "envelope->>'valid_from' AS envelope_valid_from",
+  "envelope->>'valid_to' AS envelope_valid_to",
+  "envelope->>'observed_at' AS envelope_observed_at",
 ];
 
 // An attribute with the name of one of these columns hides the column in the view, so the generator refuses it

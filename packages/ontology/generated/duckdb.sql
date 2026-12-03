@@ -30,10 +30,10 @@ SELECT
   kind,
   attrs->>'name' AS "name",
   attrs->>'notes' AS "notes",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('about', 'claim', 'classified-as', 'concept', 'entity', 'facet', 'has-facet', 'instance-of', 'kind', 'relation', 'subclass-of', 'subkind-of');
 
@@ -43,10 +43,10 @@ SELECT
   kind,
   attrs->>'name' AS "name",
   attrs->>'notes' AS "notes",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('concept');
 
@@ -68,10 +68,10 @@ SELECT
   attrs->>'category' AS "category",
   attrs->>'nuance' AS "nuance",
   attrs->'conditions' AS "conditions",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('claim');
 
@@ -82,10 +82,10 @@ SELECT
   attrs->>'name' AS "name",
   attrs->>'notes' AS "notes",
   attrs->>'description' AS "description",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('facet');
 
@@ -104,10 +104,10 @@ SELECT
   CAST(attrs->>'transitive' AS BOOLEAN) AS "transitive",
   CAST(attrs->'roles' AS VARCHAR[]) AS "roles",
   CAST(attrs->'key' AS VARCHAR[]) AS "key",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('kind');
 
@@ -119,10 +119,10 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('about', 'classified-as', 'has-facet', 'instance-of', 'relation', 'subclass-of', 'subkind-of');
 
@@ -134,10 +134,10 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('has-facet');
 
@@ -149,10 +149,10 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('subkind-of');
 
@@ -164,10 +164,10 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('about');
 
@@ -179,10 +179,10 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('classified-as', 'instance-of', 'subclass-of');
 
@@ -194,10 +194,10 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('instance-of');
 
@@ -209,9 +209,9 @@ SELECT
   attrs->>'notes' AS "notes",
   attrs->>'from' AS "from",
   attrs->>'to' AS "to",
-  envelope->>'scope' AS scope,
-  envelope->>'valid_from' AS valid_from,
-  envelope->>'valid_to' AS valid_to,
-  envelope->>'observed_at' AS observed_at
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('subclass-of');

@@ -13,6 +13,8 @@ export type {
   ParsedEdge,
   RelationExtension,
   RelationKindDef,
+  Requirement,
+  RequirementValue,
   RoleDef,
   RoleFillers,
   Scope,

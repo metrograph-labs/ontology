@@ -221,9 +221,6 @@
           "type": "string"
         }
       },
-      "required": [
-        "name"
-      ],
       "additionalProperties": false
     },
     "concept": {
@@ -237,9 +234,6 @@
           "type": "string"
         }
       },
-      "required": [
-        "name"
-      ],
       "additionalProperties": false
     },
     "claim": {
@@ -420,7 +414,6 @@
         }
       },
       "required": [
-        "name",
         "statement"
       ],
       "additionalProperties": false
@@ -440,7 +433,6 @@
         }
       },
       "required": [
-        "name",
         "description"
       ],
       "additionalProperties": false
@@ -506,7 +498,6 @@
         }
       },
       "required": [
-        "name",
         "mode",
         "description"
       ],
@@ -532,7 +523,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
@@ -558,7 +548,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
@@ -584,7 +573,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
@@ -610,7 +598,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
@@ -636,7 +623,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
@@ -662,7 +648,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
@@ -688,7 +673,6 @@
         }
       },
       "required": [
-        "name",
         "from",
         "to"
       ],
