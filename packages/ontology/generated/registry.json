@@ -1,0 +1,471 @@
+{
+  "kinds": [
+    {
+      "name": "entity",
+      "parent": null,
+      "mode": "top",
+      "description": "The root kind. Each entity is an entity.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "concept",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "An abstract thing: a class, a topic, a category or a role.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "claim",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A statement with a verdict, its evidence and the conditions where it holds.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "evidence_grade": {
+            "type": "string"
+          },
+          "agreement_score": {
+            "type": "number"
+          },
+          "last_verified": {
+            "type": "string"
+          },
+          "supporting_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contradicting_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "const": "infinite"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "unit": "any"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "quantity": "any",
+                "unbounded": true
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "unknown": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "unit": "any"
+                  }
+                },
+                "required": [
+                  "unknown"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "statistic": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "at-least",
+              "at-most",
+              "mean",
+              "p50",
+              "p90",
+              "p99",
+              "p999",
+              "min",
+              "max"
+            ]
+          },
+          "statement": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "equivalent",
+              "disputed",
+              "refuted",
+              "speculative"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "nuance": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+                    },
+                    "versions": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "of",
+                    "versions"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "architecture": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "population": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "population"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "additionalProperties": false
+      },
+      "facets": [
+        "evidenced",
+        "quantified"
+      ]
+    },
+    {
+      "name": "facet",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "A set of attributes that kinds share with no common parent. A facet is data too.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "kind",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "A kind of the registry. The kinds are data too.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "top",
+              "continuant",
+              "occurrent",
+              "abstract",
+              "information",
+              "relation"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "from_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "to_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "symmetric": {
+            "type": "boolean"
+          },
+          "transitive": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "relation",
+      "parent": "entity",
+      "mode": "relation",
+      "description": "A relation instance: an edge with its own id. It can have attributes, and a claim can be about it. Each relation kind is a subkind.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "has-facet",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A kind has a facet.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subkind-of",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A kind is a subkind of its parent kind.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "about",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A claim is about an entity. An add-on can add more kinds at the start.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "classified-as",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "An entity is in a class. Two relation kinds narrow it: one instance-of, then zero or more subclass-of.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "instance-of",
+      "parent": "classified-as",
+      "mode": "relation",
+      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subclass-of",
+      "parent": "classified-as",
+      "mode": "relation",
+      "description": "A class is in a wider class. It is transitive: each member of the narrow class is in the wide class.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "has-facet",
+      "description": "A kind has a facet.",
+      "from": [
+        "kind"
+      ],
+      "to": [
+        "facet"
+      ]
+    },
+    {
+      "name": "subkind-of",
+      "description": "A kind is a subkind of its parent kind.",
+      "from": [
+        "kind"
+      ],
+      "to": [
+        "kind"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "about",
+      "description": "A claim is about an entity. An add-on can add more kinds at the start.",
+      "from": [
+        "claim"
+      ],
+      "to": [
+        "entity"
+      ]
+    },
+    {
+      "name": "classified-as",
+      "description": "An entity is in a class. Two relation kinds narrow it: one instance-of, then zero or more subclass-of.",
+      "from": [
+        "concept"
+      ],
+      "to": [
+        "concept"
+      ],
+      "abstract": true
+    },
+    {
+      "name": "instance-of",
+      "parent": "classified-as",
+      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "from": [],
+      "to": [
+        "concept"
+      ]
+    },
+    {
+      "name": "subclass-of",
+      "parent": "classified-as",
+      "description": "A class is in a wider class. It is transitive: each member of the narrow class is in the wide class.",
+      "from": [
+        "concept"
+      ],
+      "to": [
+        "concept"
+      ],
+      "transitive": true
+    }
+  ]
+}
