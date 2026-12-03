@@ -1,3 +1,4 @@
+import { instantNanos, instantText } from "@mark1russell7/algebra/clock";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { RelationKindDef, Requirement } from "./grammar.ts";
@@ -655,6 +656,37 @@ describe("the envelope of a record", () => {
       /valid_from must not be after valid_to/,
     );
     expect(() => registry.validateEntity(entity({ valid_from: "2026-01-01T00:00:00.000000001Z", valid_to: "2026-01-01T00:00:00.000000001Z" }))).not.toThrow();
+  });
+
+  // The probe of the class of a time order that is not the order of instants: an order of texts, or of milliseconds
+  it("orders each pair of times as their instants, in each offset and with each fraction", () => {
+    const SECOND = 1_000_000_000n;
+    const offsets = [-14 * 60, -9 * 60 - 30, -60, 0, 60, 5 * 60 + 45, 12 * 60 + 45, 14 * 60];
+    // At the start of a year, a step of one nanosecond goes back over a second, a day and a year.
+    // In the middle of a millisecond, a small step stays in the same millisecond
+    const starts = [instantNanos("2026-01-01T00:00:00Z") ?? 0n, instantNanos("2026-07-01T12:00:00.123456789Z") ?? 0n];
+    const steps = [-3600n * SECOND, -1_000_000n, -50_000n, -1n, 0n, 1n, 50_000n, 1_000_000n, 3600n * SECOND];
+    const verdict = (envelope: Record<string, unknown>): string => {
+      try {
+        registry.validateEntity(entity(envelope));
+        return "kept";
+      } catch (error) {
+        return /valid_from must not be after valid_to/.test(String(error)) ? "out of order" : String(error);
+      }
+    };
+    const wrong: string[] = [];
+    for (const from of starts) {
+      for (const step of steps) {
+        for (const fromOffset of offsets) {
+          for (const toOffset of offsets) {
+            const envelope = { valid_from: instantText(from, fromOffset), valid_to: instantText(from + step, toOffset), observed_at: instantText(from + step, fromOffset) };
+            const found = verdict(envelope);
+            if (found !== (step >= 0n ? "kept" : "out of order")) wrong.push(`${String(envelope.valid_from)} to ${String(envelope.valid_to)}: ${found}`);
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it("keeps at most 9 digits after the point of a second", () => {
