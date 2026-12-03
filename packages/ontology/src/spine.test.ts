@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { RegistryInput } from "./registry.ts";
-import { Registry, RegistryError, composeRegistryInput } from "./registry.ts";
+import { Registry, RegistryError, composeRegistryInput, endsOf, kindsAt } from "./registry.ts";
 import { SPINE, spineRegistry } from "./spine.ts";
 
 // An add-on with a kind of particular: it adds its kind to the ends of the classification and of `about`
@@ -75,8 +75,12 @@ describe("the spine", () => {
 describe("add-ons on the spine", () => {
   it("adds the kinds of an extension to the ends of a relation kind, each kind one time", () => {
     const registry = spineRegistry(shelf);
-    expect(registry.relations.get("about")?.from).toEqual(["claim", "book"]);
-    expect(registry.relations.get("instance-of")?.from).toEqual(["book"]);
+    const about = registry.relations.get("about");
+    expect(about?.ends).toEqual([{ from: ["book"], to: ["entity"] }]);
+    expect(about === undefined ? [] : kindsAt(about, "from")).toEqual(["claim", "book"]);
+    const instanceOf = registry.relations.get("instance-of");
+    // The declared pair of instance-of has no kind at the start, so it relates nothing
+    expect(instanceOf === undefined ? [] : endsOf(instanceOf)).toEqual([{ from: ["book"], to: ["concept"] }]);
     const edge = registry.validateEdge({ from: "lib.book.a", type: "instance-of", to: "lib.concept.novel" }, kindOf);
     expect(edge.to).toBe("lib.concept.novel");
     expect(registry.validateEdge({ from: "lib.book.a", type: "cites", to: "lib.claim.c" }, kindOf).type).toBe("cites");
@@ -119,6 +123,32 @@ describe("add-ons on the spine", () => {
     };
     const registry = spineRegistry(rated);
     expect(registry.relations.get("rates")?.qualifiers).toHaveProperty("stars");
-    expect(registry.relations.get("rates")?.from).toEqual(["claim", "book"]);
+    const rates = registry.relations.get("rates");
+    expect(rates?.from).toEqual(["claim"]);
+    expect(rates?.ends).toEqual([{ from: ["book"], to: ["entity"] }]);
+    expect(rates === undefined ? [] : kindsAt(rates, "from")).toEqual(["claim", "book"]);
+  });
+
+  // The probe of the class of an extension that widens each end alone: the kinds of an add-on got each end of the core
+  it("relates the kinds of an add-on only with the ends of its extension", () => {
+    const library: RegistryInput = {
+      kinds: [
+        { name: "book", parent: "entity", mode: "continuant", description: "", attributes: {} },
+        { name: "topic", parent: "entity", mode: "abstract", description: "", attributes: {} },
+      ],
+      relations: [],
+      extensions: [
+        { relation: "about", from: ["book"], to: ["topic"] },
+        { relation: "about", from: ["book", "book"], to: ["topic"] },
+      ],
+    };
+    const registry = spineRegistry(library);
+    expect(registry.relations.get("about")?.ends).toEqual([{ from: ["book"], to: ["topic"] }]);
+    const kindOf = (id: string): string | undefined => id.split(".")[1];
+    const about = (from: string, to: string) => () => registry.validateEdge({ from, type: "about", to }, kindOf);
+    expect(about("lib.book.a", "lib.topic.b")).not.toThrow();
+    expect(about("lib.claim.a", "lib.book.b")).not.toThrow();
+    expect(about("lib.book.a", "lib.book.b")).toThrow(/the pair book to book is not allowed \(expected claim to entity, or book to topic\)/);
+    expect(about("lib.topic.a", "lib.book.b")).toThrow(/from kind topic not allowed/);
   });
 });

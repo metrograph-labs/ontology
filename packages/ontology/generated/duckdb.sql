@@ -100,6 +100,7 @@ SELECT
   CAST(attrs->>'instances' AS DOUBLE) AS "instances",
   CAST(attrs->'from_kinds' AS VARCHAR[]) AS "from_kinds",
   CAST(attrs->'to_kinds' AS VARCHAR[]) AS "to_kinds",
+  attrs->'ends' AS "ends",
   CAST(attrs->>'symmetric' AS BOOLEAN) AS "symmetric",
   CAST(attrs->>'transitive' AS BOOLEAN) AS "transitive",
   CAST(attrs->'roles' AS VARCHAR[]) AS "roles",

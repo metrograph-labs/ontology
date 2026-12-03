@@ -11,6 +11,7 @@ export type {
   Mode,
   NamedReference,
   ParsedEdge,
+  RelationEnds,
   RelationExtension,
   RelationKindDef,
   Requirement,
@@ -39,7 +40,7 @@ export {
   visibleTo,
 } from "./grammar.ts";
 export type { RegistryInput, RelationLike, ValidationIssue } from "./registry.ts";
-export { RELATION_ROOT, Registry, RegistryError, composeRegistryInput } from "./registry.ts";
+export { RELATION_ROOT, Registry, RegistryError, composeRegistryInput, endsOf, kindsAt } from "./registry.ts";
 export type { ClaimVerdict } from "./spine.ts";
 export { CLAIM_VERDICTS, SPINE, spineFacets, spineKinds, spineRegistry, spineRelations } from "./spine.ts";
 export type { ColumnShape } from "./codegen/columns.ts";

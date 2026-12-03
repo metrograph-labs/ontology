@@ -141,6 +141,13 @@ describe("the JSON Schema generator", () => {
     expect(Object.keys(payment.properties)).toEqual(expect.arrayContaining(["name", "amount", "aliases"]));
   });
 
+  it("gives the pairs of ends of a relation kind in the registry as data", () => {
+    const relations = registryJson(spineRegistry({ kinds: [], relations: [], extensions: [{ relation: "about", from: ["concept"], to: ["claim"] }] })).relations;
+    const about = relations.find((relation) => relation.name === "about");
+    expect(about?.ends).toEqual([{ from: ["concept"], to: ["claim"] }]);
+    expect(relations.find((relation) => relation.name === "has-facet")).not.toHaveProperty("ends");
+  });
+
   it("gives the attributes of the facets of a kind in the registry as data", () => {
     const claim = registryJson(spineRegistry()).kinds.find((kind) => kind.name === "claim");
     expect(claim?.facets).toEqual(["evidenced", "quantified"]);

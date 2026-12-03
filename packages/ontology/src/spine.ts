@@ -95,6 +95,8 @@ export const spineKinds: readonly KindDef[] = [
       // The ends, the symmetry, the transitivity, the roles and the key of a relation kind
       from_kinds: z.array(z.string()).optional(),
       to_kinds: z.array(z.string()).optional(),
+      // Each pair of ends, the declared pair first, when an extension adds a pair: an edge fits one pair
+      ends: z.array(z.strictObject({ from: z.array(z.string()), to: z.array(z.string()) })).optional(),
       symmetric: z.boolean().optional(),
       transitive: z.boolean().optional(),
       roles: z.array(z.string()).optional(),

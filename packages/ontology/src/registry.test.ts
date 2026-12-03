@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { Requirement } from "./grammar.ts";
+import type { RelationKindDef, Requirement } from "./grammar.ts";
 import { relationId } from "./grammar.ts";
-import { Registry, RegistryError } from "./registry.ts";
+import { composeRegistryInput, endsOf, kindsAt, Registry, RegistryError } from "./registry.ts";
 import { spineRegistry } from "./spine.ts";
 
 const tiny = () =>
@@ -551,6 +551,12 @@ describe("relations that narrow relations", () => {
 
   it("may narrow its parent's ends and never widen them, or say again what it inherits", () => {
     expect(() => declare({ from: ["place"] })).toThrow(/from kind place is wider than at allows/);
+    // Each kind of the pair fits an end of the parent, but the pair fits no pair of the parent
+    const paired = { ...at, ends: [{ from: ["place"], to: ["agent"] }] };
+    const child = (ends: Pick<RelationKindDef, "from" | "to" | "ends">) =>
+      new Registry({ kinds: base, relations: [paired, { name: "home", description: "", parent: "at", ...ends }] });
+    expect(() => child({ from: ["person", "place"], to: ["place"] })).toThrow(/the pair place to place is wider than at allows/);
+    expect(child({ from: ["person"], to: ["place"], ends: [{ from: ["place"], to: ["person"] }] }).relations.get("home")?.ends).toHaveLength(1);
     expect(() => declare({ qualifiers: { when: z.string() } })).toThrow(
       /home redeclares when, which it has from at/,
     );
@@ -617,5 +623,95 @@ describe("taxonomy-as-data projection", () => {
     expect(root.map((edge) => edge.from).sort()).toEqual(
       ["claim", "concept", "facet", "kind", "relation"].map((name) => `ontology.kind.${name}`),
     );
+  });
+
+  it("gives the pairs of ends of a relation kind, and the kinds of each end over all pairs", () => {
+    const registry = spineRegistry({ kinds: [], relations: [], extensions: [{ relation: "about", from: ["concept"], to: ["claim"] }] });
+    const graph = registry.toGraph();
+    const about = graph.entities.find((entity) => entity.id === "ontology.kind.about");
+    // The kinds of an end are the union over the pairs, so the projection gives each pair, the declared pair first
+    expect(about?.attrs).toMatchObject({
+      from_kinds: ["claim", "concept"],
+      to_kinds: ["entity", "claim"],
+      ends: [{ from: ["claim"], to: ["entity"] }, { from: ["concept"], to: ["claim"] }],
+    });
+    expect(() => registry.validateEntity(about)).not.toThrow();
+    expect(graph.entities.find((entity) => entity.id === "ontology.kind.has-facet")?.attrs).not.toHaveProperty("ends");
+  });
+});
+
+describe("the envelope of a record", () => {
+  const registry = tiny();
+  const entity = (envelope: Record<string, unknown>) => ({ id: "self.place.home", kind: "place", attrs: { name: "Home" }, envelope });
+
+  it("orders valid_from and valid_to as instants, not as texts", () => {
+    // The text of valid_from comes after the text of valid_to, but its instant is one hour before
+    expect(() => registry.validateEntity(entity({ valid_from: "2026-01-01T01:00:00+02:00", valid_to: "2026-01-01T00:00:00Z" }))).not.toThrow();
+    expect(() => registry.validateEntity(entity({ valid_from: "2026-01-01T00:00:00Z", valid_to: "2026-01-01T01:00:00+02:00" }))).toThrow(
+      /valid_from must not be after valid_to/,
+    );
+    // The two instants are in one millisecond
+    expect(() => registry.validateEntity(entity({ valid_from: "2026-01-01T00:00:00.0001Z", valid_to: "2026-01-01T00:00:00.00005Z" }))).toThrow(
+      /valid_from must not be after valid_to/,
+    );
+    expect(() => registry.validateEntity(entity({ valid_from: "2026-01-01T00:00:00.000000001Z", valid_to: "2026-01-01T00:00:00.000000001Z" }))).not.toThrow();
+  });
+
+  it("keeps at most 9 digits after the point of a second", () => {
+    expect(() => registry.validateEntity(entity({ observed_at: "2026-01-01T00:00:00.123456789Z" }))).not.toThrow();
+    expect(() => registry.validateEntity(entity({ observed_at: "2026-01-01T00:00:00.1234567890Z" }))).toThrow(/at most 9 digits/);
+    expect(() => registry.validateEntity(entity({ recorded_at: "2026-01-01T00:00:00.1234567890+05:00" }))).toThrow(/at most 9 digits/);
+  });
+
+  it("takes only entity ids as source ids", () => {
+    expect(registry.validateEntity(entity({ source_ids: ["lib.source.a"] })).envelope["source_ids"]).toEqual(["lib.source.a"]);
+    for (const bad of [["x"], ["lib.source.a", "Not An Id"], [""]]) {
+      expect(() => registry.validateEntity(entity({ source_ids: bad }))).toThrow(RegistryError);
+    }
+  });
+});
+
+describe("the audience of a registry", () => {
+  const kinds = tiny().kinds;
+  const base = ["entity", "agent", "person", "place", "relation"].map((name) => kinds.get(name)!);
+  const relations = [{ name: "at", description: "", from: ["agent"], to: ["place"] }];
+  const open = new Registry({ kinds: base, relations, audience: "public" });
+  const kindOf = (id: string) => (id.startsWith("self.person.") ? "person" : "place");
+
+  it("refuses a record and an edge with a scope above its audience", () => {
+    const place = (scope?: string) => ({ id: "self.place.home", kind: "place", attrs: { name: "Home" }, envelope: scope === undefined ? {} : { scope } });
+    expect(open.validateEntity(place("public")).envelope["scope"]).toBe("public");
+    expect(open.validateEntity(place()).envelope["scope"]).toBeUndefined();
+    for (const scope of ["shared", "private", "intimate"]) {
+      expect(() => open.validateEntity(place(scope))).toThrow(new RegExp(`the scope ${scope} is above the audience public`));
+      expect(() => open.validateEdge({ from: "self.person.ada", type: "at", to: "self.place.home", envelope: { scope } }, kindOf)).toThrow(
+        /is above the audience public/,
+      );
+    }
+    expect(new Registry({ kinds: base, relations, audience: "private" }).validateEntity(place("private")).envelope["scope"]).toBe("private");
+    expect(new Registry({ kinds: base, relations }).validateEntity(place("intimate")).envelope["scope"]).toBe("intimate");
+  });
+
+  it("refuses a kind whose default scope is above its audience", () => {
+    const account = { name: "account", parent: "entity", mode: "continuant" as const, description: "", attributes: {}, defaultScope: "private" as const };
+    expect(() => new Registry({ kinds: [...base, account], relations, audience: "shared" })).toThrow(
+      /kind account: its default scope private is above the audience shared/,
+    );
+  });
+
+  it("gets the narrowest audience of the parts that give one", () => {
+    const part = (audience?: "public" | "shared" | "private") => ({ kinds: [], relations: [], ...(audience === undefined ? {} : { audience }) });
+    expect(composeRegistryInput(part("private"), part(), part("public"), part("shared")).audience).toBe("public");
+    expect(composeRegistryInput(part(), part()).audience).toBeUndefined();
+    expect("audience" in composeRegistryInput(part())).toBe(false);
+  });
+});
+
+describe("the pairs of ends of a relation kind", () => {
+  it("gives the declared pair first, then each pair of ends, and each kind of an end once", () => {
+    const relation = { name: "at", description: "", from: ["agent"], to: ["place"], ends: [{ from: ["place"], to: ["agent", "place"] }] };
+    expect(endsOf(relation)).toEqual([{ from: ["agent"], to: ["place"] }, { from: ["place"], to: ["agent", "place"] }]);
+    expect(kindsAt(relation, "from")).toEqual(["agent", "place"]);
+    expect(kindsAt(relation, "to")).toEqual(["place", "agent"]);
   });
 });
