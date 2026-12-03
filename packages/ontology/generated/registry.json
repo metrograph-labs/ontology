@@ -380,7 +380,7 @@
       "name": "about",
       "parent": "relation",
       "mode": "relation",
-      "description": "A claim is about an entity. An add-on can add more kinds at the start.",
+      "description": "A claim is about an entity. An add-on can add a pair of ends with an extension.",
       "attributes": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -404,7 +404,7 @@
       "name": "instance-of",
       "parent": "classified-as",
       "mode": "relation",
-      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds a pair of ends to this relation and to classified-as.",
       "attributes": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -449,7 +449,7 @@
     },
     {
       "name": "about",
-      "description": "A claim is about an entity. An add-on can add more kinds at the start.",
+      "description": "A claim is about an entity. An add-on can add a pair of ends with an extension.",
       "from": [
         "claim"
       ],
@@ -471,7 +471,7 @@
     {
       "name": "instance-of",
       "parent": "classified-as",
-      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds a pair of ends to this relation and to classified-as.",
       "from": [],
       "to": [
         "concept"

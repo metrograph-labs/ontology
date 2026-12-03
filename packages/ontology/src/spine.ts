@@ -133,7 +133,7 @@ export const spineRelations: readonly RelationKindDef[] = [
   },
   {
     name: "about",
-    description: "A claim is about an entity. An add-on can add more kinds at the start.",
+    description: "A claim is about an entity. An add-on can add a pair of ends with an extension.",
     from: ["claim"],
     to: ["entity"],
   },
@@ -149,7 +149,7 @@ export const spineRelations: readonly RelationKindDef[] = [
     name: "instance-of",
     parent: "classified-as",
     description:
-      "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "A particular is in a class. The spine has no kind of particular: each add-on adds a pair of ends to this relation and to classified-as.",
     from: [],
     to: ["concept"],
   },
