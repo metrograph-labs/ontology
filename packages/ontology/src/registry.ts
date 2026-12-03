@@ -9,12 +9,24 @@ import type {
   FacetDef,
   KindDef,
   NamedReference,
+  RelationEnds,
   RelationExtension,
   RelationKindDef,
   Requirement,
   RoleFillers,
+  Scope,
 } from "./grammar.ts";
-import { edgeSchema, entityIdSchema, entitySchema, isRelationId, keyedRelationId, NAME_PATTERN, relationId } from "./grammar.ts";
+import {
+  edgeSchema,
+  entityIdSchema,
+  entitySchema,
+  isRelationId,
+  keyedRelationId,
+  NAME_PATTERN,
+  relationId,
+  scopeRank,
+  visibleTo,
+} from "./grammar.ts";
 
 /** The name of the kind above each relation kind. */
 export const RELATION_ROOT = "relation";
@@ -41,9 +53,28 @@ export interface RegistryInput {
   readonly namedReferences?: readonly NamedReference[];
   /** The date attributes of kinds with a consequence. */
   readonly deadlines?: readonly Deadline[];
-  /** The kinds that add-ons add to the ends of relation kinds. */
+  /** The pairs of ends that add-ons add to relation kinds. */
   readonly extensions?: readonly RelationExtension[];
+  /**
+   * The widest audience of the records. The registry refuses a record or an edge with a more sensitive scope, and a
+   * kind with such a default scope. With no audience, each scope is correct.
+   */
+  readonly audience?: Scope;
 }
+
+/**
+ * This function gives the pairs of ends of a relation kind: `from` and `to` first, then each pair of `ends`. It
+ * skips a pair with no kind at an end, because that pair relates nothing.
+ */
+export const endsOf = (relation: RelationKindDef): readonly RelationEnds[] =>
+  [{ from: relation.from, to: relation.to }, ...(relation.ends ?? [])].filter(
+    (pair) => pair.from.length > 0 && pair.to.length > 0,
+  );
+
+/** This function gives each kind of one end of a relation kind, over all its pairs, with no kind two times. */
+export const kindsAt = (relation: RelationKindDef, end: "from" | "to"): readonly string[] => [
+  ...new Set(endsOf(relation).flatMap((pair) => pair[end])),
+];
 
 /** A problem of a record: the path of the value and the message. */
 export interface ValidationIssue {
@@ -69,9 +100,16 @@ const zodIssues = (prefix: string, error: z.ZodError): ValidationIssue[] =>
     message: issue.message,
   }));
 
+/** This function gives the narrowest audience of the parts that give one, or `undefined` when no part gives one. */
+const narrowestAudience = (parts: readonly RegistryInput[]): Scope | undefined =>
+  parts
+    .map((part) => part.audience)
+    .filter((audience): audience is Scope => audience !== undefined)
+    .reduce<Scope | undefined>((narrow, audience) => (narrow === undefined || scopeRank(audience) < scopeRank(narrow) ? audience : narrow), undefined);
+
 /**
  * This function joins the parts of a core and its add-ons into one input of a registry. The registry refuses a
- * kind, a relation kind or a facet that two parts declare.
+ * kind, a relation kind or a facet that two parts declare. The audience is the narrowest audience of the parts.
  */
 export const composeRegistryInput = (...parts: readonly RegistryInput[]): RegistryInput => ({
   kinds: parts.flatMap((part) => part.kinds),
@@ -80,20 +118,24 @@ export const composeRegistryInput = (...parts: readonly RegistryInput[]): Regist
   namedReferences: parts.flatMap((part) => part.namedReferences ?? []),
   deadlines: parts.flatMap((part) => part.deadlines ?? []),
   extensions: parts.flatMap((part) => part.extensions ?? []),
+  ...(narrowestAudience(parts) === undefined ? {} : { audience: narrowestAudience(parts) as Scope }),
 });
 
-/** This function adds the kinds of the extensions to the ends of the relation kinds. A kind is not added two times. */
+/**
+ * This function adds the pair of ends of each extension to its relation kind. An end that the extension does not give
+ * keeps the kinds of the relation kind. A pair that the relation kind already has is not added two times.
+ */
 const extend = (relations: Map<string, RelationKindDef>, extensions: readonly RelationExtension[]): void => {
+  const same = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((kind) => b.includes(kind));
   for (const extension of extensions) {
     const relation = relations.get(extension.relation);
     if (relation === undefined) {
       throw new RegistryError(`an extension names unknown relation kind ${extension.relation}`);
     }
-    const add = (ends: readonly string[], more: readonly string[] | undefined): readonly string[] => [
-      ...ends,
-      ...(more ?? []).filter((kind, at, all) => !ends.includes(kind) && all.indexOf(kind) === at),
-    ];
-    relations.set(relation.name, { ...relation, from: add(relation.from, extension.from), to: add(relation.to, extension.to) });
+    if (extension.from === undefined && extension.to === undefined) continue;
+    const pair: RelationEnds = { from: [...new Set(extension.from ?? relation.from)], to: [...new Set(extension.to ?? relation.to)] };
+    if (endsOf(relation).some((known) => same(known.from, pair.from) && same(known.to, pair.to))) continue;
+    relations.set(relation.name, { ...relation, ends: [...(relation.ends ?? []), pair] });
   }
 };
 
@@ -107,6 +149,8 @@ export class Registry {
   readonly facets: ReadonlyMap<string, FacetDef>;
   readonly namedReferences: readonly NamedReference[];
   readonly deadlines: readonly Deadline[];
+  /** The widest audience of the records, or `undefined` when each scope is correct. */
+  readonly audience: Scope | undefined;
   readonly rootKind: string;
 
   private readonly schemaCache = new Map<string, z.ZodType>();
@@ -167,7 +211,7 @@ export class Registry {
     // A relation can fill an end or a role, so the check of the names waits for each relation kind
     for (const relation of relations.values()) {
       const known = (name: string): boolean => kinds.has(name) || relations.has(name);
-      for (const kindName of [...relation.from, ...relation.to]) {
+      for (const kindName of [...kindsAt(relation, "from"), ...kindsAt(relation, "to")]) {
         if (!known(kindName)) {
           throw new RegistryError(`relation kind ${relation.name} references unknown kind ${kindName}`);
         }
@@ -294,9 +338,24 @@ export class Registry {
         }
       }
     }
+    if (input.audience !== undefined) {
+      for (const kind of kinds.values()) {
+        if (kind.defaultScope !== undefined && !visibleTo(kind.defaultScope, input.audience)) {
+          throw new RegistryError(`kind ${kind.name}: its default scope ${kind.defaultScope} is above the audience ${input.audience}`);
+        }
+      }
+    }
     this.namedReferences = input.namedReferences ?? [];
     this.deadlines = input.deadlines ?? [];
+    this.audience = input.audience;
     this.rootKind = root;
+  }
+
+  /** This method refuses a scope that the audience of the registry does not see. */
+  private checkScope(label: string, scope: unknown): void {
+    if (this.audience !== undefined && typeof scope === "string" && !visibleTo(scope as Scope, this.audience)) {
+      throw new RegistryError(`${label}: the scope ${scope} is above the audience ${this.audience} of the registry`);
+    }
   }
 
   /**
@@ -314,15 +373,22 @@ export class Registry {
       let effective = own;
       if (own.parent !== undefined) {
         const parent = resolve(own.parent);
-        for (const [end, mine, theirs] of [
-          ["from", own.from, parent.from],
-          ["to", own.to, parent.to],
-        ] as const) {
-          for (const kind of mine) {
-            if (!theirs.some((wider) => this.isSubkindOf(kind, wider))) {
-              throw new RegistryError(
-                `relation kind ${name}: ${end} kind ${kind} is wider than ${own.parent} allows (${theirs.join("|")})`,
-              );
+        const fits = (kind: string, allowed: readonly string[]): boolean => allowed.some((wider) => this.isSubkindOf(kind, wider));
+        for (const end of ["from", "to"] as const) {
+          const theirs = kindsAt(parent, end);
+          for (const kind of kindsAt(own, end)) {
+            if (!fits(kind, theirs)) {
+              throw new RegistryError(`relation kind ${name}: ${end} kind ${kind} is wider than ${own.parent} allows (${theirs.join("|")})`);
+            }
+          }
+        }
+        // Each pair of the child is in one pair of its parent, for each kind of the two ends
+        for (const pair of endsOf(own)) {
+          for (const from of pair.from) {
+            for (const to of pair.to) {
+              if (!endsOf(parent).some((wider) => fits(from, wider.from) && fits(to, wider.to))) {
+                throw new RegistryError(`relation kind ${name}: the pair ${from} to ${to} is wider than ${own.parent} allows`);
+              }
             }
           }
         }
@@ -517,6 +583,7 @@ export class Registry {
       defaultScope !== undefined && entity.envelope["scope"] === undefined
         ? { ...entity.envelope, scope: defaultScope }
         : entity.envelope;
+    this.checkScope(entity.id, envelope["scope"]);
     return { ...entity, envelope, attrs: attrs.data as Record<string, unknown> };
   }
 
@@ -574,7 +641,8 @@ export class Registry {
         `${label}: ${input.type} is abstract, a family with no instances of its own: say which, ${narrower.join(" or ")}`,
       );
     }
-    const check = (part: string, endId: string, allowed: readonly string[]): void => {
+    const fits = (kind: string, allowed: readonly string[]): boolean => allowed.some((ancestor) => this.isSubkindOf(kind, ancestor));
+    const check = (part: string, endId: string, allowed: readonly string[]): string => {
       const kind = kindOf(endId);
       if (kind === undefined) {
         throw new RegistryError(`${label}: ${part} entity ${endId} not found`);
@@ -582,12 +650,18 @@ export class Registry {
       if (allowed.length === 0) {
         throw new RegistryError(`${label}: ${input.type} allows no ${part} kind yet: an add-on extends it`);
       }
-      if (!allowed.some((ancestor) => this.isSubkindOf(kind, ancestor))) {
+      if (!fits(kind, allowed)) {
         throw new RegistryError(`${label}: ${part} kind ${kind} not allowed (expected ${allowed.join("|")})`);
       }
+      return kind;
     };
-    check("from", input.from, relation.from);
-    check("to", input.to, relation.to);
+    const [fromKind, toKind] = [check("from", input.from, kindsAt(relation, "from")), check("to", input.to, kindsAt(relation, "to"))];
+    const pairs = endsOf(relation);
+    if (!pairs.some((pair) => fits(fromKind, pair.from) && fits(toKind, pair.to))) {
+      const expected = pairs.map((pair) => `${pair.from.join("|")} to ${pair.to.join("|")}`).join(", or ");
+      throw new RegistryError(`${label}: the pair ${fromKind} to ${toKind} is not allowed (expected ${expected})`);
+    }
+    this.checkScope(label, input.envelope.scope);
     const roles = input.roles ?? {};
     for (const [role, fillers] of Object.entries(roles)) {
       const def = relation.roles?.[role];
@@ -657,8 +731,9 @@ export class Registry {
           description: kind.description,
           ...(relation !== undefined
             ? {
-                from_kinds: [...relation.from],
-                to_kinds: [...relation.to],
+                from_kinds: [...kindsAt(relation, "from")],
+                to_kinds: [...kindsAt(relation, "to")],
+                ...(relation.ends !== undefined ? { ends: endsOf(relation).map((pair) => ({ from: [...pair.from], to: [...pair.to] })) } : {}),
                 ...(relation.symmetric === true ? { symmetric: true } : {}),
                 ...(relation.transitive === true ? { transitive: true } : {}),
                 ...(relation.roles !== undefined ? { roles: Object.keys(relation.roles) } : {}),

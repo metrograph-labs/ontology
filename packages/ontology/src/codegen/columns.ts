@@ -45,6 +45,9 @@ const scalar = (def: AnyDef): "text" | "number" | "boolean" | "json" => {
   }
 };
 
+/** This function tells if the schema of an attribute refuses each value (`z.never()`), so a column of it is always empty. */
+export const takesNoValue = (schema: z.ZodType): boolean => unwrap(schema).type === "never";
+
 /** This function gives the column shape of the schema of an attribute. */
 export const columnShape = (schema: z.ZodType): ColumnShape => {
   if (isQuantitySchema(schema)) return { kind: "quantity" };

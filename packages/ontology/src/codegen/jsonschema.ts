@@ -27,6 +27,8 @@ export interface RelationJson {
   readonly description: string;
   readonly from: string[];
   readonly to: string[];
+  /** More pairs of ends. An edge is correct when its two ends fit `from` and `to`, or the two ends of one pair. */
+  readonly ends?: { readonly from: string[]; readonly to: string[] }[];
   readonly qualifiers?: Record<string, unknown>;
   readonly symmetric?: boolean;
   readonly transitive?: boolean;
@@ -97,6 +99,7 @@ export const relationJson = (relation: RelationKindDef): RelationJson => ({
   description: relation.description,
   from: [...relation.from],
   to: [...relation.to],
+  ...(relation.ends !== undefined ? { ends: relation.ends.map((pair) => ({ from: [...pair.from], to: [...pair.to] })) } : {}),
   ...(relation.qualifiers !== undefined
     ? { qualifiers: z.toJSONSchema(z.strictObject(relation.qualifiers)) as Record<string, unknown> }
     : {}),

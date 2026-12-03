@@ -1,3 +1,4 @@
+import { instantNanos } from "@mark1russell7/algebra/clock";
 import type { Quantity } from "@mark1russell7/quantity";
 import { z } from "zod";
 
@@ -42,7 +43,21 @@ export const ENTITY_ID_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-
 /** The schema of the id of an entity. */
 export const entityIdSchema: z.ZodString = z.string().regex(ENTITY_ID_PATTERN);
 
-const isoDateTime = z.iso.datetime({ offset: true });
+/**
+ * A time of RFC 3339 with `Z` or an offset. Its second has at most 9 digits after the point, because the unit of
+ * an instant is the nanosecond. The second pattern goes into the JSON Schema, thus each reader keeps the limit. With
+ * two patterns, zod gives no `format`, so the metadata gives it again.
+ */
+const isoDateTime = z.iso
+  .datetime({ offset: true })
+  .regex(/^[^.]*(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/, "a time has at most 9 digits after the point of its second")
+  .meta({ format: "date-time" });
+
+/** This function tells if the instant of `from` is not after the instant of `to`, also in different offsets. */
+const inOrder = (from: string, to: string): boolean => {
+  const [start, end] = [instantNanos(from), instantNanos(to)];
+  return start !== undefined && end !== undefined && start <= end;
+};
 
 /** The envelope of a record: the time, the source, the trust and the scope of its data. */
 export interface Envelope {
@@ -177,8 +192,8 @@ export const keyedRelationId = (type: string, parts: ReadonlyArray<readonly [str
 export const isRelationId = (id: string): boolean => id.startsWith("rel.");
 
 /**
- * The schema of an envelope. A record has `superseded_by` or `retired_from`, not the two. The time `valid_from`
- * is not after `valid_to`.
+ * The schema of an envelope. A record has `superseded_by` or `retired_from`, not the two. The instant `valid_from`
+ * is not after the instant `valid_to`. The order compares the two instants, not their texts. Each source id is an entity id.
  */
 export const envelopeSchema: z.ZodType<Envelope, Envelope> = z
   .strictObject({
@@ -186,7 +201,7 @@ export const envelopeSchema: z.ZodType<Envelope, Envelope> = z
     valid_to: isoDateTime.optional(),
     observed_at: isoDateTime.optional(),
     recorded_at: isoDateTime.optional(),
-    source_ids: z.array(z.string()).optional(),
+    source_ids: z.array(entityIdSchema).optional(),
     derived: z.boolean().optional(),
     confidence: z.number().min(0).max(1).optional(),
     attribution: z.string().optional(),
@@ -197,7 +212,7 @@ export const envelopeSchema: z.ZodType<Envelope, Envelope> = z
   .refine((e) => e.superseded_by === undefined || e.retired_from === undefined, {
     message: "superseded_by and retired_from are mutually exclusive",
   })
-  .refine((e) => e.valid_from === undefined || e.valid_to === undefined || e.valid_from <= e.valid_to, {
+  .refine((e) => e.valid_from === undefined || e.valid_to === undefined || inOrder(e.valid_from, e.valid_to), {
     message: "valid_from must not be after valid_to",
   }) as unknown as z.ZodType<Envelope, Envelope>;
 
@@ -325,6 +340,11 @@ export interface RelationKindDef {
   readonly from: readonly string[];
   /** The kinds of the end `to`. A subkind of each kind is also correct. */
   readonly to: readonly string[];
+  /**
+   * More pairs of ends. An edge is correct when its two ends fit `from` and `to`, or the two ends of one pair.
+   * An extension adds a pair. Thus the kinds of an add-on do not get the ends of the core.
+   */
+  readonly ends?: readonly RelationEnds[];
   readonly qualifiers?: AttrShape;
   /** It is `true` for a relation of an unordered pair: one relation for each pair, read from the two ends. */
   readonly symmetric?: boolean;
@@ -346,6 +366,14 @@ export interface RelationKindDef {
   readonly key?: readonly string[];
 }
 
+/** A pair of ends of a relation kind: an edge fits the pair when its end `from` fits `from` and its end `to` fits `to`. */
+export interface RelationEnds {
+  /** The kinds of the end `from`. A subkind of each kind is also correct. */
+  readonly from: readonly string[];
+  /** The kinds of the end `to`. A subkind of each kind is also correct. */
+  readonly to: readonly string[];
+}
+
 /** A role of a relation kind, in addition to its two ends. */
 export interface RoleDef {
   readonly description: string;
@@ -363,14 +391,15 @@ export interface FacetDef {
 }
 
 /**
- * An extension of a relation kind by an add-on: more kinds at its ends. Thus an add-on can relate its own kinds
- * with a relation kind of the core.
+ * An extension of a relation kind by an add-on: one more pair of ends. Thus an add-on can relate its own kinds with
+ * a relation kind of the core. An end that the extension does not give keeps the kinds of the relation kind. Thus
+ * `{ relation: "about", from: ["book"] }` relates a book to each end `to` of `about`.
  */
 export interface RelationExtension {
   /** The relation kind that the add-on extends. */
   readonly relation: string;
-  /** The kinds that the add-on adds to the end `from`. */
+  /** The kinds of the end `from` of the new pair. */
   readonly from?: readonly string[];
-  /** The kinds that the add-on adds to the end `to`. */
+  /** The kinds of the end `to` of the new pair. */
   readonly to?: readonly string[];
 }

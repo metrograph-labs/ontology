@@ -35,6 +35,7 @@ Registry: build/header.chunk.d.mts#Registry
 RegistryError: build/header.chunk.d.mts#RegistryError
 type RegistryInput: build/header.chunk.d.mts#RegistryInput
 type RegistryJson: build/index.d.mts#RegistryJson
+type RelationEnds: build/header.chunk.d.mts#RelationEnds
 type RelationExtension: build/header.chunk.d.mts#RelationExtension
 type RelationJson: build/index.d.mts#RelationJson
 type RelationKindDef: build/header.chunk.d.mts#RelationKindDef
@@ -56,6 +57,7 @@ composeRegistryInput: build/header.chunk.d.mts#composeRegistryInput
 conditionSchema: build/index.d.mts#conditionSchema
 edgeRowSchema: build/header.chunk.d.mts#edgeRowSchema
 edgeSchema: build/header.chunk.d.mts#edgeSchema
+endsOf: build/header.chunk.d.mts#endsOf
 entityIdSchema: build/header.chunk.d.mts#entityIdSchema
 entitySchema: build/header.chunk.d.mts#entitySchema
 envelopeSchema: build/header.chunk.d.mts#envelopeSchema
@@ -66,6 +68,7 @@ generateSqliteDdl: build/index.d.mts#generateSqliteDdl
 isRelationId: build/header.chunk.d.mts#isRelationId
 keyedRelationId: build/header.chunk.d.mts#keyedRelationId
 kindJson: build/index.d.mts#kindJson
+kindsAt: build/header.chunk.d.mts#kindsAt
 maxScope: build/header.chunk.d.mts#maxScope
 nameOf: build/header.chunk.d.mts#nameOf
 parseRange: build/index.d.mts#parseRange
@@ -226,6 +229,7 @@ declare class Registry {
   readonly facets: ReadonlyMap<string, FacetDef>;
   readonly namedReferences: readonly NamedReference[];
   readonly deadlines: readonly Deadline[];
+  readonly audience: Scope | undefined;
   readonly rootKind: string;
   constructor(input: RegistryInput);
   ancestry(kindName: string): readonly KindDef[];
@@ -259,6 +263,13 @@ interface RegistryInput {
   readonly namedReferences?: readonly NamedReference[];
   readonly deadlines?: readonly Deadline[];
   readonly extensions?: readonly RelationExtension[];
+  readonly audience?: Scope;
+}
+
+### build/header.chunk.d.mts#RelationEnds
+interface RelationEnds {
+  readonly from: readonly string[];
+  readonly to: readonly string[];
 }
 
 ### build/header.chunk.d.mts#RelationExtension
@@ -275,6 +286,7 @@ interface RelationKindDef {
   readonly description: string;
   readonly from: readonly string[];
   readonly to: readonly string[];
+  readonly ends?: readonly RelationEnds[];
   readonly qualifiers?: AttrShape;
   readonly symmetric?: boolean;
   readonly transitive?: boolean;
@@ -333,6 +345,9 @@ declare const edgeRowSchema: z.ZodType<Edge, Edge>;
 ### build/header.chunk.d.mts#edgeSchema
 declare const edgeSchema: z.ZodType<ParsedEdge, EdgeInput>;
 
+### build/header.chunk.d.mts#endsOf
+declare const endsOf: (relation: RelationKindDef) => readonly RelationEnds[];
+
 ### build/header.chunk.d.mts#entityIdSchema
 declare const entityIdSchema: z.ZodString;
 
@@ -347,6 +362,9 @@ declare const isRelationId: (id: string) => boolean;
 
 ### build/header.chunk.d.mts#keyedRelationId
 declare const keyedRelationId: (type: string, parts: ReadonlyArray<readonly [string, unknown]>) => string;
+
+### build/header.chunk.d.mts#kindsAt
+declare const kindsAt: (relation: RelationKindDef, end: "from" | "to") => readonly string[];
 
 ### build/header.chunk.d.mts#maxScope
 declare const maxScope: (a: Scope, b: Scope) => Scope;
@@ -441,6 +459,10 @@ interface RelationJson {
   readonly description: string;
   readonly from: string[];
   readonly to: string[];
+  readonly ends?: {
+    readonly from: string[];
+    readonly to: string[];
+  }[];
   readonly qualifiers?: Record<string, unknown>;
   readonly symmetric?: boolean;
   readonly transitive?: boolean;

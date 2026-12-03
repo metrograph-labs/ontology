@@ -28,7 +28,7 @@ The spine is the general part of each registry:
 | Facets | `evidenced` (a grade, an agreement score, sources), `quantified` (an amount and its statistic) |
 | Relation kinds | `has-facet`, `subkind-of`, `about`, `classified-as`, `instance-of`, `subclass-of` |
 
-`instance-of` names no kind of particular. An add-on adds its kinds to it with an extension.
+`instance-of` names no kind of particular. An add-on adds a pair of ends to it with an extension.
 
 The attribute `name` of `entity` is optional. `nameOf(entity)` gives the name, or the id when the entity has no name.
 
@@ -44,12 +44,14 @@ const library: RegistryInput = {
     { name: "book", parent: "entity", mode: "continuant", description: "A book.", attributes: { pages: z.number().int() } },
   ],
   relations: [{ name: "cites", description: "A book cites a claim.", from: ["book"], to: ["claim"] }],
-  // The add-on adds its kind to the ends of relation kinds of the spine
+  // Each extension adds one pair of ends to a relation kind of the spine
   extensions: [
     { relation: "classified-as", from: ["book"] },
     { relation: "instance-of", from: ["book"] },
-    { relation: "about", from: ["book"] },
+    { relation: "about", from: ["book"], to: ["concept"] },
   ],
+  // The registry refuses a record with a scope above this audience
+  audience: "public",
 };
 
 const registry = spineRegistry(library);
@@ -57,7 +59,9 @@ const registry = spineRegistry(library);
 registry.validateEntity({ id: "lib.book.dune", kind: "book", attrs: { name: "Dune", pages: 412 } });
 ```
 
-`spineRegistry(...addOns)` joins the spine and the add-ons with `composeRegistryInput`. The registry refuses a kind, a relation kind or a facet that two parts declare. An extension can only add kinds to the ends of a relation kind. A narrower relation kind must stay inside the ends of its parent, so an add-on extends the parent too.
+`spineRegistry(...addOns)` joins the spine and the add-ons with `composeRegistryInput`. The registry refuses a kind, a relation kind or a facet that two parts declare. The audience of the registry is the narrowest audience of its parts.
+
+An extension adds one pair of ends: its `from` kinds with its `to` kinds. An end that the extension does not give keeps the kinds of the relation kind. Thus a book is about a concept, but a book is not about a book. An edge is correct when its ends fit one pair. `endsOf(relation)` gives the pairs, and `kindsAt(relation, end)` gives the kinds of one end over all pairs. Each pair of a narrower relation kind must fit a pair of its parent, so an add-on extends the parent too.
 
 ## Rules across attributes
 
@@ -79,6 +83,8 @@ The registry refuses a requirement that names an attribute that the kind does no
 ## Check entities and edges
 
 - `validateEntity(raw)` checks the attributes of the kind, its ancestors and their facets. It gives the default scope of the kind to an entity with no scope.
+- The envelope of an entity or an edge has times of RFC 3339 with at most 9 digits after the point of a second. The instant of `valid_from` is not after the instant of `valid_to`. The check compares instants, not texts, thus `01:00+02:00` comes before `00:00Z`. Each source id is an entity id.
+- With an audience, the registry refuses an entity or an edge with a scope above it, and a kind with such a default scope.
 - `validateEdge(raw, kindOf)` checks the kinds of the ends and of the role fillers, and the qualifiers. It gives the edge with its id.
 - `relationIdOf(edge)` gives the id of a relation from the key of its kind. A symmetric kind gives one id for the two orders.
 - `toGraph()` gives the registry as data: an entity for each kind and facet, and the edges between them.
@@ -108,7 +114,7 @@ const stale = await staleGenerated(registry, "generated"); // [] when the files 
 
 | File | Contents |
 | --- | --- |
-| `duckdb.sql` | The tables `entities` and `edges`, and a view `v_<kind>` with a column for each attribute. A quantity gives a number column and a unit column. The envelope columns are `envelope_scope`, `envelope_valid_from`, `envelope_valid_to` and `envelope_observed_at`. |
+| `duckdb.sql` | The tables `entities` and `edges`, and a view `v_<kind>` with a column for each attribute that can have a value. A quantity gives a number column and a unit column. The envelope columns are `envelope_scope`, `envelope_valid_from`, `envelope_valid_to` and `envelope_observed_at`. |
 | `sqlite.sql` | The tables `entities` and `edges`, with JSON attributes. |
 | `registry.json` | Each kind and each relation kind, with the JSON Schema of its attributes and qualifiers. |
 | `jsonschema.json` | The JSON Schemas of an entity, an edge and the full attributes of each kind. |

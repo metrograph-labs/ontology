@@ -63,6 +63,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
+  "dependencies": {
+    "@mark1russell7/algebra": "^0.9.18"
+  },
   "peerDependencies": {
     "@mark1russell7/quantity": "^0.4.8 || ^0.5.3",
     "zod": "^4.6.7"

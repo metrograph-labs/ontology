@@ -95,6 +95,8 @@ export const spineKinds: readonly KindDef[] = [
       // The ends, the symmetry, the transitivity, the roles and the key of a relation kind
       from_kinds: z.array(z.string()).optional(),
       to_kinds: z.array(z.string()).optional(),
+      // Each pair of ends, the declared pair first, when an extension adds a pair: an edge fits one pair
+      ends: z.array(z.strictObject({ from: z.array(z.string()), to: z.array(z.string()) })).optional(),
       symmetric: z.boolean().optional(),
       transitive: z.boolean().optional(),
       roles: z.array(z.string()).optional(),
@@ -131,7 +133,7 @@ export const spineRelations: readonly RelationKindDef[] = [
   },
   {
     name: "about",
-    description: "A claim is about an entity. An add-on can add more kinds at the start.",
+    description: "A claim is about an entity. An add-on can add a pair of ends with an extension.",
     from: ["claim"],
     to: ["entity"],
   },
@@ -147,7 +149,7 @@ export const spineRelations: readonly RelationKindDef[] = [
     name: "instance-of",
     parent: "classified-as",
     description:
-      "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "A particular is in a class. The spine has no kind of particular: each add-on adds a pair of ends to this relation and to classified-as.",
     from: [],
     to: ["concept"],
   },

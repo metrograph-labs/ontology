@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { Registry } from "../registry.ts";
 import { spineRegistry } from "../spine.ts";
-import { columnShape } from "./columns.ts";
+import { columnShape, takesNoValue } from "./columns.ts";
 import { generateDuckDbDdl } from "./duckdb.ts";
 import { DEFAULT_HEADER } from "./header.ts";
 import { generateJsonSchemas, registryJson } from "./jsonschema.ts";
@@ -60,6 +60,19 @@ describe("the DuckDB generator", () => {
     const ddl = generateDuckDbDdl(ledger());
     expect(ddl).toContain(`TRY_CAST(attrs->'amount'->>'value' AS DOUBLE) AS "amount"`);
     expect(ddl).toContain(`attrs->'amount'->>'unit' AS "amount_unit"`);
+  });
+
+  it("gives no column to an attribute that refuses each value", () => {
+    const noValue = z.never().optional();
+    expect([z.never(), noValue, z.string().optional(), z.unknown()].map(takesNoValue)).toEqual([true, true, false, false]);
+    // A kind refuses the attribute name of its parent: its view has no column of it, and the view of the parent keeps it
+    const ddl = generateDuckDbDdl(
+      spineRegistry({ kinds: [{ name: "stamp", parent: "entity", mode: "occurrent", description: "", attributes: { name: noValue, code: z.string() } }], relations: [] }),
+    );
+    const view = (name: string): string => ddl.slice(ddl.indexOf(`VIEW v_${name} AS`), ddl.indexOf("FROM entities", ddl.indexOf(`VIEW v_${name} AS`)));
+    expect(view("stamp")).toContain(`attrs->>'code' AS "code"`);
+    expect(view("stamp")).not.toContain('AS "name"');
+    expect(view("entity")).toContain(`attrs->>'name' AS "name"`);
   });
 
   it("gives each view column one time", () => {
@@ -139,6 +152,13 @@ describe("the JSON Schema generator", () => {
     expect(Object.keys(schemas.entity["properties"] as object)).toContain("id");
     const payment = schemas.kinds["payment"] as { properties: Record<string, unknown> };
     expect(Object.keys(payment.properties)).toEqual(expect.arrayContaining(["name", "amount", "aliases"]));
+  });
+
+  it("gives the pairs of ends of a relation kind in the registry as data", () => {
+    const relations = registryJson(spineRegistry({ kinds: [], relations: [], extensions: [{ relation: "about", from: ["concept"], to: ["claim"] }] })).relations;
+    const about = relations.find((relation) => relation.name === "about");
+    expect(about?.ends).toEqual([{ from: ["concept"], to: ["claim"] }]);
+    expect(relations.find((relation) => relation.name === "has-facet")).not.toHaveProperty("ends");
   });
 
   it("gives the attributes of the facets of a kind in the registry as data", () => {
