@@ -46,7 +46,8 @@ export const spineKinds: readonly KindDef[] = [
     mode: "top",
     description: "The root kind. Each entity is an entity.",
     attributes: {
-      name: z.string(),
+      // An entity with no name shows its id: see nameOf
+      name: z.string().optional(),
       notes: z.string().optional(),
     },
   },

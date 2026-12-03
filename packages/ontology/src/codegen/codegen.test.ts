@@ -52,7 +52,7 @@ describe("the DuckDB generator", () => {
     expect(ddl).toContain(`CAST(attrs->'aliases' AS VARCHAR[]) AS "aliases"`);
     // SQL reserves the names of the two ends of a relation
     expect(ddl).toContain(`attrs->>'from' AS "from"`);
-    expect(ddl).toContain("envelope->>'scope' AS scope");
+    expect(ddl).toContain("envelope->>'scope' AS envelope_scope");
     expect(ddl).toMatch(/v_entity AS[\s\S]*WHERE kind IN \('about', 'claim', 'classified-as'/);
   });
 
@@ -76,11 +76,30 @@ describe("the DuckDB generator", () => {
     const colliding = new Registry({
       kinds: [
         { name: "entity", parent: null, mode: "top", description: "", attributes: {} },
-        { name: "bad", parent: "entity", mode: "continuant", description: "", attributes: { scope: z.string().optional() } },
+        {
+          name: "bad",
+          parent: "entity",
+          mode: "continuant",
+          description: "",
+          attributes: { envelope_scope: z.string().optional() },
+        },
       ],
       relations: [],
     });
-    expect(() => generateDuckDbDdl(colliding)).toThrow(/attribute scope has the name of a fixed view column/);
+    expect(() => generateDuckDbDdl(colliding)).toThrow(/attribute envelope_scope has the name of a fixed view column/);
+  });
+
+  it("gives an attribute with the name of an envelope field its own column", () => {
+    const registry = new Registry({
+      kinds: [
+        { name: "entity", parent: null, mode: "top", description: "", attributes: {} },
+        { name: "rule", parent: "entity", mode: "continuant", description: "", attributes: { scope: z.string().optional() } },
+      ],
+      relations: [],
+    });
+    const ddl = generateDuckDbDdl(registry);
+    expect(ddl).toContain(`attrs->>'scope' AS "scope"`);
+    expect(ddl).toContain("envelope->>'scope' AS envelope_scope");
   });
 
   it("refuses an attribute with the name of the unit column of a quantity", () => {
@@ -128,5 +147,34 @@ describe("the JSON Schema generator", () => {
     expect(Object.keys((claim?.attributes as { properties: object }).properties)).toEqual(
       expect.arrayContaining(["statement", "evidence_grade", "quantity"]),
     );
+  });
+  it("gives each requirement of a kind as an if and a then, in the kind and in each subkind", () => {
+    const requirement = { description: "a planned payment has an amount", when: { state: "planned" }, then: ["amount"] };
+    const registry = spineRegistry({
+      kinds: [
+        {
+          name: "payment",
+          parent: "entity",
+          mode: "occurrent",
+          description: "",
+          attributes: { state: z.string(), amount: z.number().optional() },
+          requirements: [requirement],
+        },
+        { name: "refund", parent: "payment", mode: "occurrent", description: "", attributes: {} },
+      ],
+      relations: [],
+    });
+    const rule = {
+      description: "a planned payment has an amount",
+      if: { properties: { state: { const: "planned" } }, required: ["state"] },
+      then: { required: ["amount"] },
+    };
+    const schemas = generateJsonSchemas(registry);
+    expect(schemas.kinds["payment"]?.["allOf"]).toEqual([rule]);
+    expect(schemas.kinds["refund"]?.["allOf"]).toEqual([rule]);
+    expect(schemas.kinds["entity"]?.["allOf"]).toBeUndefined();
+    const kinds = registryJson(registry).kinds;
+    expect(kinds.find((kind) => kind.name === "payment")?.requirements).toEqual([requirement]);
+    expect(kinds.find((kind) => kind.name === "refund")?.requirements).toBeUndefined();
   });
 });

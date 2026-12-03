@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { KindDef, RelationKindDef } from "../grammar.ts";
+import type { KindDef, RelationKindDef, Requirement } from "../grammar.ts";
 import { edgeSchema, entitySchema } from "../grammar.ts";
 import type { Registry } from "../registry.ts";
 
@@ -15,6 +15,8 @@ export interface KindJson {
   readonly facets?: string[];
   readonly defaultScope?: string;
   readonly staleAfterDays?: number;
+  /** Its own requirements. The requirements of a parent come through `parent`. */
+  readonly requirements?: Requirement[];
 }
 
 /** One relation kind as data: the JSON Schema of its qualifiers, and its roles. */
@@ -49,6 +51,21 @@ export interface JsonSchemas {
   readonly kinds: Record<string, Record<string, unknown>>;
 }
 
+/** This function gives the JSON Schema of the requirements of a kind: an `if` and a `then` for each. */
+const requirementsJson = (requirements: readonly Requirement[]): Record<string, unknown> =>
+  requirements.length === 0
+    ? {}
+    : {
+        allOf: requirements.map((requirement) => ({
+          description: requirement.description,
+          if: {
+            properties: Object.fromEntries(Object.entries(requirement.when).map(([name, value]) => [name, { const: value }])),
+            required: Object.keys(requirement.when),
+          },
+          then: { required: [...requirement.then] },
+        })),
+      };
+
 /** This function gives one kind as data. The schema includes the attributes of the facets of the kind. */
 export const kindJson = (registry: Registry, kind: KindDef): KindJson => {
   const facets = kind.facets ?? [];
@@ -62,10 +79,14 @@ export const kindJson = (registry: Registry, kind: KindDef): KindJson => {
     parent: kind.parent,
     mode: kind.mode,
     description: kind.description,
-    attributes: z.toJSONSchema(z.strictObject(shape)) as Record<string, unknown>,
+    attributes: {
+      ...(z.toJSONSchema(z.strictObject(shape)) as Record<string, unknown>),
+      ...requirementsJson(kind.requirements ?? []),
+    },
     ...(facets.length > 0 ? { facets: [...facets] } : {}),
     ...(kind.defaultScope !== undefined ? { defaultScope: kind.defaultScope } : {}),
     ...(kind.staleAfterDays !== undefined ? { staleAfterDays: kind.staleAfterDays } : {}),
+    ...(kind.requirements !== undefined && kind.requirements.length > 0 ? { requirements: [...kind.requirements] } : {}),
   };
 };
 
@@ -108,7 +129,10 @@ export const generateJsonSchemas = (registry: Registry): JsonSchemas => ({
   kinds: Object.fromEntries(
     [...registry.kinds.keys()].map((name) => [
       name,
-      z.toJSONSchema(z.strictObject(registry.effectiveShape(name))) as Record<string, unknown>,
+      {
+        ...(z.toJSONSchema(z.strictObject(registry.effectiveShape(name))) as Record<string, unknown>),
+        ...requirementsJson(registry.effectiveRequirements(name)),
+      },
     ]),
   ),
 });
