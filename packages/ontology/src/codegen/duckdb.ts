@@ -1,7 +1,7 @@
 import { RegistryError } from "../registry.ts";
 import type { Registry } from "../registry.ts";
 import type { ColumnShape } from "./columns.ts";
-import { columnShape } from "./columns.ts";
+import { columnShape, takesNoValue } from "./columns.ts";
 import type { GenerateOptions } from "./header.ts";
 import { headerOf } from "./header.ts";
 
@@ -80,7 +80,8 @@ const RESERVED_COLUMNS = new Set([
 
 /**
  * This function gives the DuckDB tables of a store of entities and edges, and one view for each kind. The view of a
- * kind has a column for each attribute, and it shows the entities of the kind and of each of its subkinds.
+ * kind shows the entities of the kind and of each of its subkinds. It has a column for each attribute that can have a
+ * value.
  *
  * @throws RegistryError when an attribute has the name of a fixed column, or two attributes give the same column
  */
@@ -97,6 +98,7 @@ export const generateDuckDbDdl = (registry: Registry, options?: GenerateOptions)
           `kind ${kind.name}: attribute ${key} has the name of a fixed view column (id, kind or an envelope column)`,
         );
       }
+      if (takesNoValue(schema)) continue;
       const shape = columnShape(schema);
       for (const name of columnNames(key, shape)) {
         if (taken.has(identifier(name))) {

@@ -114,7 +114,7 @@ const stale = await staleGenerated(registry, "generated"); // [] when the files 
 
 | File | Contents |
 | --- | --- |
-| `duckdb.sql` | The tables `entities` and `edges`, and a view `v_<kind>` with a column for each attribute. A quantity gives a number column and a unit column. The envelope columns are `envelope_scope`, `envelope_valid_from`, `envelope_valid_to` and `envelope_observed_at`. |
+| `duckdb.sql` | The tables `entities` and `edges`, and a view `v_<kind>` with a column for each attribute that can have a value. A quantity gives a number column and a unit column. The envelope columns are `envelope_scope`, `envelope_valid_from`, `envelope_valid_to` and `envelope_observed_at`. |
 | `sqlite.sql` | The tables `entities` and `edges`, with JSON attributes. |
 | `registry.json` | Each kind and each relation kind, with the JSON Schema of its attributes and qualifiers. |
 | `jsonschema.json` | The JSON Schemas of an entity, an edge and the full attributes of each kind. |
