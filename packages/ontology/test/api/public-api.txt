@@ -6,86 +6,92 @@
 
 ## . (build/index.d.mts): names
 
-type AttrShape: build/header.chunk.d.mts#AttrShape
+type AttrShape: build/registry.chunk.d.mts#AttrShape
 CLAIM_VERDICTS: build/index.d.mts#CLAIM_VERDICTS
 type ClaimVerdict: build/index.d.mts#ClaimVerdict
 type ColumnShape: build/index.d.mts#ColumnShape
 type Condition: build/index.d.mts#Condition
 DEFAULT_HEADER: build/header.chunk.d.mts#DEFAULT_HEADER
-type Deadline: build/header.chunk.d.mts#Deadline
-ENTITY_ID_PATTERN: build/header.chunk.d.mts#ENTITY_ID_PATTERN
-type Edge: build/header.chunk.d.mts#Edge
-type EdgeInput: build/header.chunk.d.mts#EdgeInput
-type Entity: build/header.chunk.d.mts#Entity
-type EntityInput: build/header.chunk.d.mts#EntityInput
-type Envelope: build/header.chunk.d.mts#Envelope
-type FacetDef: build/header.chunk.d.mts#FacetDef
+type Deadline: build/registry.chunk.d.mts#Deadline
+ENTITY_ID_PATTERN: build/registry.chunk.d.mts#ENTITY_ID_PATTERN
+type Edge: build/registry.chunk.d.mts#Edge
+type EdgeInput: build/registry.chunk.d.mts#EdgeInput
+type Entity: build/registry.chunk.d.mts#Entity
+type EntityInput: build/registry.chunk.d.mts#EntityInput
+type Envelope: build/registry.chunk.d.mts#Envelope
+type FacetDef: build/registry.chunk.d.mts#FacetDef
 type GenerateOptions: build/header.chunk.d.mts#GenerateOptions
 type GeneratedFiles: build/index.d.mts#GeneratedFiles
 type JsonSchemas: build/index.d.mts#JsonSchemas
-type KindDef: build/header.chunk.d.mts#KindDef
+type KindDef: build/registry.chunk.d.mts#KindDef
 type KindJson: build/index.d.mts#KindJson
-MODES: build/header.chunk.d.mts#MODES
-type Mode: build/header.chunk.d.mts#Mode
-NAME_PATTERN: build/header.chunk.d.mts#NAME_PATTERN
-type NamedReference: build/header.chunk.d.mts#NamedReference
-type ParsedEdge: build/header.chunk.d.mts#ParsedEdge
-RELATION_ROOT: build/header.chunk.d.mts#RELATION_ROOT
-Registry: build/header.chunk.d.mts#Registry
-RegistryError: build/header.chunk.d.mts#RegistryError
-type RegistryInput: build/header.chunk.d.mts#RegistryInput
+MODES: build/registry.chunk.d.mts#MODES
+type Mode: build/registry.chunk.d.mts#Mode
+NAME_PATTERN: build/registry.chunk.d.mts#NAME_PATTERN
+type NamedReference: build/registry.chunk.d.mts#NamedReference
+type ParsedEdge: build/registry.chunk.d.mts#ParsedEdge
+RELATION_ROOT: build/registry.chunk.d.mts#RELATION_ROOT
+Registry: build/registry.chunk.d.mts#Registry
+RegistryError: build/registry.chunk.d.mts#RegistryError
+type RegistryInput: build/registry.chunk.d.mts#RegistryInput
 type RegistryJson: build/index.d.mts#RegistryJson
-type RelationEnds: build/header.chunk.d.mts#RelationEnds
-type RelationExtension: build/header.chunk.d.mts#RelationExtension
+type RelationEnds: build/registry.chunk.d.mts#RelationEnds
+type RelationExtension: build/registry.chunk.d.mts#RelationExtension
 type RelationJson: build/index.d.mts#RelationJson
-type RelationKindDef: build/header.chunk.d.mts#RelationKindDef
-type RelationLike: build/header.chunk.d.mts#RelationLike
-type Requirement: build/header.chunk.d.mts#Requirement
-type RequirementValue: build/header.chunk.d.mts#RequirementValue
-type RoleDef: build/header.chunk.d.mts#RoleDef
-type RoleFillers: build/header.chunk.d.mts#RoleFillers
-SCOPES: build/header.chunk.d.mts#SCOPES
+type RelationKindDef: build/registry.chunk.d.mts#RelationKindDef
+type RelationLike: build/registry.chunk.d.mts#RelationLike
+type Requirement: build/registry.chunk.d.mts#Requirement
+type RequirementValue: build/registry.chunk.d.mts#RequirementValue
+type RoleDef: build/registry.chunk.d.mts#RoleDef
+type RoleFillers: build/registry.chunk.d.mts#RoleFillers
+SCOPES: build/registry.chunk.d.mts#SCOPES
 SPINE: build/index.d.mts#SPINE
-type Scope: build/header.chunk.d.mts#Scope
-type ValidationIssue: build/header.chunk.d.mts#ValidationIssue
+type Scope: build/registry.chunk.d.mts#Scope
+type ValidationIssue: build/registry.chunk.d.mts#ValidationIssue
 type Version: build/index.d.mts#Version
 VersionError: build/index.d.mts#VersionError
 type VersionSpan: build/index.d.mts#VersionSpan
 columnShape: build/index.d.mts#columnShape
 compareVersions: build/index.d.mts#compareVersions
-composeRegistryInput: build/header.chunk.d.mts#composeRegistryInput
+composeRegistryInput: build/registry.chunk.d.mts#composeRegistryInput
 conditionSchema: build/index.d.mts#conditionSchema
-edgeRowSchema: build/header.chunk.d.mts#edgeRowSchema
-edgeSchema: build/header.chunk.d.mts#edgeSchema
-endsOf: build/header.chunk.d.mts#endsOf
-entityIdSchema: build/header.chunk.d.mts#entityIdSchema
-entitySchema: build/header.chunk.d.mts#entitySchema
-envelopeSchema: build/header.chunk.d.mts#envelopeSchema
+edgeRowSchema: build/registry.chunk.d.mts#edgeRowSchema
+edgeSchema: build/registry.chunk.d.mts#edgeSchema
+endsOf: build/registry.chunk.d.mts#endsOf
+entityIdSchema: build/registry.chunk.d.mts#entityIdSchema
+entitySchema: build/registry.chunk.d.mts#entitySchema
+envelopeSchema: build/registry.chunk.d.mts#envelopeSchema
 generateAll: build/index.d.mts#generateAll
 generateDuckDbDdl: build/index.d.mts#generateDuckDbDdl
 generateJsonSchemas: build/index.d.mts#generateJsonSchemas
 generateSqliteDdl: build/index.d.mts#generateSqliteDdl
-isRelationId: build/header.chunk.d.mts#isRelationId
-keyedRelationId: build/header.chunk.d.mts#keyedRelationId
+isRelationId: build/registry.chunk.d.mts#isRelationId
+keyedRelationId: build/registry.chunk.d.mts#keyedRelationId
 kindJson: build/index.d.mts#kindJson
-kindsAt: build/header.chunk.d.mts#kindsAt
-maxScope: build/header.chunk.d.mts#maxScope
-nameOf: build/header.chunk.d.mts#nameOf
+kindsAt: build/registry.chunk.d.mts#kindsAt
+maxScope: build/registry.chunk.d.mts#maxScope
+nameOf: build/registry.chunk.d.mts#nameOf
 parseRange: build/index.d.mts#parseRange
 parseVersion: build/index.d.mts#parseVersion
 rangeMeets: build/index.d.mts#rangeMeets
 registryJson: build/index.d.mts#registryJson
-relationId: build/header.chunk.d.mts#relationId
+relationId: build/registry.chunk.d.mts#relationId
 relationJson: build/index.d.mts#relationJson
-scopeRank: build/header.chunk.d.mts#scopeRank
-scopeSchema: build/header.chunk.d.mts#scopeSchema
+scopeRank: build/registry.chunk.d.mts#scopeRank
+scopeSchema: build/registry.chunk.d.mts#scopeSchema
 seriesSpan: build/index.d.mts#seriesSpan
 spineFacets: build/index.d.mts#spineFacets
 spineKinds: build/index.d.mts#spineKinds
 spineRegistry: build/index.d.mts#spineRegistry
 spineRelations: build/index.d.mts#spineRelations
 versionRangeSchema: build/index.d.mts#versionRangeSchema
-visibleTo: build/header.chunk.d.mts#visibleTo
+visibleTo: build/registry.chunk.d.mts#visibleTo
+
+## ./datastore (build/datastore.d.mts): names
+
+CatalogCollection: build/datastore.d.mts#CatalogCollection
+DATASTORE: build/datastore.d.mts#DATASTORE
+datastoreRecordJsonSchemas: build/datastore.d.mts#datastoreRecordJsonSchemas
 
 ## ./node (build/node.d.mts): names
 
@@ -94,295 +100,22 @@ writeGenerated: build/node.d.mts#writeGenerated
 
 ## Declarations
 
-### build/header.chunk.d.mts#AttrShape
-type AttrShape = Record<string, z.ZodType>;
+### build/datastore.d.mts#CatalogCollection
+export type CatalogCollection = "tables" | "columns" | "links";
+
+### build/datastore.d.mts#DATASTORE
+export declare const DATASTORE: RegistryInput;
+
+### build/datastore.d.mts#datastoreRecordJsonSchemas
+export declare const datastoreRecordJsonSchemas: () => Readonly<Record<CatalogCollection, Record<string, unknown>>>;
 
 ### build/header.chunk.d.mts#DEFAULT_HEADER
 declare const DEFAULT_HEADER = "-- Generated by @mark1russell7/ontology from the kinds of a registry. Do not edit by hand.";
-
-### build/header.chunk.d.mts#Deadline
-interface Deadline {
-  readonly kind: string;
-  readonly attribute: string;
-  readonly label: string;
-  readonly after?: Quantity;
-}
-
-### build/header.chunk.d.mts#ENTITY_ID_PATTERN
-declare const ENTITY_ID_PATTERN: RegExp;
-
-### build/header.chunk.d.mts#Edge
-interface Edge {
-  readonly id: string;
-  readonly from: string;
-  readonly type: string;
-  readonly to: string;
-  readonly roles?: RoleFillers | undefined;
-  readonly qualifiers: Record<string, unknown>;
-  readonly envelope: Envelope;
-  readonly inverse?: true | undefined;
-}
-
-### build/header.chunk.d.mts#EdgeInput
-interface EdgeInput {
-  readonly id?: string | undefined;
-  readonly from: string;
-  readonly type: string;
-  readonly to: string;
-  readonly roles?: RoleFillers | undefined;
-  readonly qualifiers?: Record<string, unknown> | undefined;
-  readonly envelope?: Envelope | undefined;
-}
-
-### build/header.chunk.d.mts#Entity
-interface Entity {
-  readonly id: string;
-  readonly kind: string;
-  readonly attrs: Record<string, unknown>;
-  readonly envelope: Envelope;
-}
-
-### build/header.chunk.d.mts#EntityInput
-interface EntityInput {
-  readonly id: string;
-  readonly kind: string;
-  readonly attrs: Record<string, unknown>;
-  readonly envelope?: Envelope | undefined;
-}
-
-### build/header.chunk.d.mts#Envelope
-interface Envelope {
-  readonly valid_from?: string | undefined;
-  readonly valid_to?: string | undefined;
-  readonly observed_at?: string | undefined;
-  readonly recorded_at?: string | undefined;
-  readonly source_ids?: readonly string[] | undefined;
-  readonly derived?: boolean | undefined;
-  readonly confidence?: number | undefined;
-  readonly attribution?: string | undefined;
-  readonly scope?: Scope | undefined;
-  readonly superseded_by?: string | undefined;
-  readonly retired_from?: string | undefined;
-}
-
-### build/header.chunk.d.mts#FacetDef
-interface FacetDef {
-  readonly name: string;
-  readonly description: string;
-  readonly attributes: AttrShape;
-}
 
 ### build/header.chunk.d.mts#GenerateOptions
 interface GenerateOptions {
   readonly header?: string;
 }
-
-### build/header.chunk.d.mts#KindDef
-interface KindDef {
-  readonly name: string;
-  readonly parent: string | null;
-  readonly mode: Mode;
-  readonly description: string;
-  readonly attributes: AttrShape;
-  readonly facets?: readonly string[];
-  readonly defaultScope?: Scope;
-  readonly staleAfterDays?: number;
-  readonly ladder?: string;
-  readonly option?: string;
-  readonly requirements?: readonly Requirement[];
-}
-
-### build/header.chunk.d.mts#MODES
-declare const MODES: readonly Mode[];
-
-### build/header.chunk.d.mts#Mode
-type Mode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
-
-### build/header.chunk.d.mts#NAME_PATTERN
-declare const NAME_PATTERN: RegExp;
-
-### build/header.chunk.d.mts#NamedReference
-interface NamedReference {
-  readonly attribute: string;
-  readonly relation: string;
-  readonly toKind: string;
-}
-
-### build/header.chunk.d.mts#ParsedEdge
-interface ParsedEdge {
-  readonly id?: string | undefined;
-  readonly from: string;
-  readonly type: string;
-  readonly to: string;
-  readonly roles?: RoleFillers | undefined;
-  readonly qualifiers: Record<string, unknown>;
-  readonly envelope: Envelope;
-}
-
-### build/header.chunk.d.mts#RELATION_ROOT
-declare const RELATION_ROOT = "relation";
-
-### build/header.chunk.d.mts#Registry
-declare class Registry {
-  readonly kinds: ReadonlyMap<string, KindDef>;
-  readonly relations: ReadonlyMap<string, RelationKindDef>;
-  readonly facets: ReadonlyMap<string, FacetDef>;
-  readonly namedReferences: readonly NamedReference[];
-  readonly deadlines: readonly Deadline[];
-  readonly audience: Scope | undefined;
-  readonly rootKind: string;
-  constructor(input: RegistryInput);
-  ancestry(kindName: string): readonly KindDef[];
-  isSubkindOf(kindName: string, ancestorName: string): boolean;
-  subkindClosure(kindName: string): ReadonlySet<string>;
-  ladderOf(kindName: string): string | undefined;
-  optionOf(kindName: string): string | undefined;
-  effectiveShape(kindName: string): AttrShape;
-  effectiveRequirements(kindName: string): readonly Requirement[];
-  effectiveSchema(kindName: string): z.ZodType;
-  validateEntity(raw: unknown): Entity;
-  relationIdOf(edge: RelationLike): string;
-  validateEdge(raw: unknown, kindOf: (id: string) => string | undefined): Edge;
-  toGraph(): {
-    entities: Entity[];
-    edges: EdgeInput[];
-  };
-}
-
-### build/header.chunk.d.mts#RegistryError
-declare class RegistryError extends Error {
-  readonly issues: readonly ValidationIssue[];
-  constructor(message: string, issues?: readonly ValidationIssue[]);
-}
-
-### build/header.chunk.d.mts#RegistryInput
-interface RegistryInput {
-  readonly kinds: readonly KindDef[];
-  readonly relations: readonly RelationKindDef[];
-  readonly facets?: readonly FacetDef[];
-  readonly namedReferences?: readonly NamedReference[];
-  readonly deadlines?: readonly Deadline[];
-  readonly extensions?: readonly RelationExtension[];
-  readonly audience?: Scope;
-}
-
-### build/header.chunk.d.mts#RelationEnds
-interface RelationEnds {
-  readonly from: readonly string[];
-  readonly to: readonly string[];
-}
-
-### build/header.chunk.d.mts#RelationExtension
-interface RelationExtension {
-  readonly relation: string;
-  readonly from?: readonly string[];
-  readonly to?: readonly string[];
-}
-
-### build/header.chunk.d.mts#RelationKindDef
-interface RelationKindDef {
-  readonly name: string;
-  readonly parent?: string;
-  readonly description: string;
-  readonly from: readonly string[];
-  readonly to: readonly string[];
-  readonly ends?: readonly RelationEnds[];
-  readonly qualifiers?: AttrShape;
-  readonly symmetric?: boolean;
-  readonly transitive?: boolean;
-  readonly abstract?: boolean;
-  readonly roles?: Readonly<Record<string, RoleDef>>;
-  readonly key?: readonly string[];
-}
-
-### build/header.chunk.d.mts#RelationLike
-interface RelationLike {
-  readonly type: string;
-  readonly from: string;
-  readonly to: string;
-  readonly roles?: RoleFillers | undefined;
-  readonly qualifiers?: Record<string, unknown> | undefined;
-}
-
-### build/header.chunk.d.mts#Requirement
-interface Requirement {
-  readonly description: string;
-  readonly when: Readonly<Record<string, RequirementValue>>;
-  readonly then: readonly string[];
-}
-
-### build/header.chunk.d.mts#RequirementValue
-type RequirementValue = string | number | boolean | null;
-
-### build/header.chunk.d.mts#RoleDef
-interface RoleDef {
-  readonly description: string;
-  readonly kinds: readonly string[];
-  readonly many?: boolean;
-}
-
-### build/header.chunk.d.mts#RoleFillers
-type RoleFillers = Readonly<Record<string, string | readonly string[]>>;
-
-### build/header.chunk.d.mts#SCOPES
-declare const SCOPES: readonly ["public", "shared", "private", "intimate"];
-
-### build/header.chunk.d.mts#Scope
-type Scope = (typeof SCOPES)[number];
-
-### build/header.chunk.d.mts#ValidationIssue
-interface ValidationIssue {
-  readonly path: string;
-  readonly message: string;
-}
-
-### build/header.chunk.d.mts#composeRegistryInput
-declare const composeRegistryInput: (...parts: readonly RegistryInput[]) => RegistryInput;
-
-### build/header.chunk.d.mts#edgeRowSchema
-declare const edgeRowSchema: z.ZodType<Edge, Edge>;
-
-### build/header.chunk.d.mts#edgeSchema
-declare const edgeSchema: z.ZodType<ParsedEdge, EdgeInput>;
-
-### build/header.chunk.d.mts#endsOf
-declare const endsOf: (relation: RelationKindDef) => readonly RelationEnds[];
-
-### build/header.chunk.d.mts#entityIdSchema
-declare const entityIdSchema: z.ZodString;
-
-### build/header.chunk.d.mts#entitySchema
-declare const entitySchema: z.ZodType<Entity, EntityInput>;
-
-### build/header.chunk.d.mts#envelopeSchema
-declare const envelopeSchema: z.ZodType<Envelope, Envelope>;
-
-### build/header.chunk.d.mts#isRelationId
-declare const isRelationId: (id: string) => boolean;
-
-### build/header.chunk.d.mts#keyedRelationId
-declare const keyedRelationId: (type: string, parts: ReadonlyArray<readonly [string, unknown]>) => string;
-
-### build/header.chunk.d.mts#kindsAt
-declare const kindsAt: (relation: RelationKindDef, end: "from" | "to") => readonly string[];
-
-### build/header.chunk.d.mts#maxScope
-declare const maxScope: (a: Scope, b: Scope) => Scope;
-
-### build/header.chunk.d.mts#nameOf
-declare const nameOf: (entity: Pick<Entity, "id" | "attrs">) => string;
-
-### build/header.chunk.d.mts#relationId
-declare const relationId: (type: string, from: string, to: string, symmetric?: boolean) => string;
-
-### build/header.chunk.d.mts#scopeRank
-declare const scopeRank: (scope: Scope) => number;
-
-### build/header.chunk.d.mts#scopeSchema
-declare const scopeSchema: z.ZodEnum<{ [K in Scope]: K; }>;
-
-### build/header.chunk.d.mts#visibleTo
-declare const visibleTo: (scope: Scope, audience: Scope) => boolean;
 
 ### build/index.d.mts#CLAIM_VERDICTS
 export declare const CLAIM_VERDICTS: readonly ["supported", "equivalent", "disputed", "refuted", "speculative"];
@@ -554,3 +287,285 @@ export declare const staleGenerated: (registry: Registry, dir: string, options?:
 
 ### build/node.d.mts#writeGenerated
 export declare const writeGenerated: (registry: Registry, dir: string, options?: GenerateOptions) => Promise<readonly string[]>;
+
+### build/registry.chunk.d.mts#AttrShape
+type AttrShape = Record<string, z.ZodType>;
+
+### build/registry.chunk.d.mts#Deadline
+interface Deadline {
+  readonly kind: string;
+  readonly attribute: string;
+  readonly label: string;
+  readonly after?: Quantity;
+}
+
+### build/registry.chunk.d.mts#ENTITY_ID_PATTERN
+declare const ENTITY_ID_PATTERN: RegExp;
+
+### build/registry.chunk.d.mts#Edge
+interface Edge {
+  readonly id: string;
+  readonly from: string;
+  readonly type: string;
+  readonly to: string;
+  readonly roles?: RoleFillers | undefined;
+  readonly qualifiers: Record<string, unknown>;
+  readonly envelope: Envelope;
+  readonly inverse?: true | undefined;
+}
+
+### build/registry.chunk.d.mts#EdgeInput
+interface EdgeInput {
+  readonly id?: string | undefined;
+  readonly from: string;
+  readonly type: string;
+  readonly to: string;
+  readonly roles?: RoleFillers | undefined;
+  readonly qualifiers?: Record<string, unknown> | undefined;
+  readonly envelope?: Envelope | undefined;
+}
+
+### build/registry.chunk.d.mts#Entity
+interface Entity {
+  readonly id: string;
+  readonly kind: string;
+  readonly attrs: Record<string, unknown>;
+  readonly envelope: Envelope;
+}
+
+### build/registry.chunk.d.mts#EntityInput
+interface EntityInput {
+  readonly id: string;
+  readonly kind: string;
+  readonly attrs: Record<string, unknown>;
+  readonly envelope?: Envelope | undefined;
+}
+
+### build/registry.chunk.d.mts#Envelope
+interface Envelope {
+  readonly valid_from?: string | undefined;
+  readonly valid_to?: string | undefined;
+  readonly observed_at?: string | undefined;
+  readonly recorded_at?: string | undefined;
+  readonly source_ids?: readonly string[] | undefined;
+  readonly derived?: boolean | undefined;
+  readonly confidence?: number | undefined;
+  readonly attribution?: string | undefined;
+  readonly scope?: Scope | undefined;
+  readonly superseded_by?: string | undefined;
+  readonly retired_from?: string | undefined;
+}
+
+### build/registry.chunk.d.mts#FacetDef
+interface FacetDef {
+  readonly name: string;
+  readonly description: string;
+  readonly attributes: AttrShape;
+}
+
+### build/registry.chunk.d.mts#KindDef
+interface KindDef {
+  readonly name: string;
+  readonly parent: string | null;
+  readonly mode: Mode;
+  readonly description: string;
+  readonly attributes: AttrShape;
+  readonly facets?: readonly string[];
+  readonly defaultScope?: Scope;
+  readonly staleAfterDays?: number;
+  readonly ladder?: string;
+  readonly option?: string;
+  readonly requirements?: readonly Requirement[];
+}
+
+### build/registry.chunk.d.mts#MODES
+declare const MODES: readonly Mode[];
+
+### build/registry.chunk.d.mts#Mode
+type Mode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
+
+### build/registry.chunk.d.mts#NAME_PATTERN
+declare const NAME_PATTERN: RegExp;
+
+### build/registry.chunk.d.mts#NamedReference
+interface NamedReference {
+  readonly attribute: string;
+  readonly relation: string;
+  readonly toKind: string;
+}
+
+### build/registry.chunk.d.mts#ParsedEdge
+interface ParsedEdge {
+  readonly id?: string | undefined;
+  readonly from: string;
+  readonly type: string;
+  readonly to: string;
+  readonly roles?: RoleFillers | undefined;
+  readonly qualifiers: Record<string, unknown>;
+  readonly envelope: Envelope;
+}
+
+### build/registry.chunk.d.mts#RELATION_ROOT
+declare const RELATION_ROOT = "relation";
+
+### build/registry.chunk.d.mts#Registry
+declare class Registry {
+  readonly kinds: ReadonlyMap<string, KindDef>;
+  readonly relations: ReadonlyMap<string, RelationKindDef>;
+  readonly facets: ReadonlyMap<string, FacetDef>;
+  readonly namedReferences: readonly NamedReference[];
+  readonly deadlines: readonly Deadline[];
+  readonly audience: Scope | undefined;
+  readonly rootKind: string;
+  constructor(input: RegistryInput);
+  ancestry(kindName: string): readonly KindDef[];
+  isSubkindOf(kindName: string, ancestorName: string): boolean;
+  subkindClosure(kindName: string): ReadonlySet<string>;
+  ladderOf(kindName: string): string | undefined;
+  optionOf(kindName: string): string | undefined;
+  effectiveShape(kindName: string): AttrShape;
+  effectiveRequirements(kindName: string): readonly Requirement[];
+  effectiveSchema(kindName: string): z.ZodType;
+  validateEntity(raw: unknown): Entity;
+  relationIdOf(edge: RelationLike): string;
+  validateEdge(raw: unknown, kindOf: (id: string) => string | undefined): Edge;
+  toGraph(): {
+    entities: Entity[];
+    edges: EdgeInput[];
+  };
+}
+
+### build/registry.chunk.d.mts#RegistryError
+declare class RegistryError extends Error {
+  readonly issues: readonly ValidationIssue[];
+  constructor(message: string, issues?: readonly ValidationIssue[]);
+}
+
+### build/registry.chunk.d.mts#RegistryInput
+interface RegistryInput {
+  readonly kinds: readonly KindDef[];
+  readonly relations: readonly RelationKindDef[];
+  readonly facets?: readonly FacetDef[];
+  readonly namedReferences?: readonly NamedReference[];
+  readonly deadlines?: readonly Deadline[];
+  readonly extensions?: readonly RelationExtension[];
+  readonly audience?: Scope;
+}
+
+### build/registry.chunk.d.mts#RelationEnds
+interface RelationEnds {
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+}
+
+### build/registry.chunk.d.mts#RelationExtension
+interface RelationExtension {
+  readonly relation: string;
+  readonly from?: readonly string[];
+  readonly to?: readonly string[];
+}
+
+### build/registry.chunk.d.mts#RelationKindDef
+interface RelationKindDef {
+  readonly name: string;
+  readonly parent?: string;
+  readonly description: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+  readonly ends?: readonly RelationEnds[];
+  readonly qualifiers?: AttrShape;
+  readonly symmetric?: boolean;
+  readonly transitive?: boolean;
+  readonly abstract?: boolean;
+  readonly roles?: Readonly<Record<string, RoleDef>>;
+  readonly key?: readonly string[];
+}
+
+### build/registry.chunk.d.mts#RelationLike
+interface RelationLike {
+  readonly type: string;
+  readonly from: string;
+  readonly to: string;
+  readonly roles?: RoleFillers | undefined;
+  readonly qualifiers?: Record<string, unknown> | undefined;
+}
+
+### build/registry.chunk.d.mts#Requirement
+interface Requirement {
+  readonly description: string;
+  readonly when: Readonly<Record<string, RequirementValue>>;
+  readonly then: readonly string[];
+}
+
+### build/registry.chunk.d.mts#RequirementValue
+type RequirementValue = string | number | boolean | null;
+
+### build/registry.chunk.d.mts#RoleDef
+interface RoleDef {
+  readonly description: string;
+  readonly kinds: readonly string[];
+  readonly many?: boolean;
+}
+
+### build/registry.chunk.d.mts#RoleFillers
+type RoleFillers = Readonly<Record<string, string | readonly string[]>>;
+
+### build/registry.chunk.d.mts#SCOPES
+declare const SCOPES: readonly ["public", "shared", "private", "intimate"];
+
+### build/registry.chunk.d.mts#Scope
+type Scope = (typeof SCOPES)[number];
+
+### build/registry.chunk.d.mts#ValidationIssue
+interface ValidationIssue {
+  readonly path: string;
+  readonly message: string;
+}
+
+### build/registry.chunk.d.mts#composeRegistryInput
+declare const composeRegistryInput: (...parts: readonly RegistryInput[]) => RegistryInput;
+
+### build/registry.chunk.d.mts#edgeRowSchema
+declare const edgeRowSchema: z.ZodType<Edge, Edge>;
+
+### build/registry.chunk.d.mts#edgeSchema
+declare const edgeSchema: z.ZodType<ParsedEdge, EdgeInput>;
+
+### build/registry.chunk.d.mts#endsOf
+declare const endsOf: (relation: RelationKindDef) => readonly RelationEnds[];
+
+### build/registry.chunk.d.mts#entityIdSchema
+declare const entityIdSchema: z.ZodString;
+
+### build/registry.chunk.d.mts#entitySchema
+declare const entitySchema: z.ZodType<Entity, EntityInput>;
+
+### build/registry.chunk.d.mts#envelopeSchema
+declare const envelopeSchema: z.ZodType<Envelope, Envelope>;
+
+### build/registry.chunk.d.mts#isRelationId
+declare const isRelationId: (id: string) => boolean;
+
+### build/registry.chunk.d.mts#keyedRelationId
+declare const keyedRelationId: (type: string, parts: ReadonlyArray<readonly [string, unknown]>) => string;
+
+### build/registry.chunk.d.mts#kindsAt
+declare const kindsAt: (relation: RelationKindDef, end: "from" | "to") => readonly string[];
+
+### build/registry.chunk.d.mts#maxScope
+declare const maxScope: (a: Scope, b: Scope) => Scope;
+
+### build/registry.chunk.d.mts#nameOf
+declare const nameOf: (entity: Pick<Entity, "id" | "attrs">) => string;
+
+### build/registry.chunk.d.mts#relationId
+declare const relationId: (type: string, from: string, to: string, symmetric?: boolean) => string;
+
+### build/registry.chunk.d.mts#scopeRank
+declare const scopeRank: (scope: Scope) => number;
+
+### build/registry.chunk.d.mts#scopeSchema
+declare const scopeSchema: z.ZodEnum<{ [K in Scope]: K; }>;
+
+### build/registry.chunk.d.mts#visibleTo
+declare const visibleTo: (scope: Scope, audience: Scope) => boolean;
