@@ -1,4 +1,9 @@
+@import "@mark1russell7/site-pages/demo.css";
+
 :root {
+  /* The height of a row and the width of the arcs. graph.ts has the same two values. */
+  --row: 30px;
+  --arcs: 116px;
   --page: #fbfbfa;
   --panel: #f0f0ed;
   --ink: #1c1c1a;
@@ -54,7 +59,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  max-width: 44rem;
+  max-width: 68rem;
   margin: 0 auto;
   padding: 1rem;
 }
@@ -73,7 +78,7 @@ nav {
 }
 
 main {
-  max-width: 44rem;
+  max-width: 68rem;
   margin: 0 auto;
   padding: 1rem 1rem 3rem;
 }
@@ -123,5 +128,238 @@ button {
   background: var(--page);
   color: var(--ink);
   font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.quiet,
+.legend,
+.path {
+  color: var(--quiet);
+}
+
+.sp-demo > p {
+  max-width: 44rem;
+}
+
+/* The tree of kinds, with the arcs of the relations at its right */
+.work {
+  display: grid;
+  gap: 1rem 2rem;
+}
+
+.graph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--arcs);
+}
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.tree li {
+  height: var(--row);
+  border-bottom: 1px solid var(--line);
+}
+
+.kind {
+  display: block;
+  width: 100%;
+  height: calc(var(--row) - 1px);
+  min-height: 0;
+  padding: 0 0.5rem 0 calc(0.5rem + var(--depth) * 0.9rem);
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kind.added {
+  border-left-color: var(--link);
+  font-weight: 600;
+}
+
+.kind:hover,
+.kind.near {
+  background: var(--panel);
+}
+
+.kind[aria-pressed="true"] {
+  background: var(--link);
+  color: var(--page);
+}
+
+.kind:focus-visible {
+  outline-offset: -2px;
+}
+
+.arcs {
+  display: block;
+  overflow: visible;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-opacity: 0.45;
+  stroke-width: 1.25;
+}
+
+.arc.on {
+  stroke: var(--link);
+  stroke-opacity: 1;
+  stroke-width: 2.25;
+}
+
+.arrow {
+  fill: context-stroke;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.key-added {
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--link);
+}
+
+.key-arc::before {
+  content: "→ ";
+}
+
+/* The panel of the selected kind. On a phone it stays at the end of the window while the tree moves behind it. */
+.detail {
+  position: sticky;
+  bottom: 0.5rem;
+  max-height: 30vh;
+  overflow: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.detail h3,
+.detail h4,
+.detail p {
+  margin: 0;
+}
+
+.detail h4 {
+  margin-top: 0.75rem;
+}
+
+.path {
+  font-size: 0.875rem;
+}
+
+.facts {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.925rem;
+}
+
+@media (min-width: 52rem) {
+  .work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .detail {
+    top: 1rem;
+    bottom: auto;
+    max-height: calc(100vh - 2rem);
+  }
+}
+
+/* The generated text of a store */
+.output {
+  position: relative;
+}
+
+.output > button {
+  position: absolute;
+  top: 0.5rem;
+  right: 1.25rem;
+}
+
+.output > pre {
+  max-height: 26rem;
+  overflow: auto;
+  padding-right: 6rem;
+}
+
+/* The versions of the reader. Each has a mark and a text, so the color is not the only sign. */
+.meets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.meets li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.meets li > span:last-child {
+  grid-column: 1 / -1;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.meets li[data-result="all"] {
+  border-color: var(--sp-pass);
+}
+
+.meets li[data-result="all"] .meets-mark,
+.meets li[data-result="some"] .meets-mark {
+  color: var(--sp-pass);
+}
+
+[aria-invalid="true"] {
+  border-color: var(--sp-fail) !important;
+}
+
+summary {
+  padding: 0.25rem 0;
   cursor: pointer;
 }

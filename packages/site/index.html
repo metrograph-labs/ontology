@@ -20,7 +20,7 @@
   <nav aria-label="Site">
     <a href="./releases/">Releases</a>
     <a href="./status/">Status</a>
-    <a href="https://github.com/mark1russell7/ontology">GitHub</a>
+    <a href="https://github.com/metrograph-labs/ontology">GitHub</a>
     <button id="theme" class="theme" type="button" aria-label="Change the theme"><span aria-hidden="true">◐</span></button>
   </nav>
 </header>
@@ -34,7 +34,55 @@
     <code id="install">pnpm add @mark1russell7/ontology</code>
     <button id="copy" type="button">Copy</button>
   </div>
-  <p class="note">This package has no release on npm yet. <a href="./releases/">Releases</a> shows each version, and <a href="./status/">Status</a> shows the open work.</p>
+  <p class="note"><a href="./releases/">Releases</a> shows each version, and <a href="./status/">Status</a> shows the open work.</p>
+
+  <section class="sp-demo" aria-labelledby="graph-title">
+    <h2 id="graph-title">The kinds and their relations</h2>
+    <p>The spine is the general part of each registry. An add-on joins it with its own kinds and relation kinds. Select an add-on, then a kind.</p>
+    <div id="add-on" class="sp-choices" role="radiogroup" aria-label="Add-on"></div>
+    <div id="refused" aria-live="polite"></div>
+    <div id="work" class="work">
+      <div>
+        <p class="legend"><span class="key-added">A kind of the add-on</span> <span class="key-arc">A relation from a kind to a kind</span></p>
+        <div id="graph" class="graph"></div>
+      </div>
+      <div id="detail" class="detail" role="region" aria-label="The selected kind" aria-live="polite" tabindex="0"></div>
+    </div>
+  </section>
+
+  <section id="generated" class="sp-demo" aria-labelledby="store-title">
+    <h2 id="store-title">The stores of the kinds</h2>
+    <p>The codegen makes each store from the same kinds. This page calls it in your browser. The selected kind is <b id="scope-kind"></b>.</p>
+    <div id="store" class="sp-choices" role="radiogroup" aria-label="Store"></div>
+    <div id="scope" class="sp-choices" role="radiogroup" aria-label="Part of the file"></div>
+    <p id="store-note" class="note"></p>
+    <div class="output">
+      <button id="copy-store" type="button">Copy</button>
+      <pre id="output" class="sp-text" role="region" aria-label="The generated text" tabindex="0"></pre>
+    </div>
+  </section>
+
+  <section class="sp-demo" aria-labelledby="claim-title">
+    <h2 id="claim-title">A claim and its conditions</h2>
+    <p>A claim tells where it holds: a system at a range of versions, and an architecture. The page checks the claim at each key.</p>
+    <label class="sp-field"><span>Statement</span><textarea id="statement" rows="2">The default time limit of a request is 30 seconds.</textarea></label>
+    <div class="sp-pair">
+      <label class="sp-field"><span>Verdict</span><select id="verdict"></select></label>
+      <label class="sp-field"><span>Architecture (not necessary)</span><input id="architecture" type="text" value="" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="sp-pair">
+      <label class="sp-field"><span>System</span><input id="system" type="text" value="app.server" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="sp-field"><span>Range of versions</span><input id="range" type="text" value="&gt;=2.1 &lt;3" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    </div>
+    <div id="range-examples" class="sp-examples" role="group" aria-label="Examples of a range"></div>
+    <div id="claim-result" aria-live="polite"></div>
+    <label class="sp-field"><span>Your versions</span><input id="versions" type="text" value="1.9, 2, 2.4, 2.4.7, 3" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <ul id="meets" class="meets" aria-label="Your versions and the claim"></ul>
+    <details>
+      <summary>The record of the claim</summary>
+      <pre id="claim-record" class="sp-text" role="region" aria-label="The record of the claim" tabindex="0"></pre>
+    </details>
+  </section>
 </main>
 
 <script type="module" src="./src/index.ts"></script>

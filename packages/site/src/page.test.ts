@@ -13,9 +13,16 @@ describe("the home page", () => {
     expect(page).toMatch(/<link rel="icon" href="[^"]+">/);
   });
 
+  it("has each element that the script asks for", () => {
+    const script = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+    const ids = [...script.matchAll(/byId(?:<\w+>)?\("([^"]+)"\)/g)].map((match) => match[1]);
+    expect(ids.length).toBeGreaterThan(20);
+    expect(ids.filter((id) => !page.includes(`id="${id}"`))).toEqual([]);
+  });
+
   it("links to the pages of site-pages and to the repository", () => {
     expect(page).toContain('href="./releases/"');
     expect(page).toContain('href="./status/"');
-    expect(page).toContain('href="https://github.com/mark1russell7/ontology"');
+    expect(page).toContain('href="https://github.com/metrograph-labs/ontology"');
   });
 });
