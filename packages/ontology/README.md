@@ -63,6 +63,28 @@ registry.validateEntity({ id: "lib.book.dune", kind: "book", attrs: { name: "Dun
 
 An extension adds one pair of ends: its `from` kinds with its `to` kinds. An end that the extension does not give keeps the kinds of the relation kind. Thus a book is about a concept, but a book is not about a book. An edge is correct when its ends fit one pair. `endsOf(relation)` gives the pairs, and `kindsAt(relation, end)` gives the kinds of one end over all pairs. Each pair of a narrower relation kind must fit a pair of its parent, so an add-on extends the parent too.
 
+## The add-on of datastores
+
+The entry `@mark1russell7/ontology/datastore` has the grammar of a catalog of tables. A catalog tells which tables, columns and links one datastore has.
+
+```ts
+import { spineRegistry } from "@mark1russell7/ontology";
+import { DATASTORE, datastoreRecordJsonSchemas } from "@mark1russell7/ontology/datastore";
+
+const registry = spineRegistry(DATASTORE);
+const { tables, columns, links } = datastoreRecordJsonSchemas(); // the JSON Schema of each record of a catalog
+```
+
+| Part | Names |
+| --- | --- |
+| Kinds | `store`, `table`, `view` (a subkind of `table`), `column`, `link`, `index` |
+| Relation kinds | `holds-table`, `holds-link`, `has-column`, `has-index`, `indexes-column`, `joins-table`, `refers-through`, `owns-join-table`, `reads-record` |
+
+- The id of a catalog record is the last part of the entity id, so a kind has no attribute `id`.
+- The field `kind` of a table record is the attribute `table_kind`.
+- The kinds `store` and `index` add no attributes, because no record of a catalog holds them at this time.
+- The records and their checks are in [`@procedures/datastore`](https://github.com/mark1russell7/client/tree/main/packages/datastore). A drift test fails when a field is in only one of the two.
+
 ## Rules across attributes
 
 A kind can have requirements: when each attribute of `when` has its value, each attribute of `then` has a value. A subkind gets the requirements of its parent.
