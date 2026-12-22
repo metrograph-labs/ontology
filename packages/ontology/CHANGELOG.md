@@ -1,5 +1,11 @@
 # @mark1russell7/ontology
 
+## 0.3.2
+
+### Patch Changes
+
+- 896a51e: The package comes from a build with newer versions of the build tools. Its API does not change.
+
 ## 0.3.1
 
 ### Patch Changes
