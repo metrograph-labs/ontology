@@ -269,6 +269,16 @@ importers:
         version: 4.6.7
 
   packages/site:
+    dependencies:
+      '@mark1russell7/ontology':
+        specifier: workspace:*
+        version: link:../ontology
+      '@mark1russell7/quantity':
+        specifier: ^0.5.3
+        version: 0.5.3(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
