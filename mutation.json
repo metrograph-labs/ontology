@@ -1,0 +1,13 @@
+{
+  "packages": {
+    "work-items": {
+      "dir": "packages/work-items",
+      "mutate": [
+        "src/**/*.ts",
+        "!src/**/*.test.ts",
+        "!src/testing/**"
+      ],
+      "vitestConfig": "vitest.config.ts"
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@mark1russell7/work-items",
+  "version": "0.0.0",
+  "description": "The engine of a backlog: items from any store, with their readiness, progress, forecast and impact on other work, as plain functions and as procedures.",
+  "keywords": [
+    "backlog",
+    "work-items",
+    "roadmap",
+    "tracker",
+    "epic",
+    "forecast",
+    "velocity",
+    "impact",
+    "dependencies",
+    "procedures"
+  ],
+  "homepage": "https://github.com/metrograph-labs/ontology/tree/main/packages/work-items#readme",
+  "bugs": {
+    "url": "https://github.com/metrograph-labs/ontology/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/metrograph-labs/ontology.git",
+    "directory": "packages/work-items"
+  },
+  "license": "MIT",
+  "author": "Mark Russell (https://github.com/mark1russell7)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./status": "./src/status.ts",
+    "./items": "./src/items.ts",
+    "./backlog": "./src/backlog.ts",
+    "./tree": "./src/tree.ts",
+    "./flow": "./src/flow.ts",
+    "./impact": "./src/impact.ts",
+    "./node": "./src/node.ts",
+    "./procedures": "./src/procedures.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./build/index.js",
+    "types": "./build/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      },
+      "./status": {
+        "types": "./build/status.d.ts",
+        "default": "./build/status.js"
+      },
+      "./items": {
+        "types": "./build/items.d.ts",
+        "default": "./build/items.js"
+      },
+      "./backlog": {
+        "types": "./build/backlog.d.ts",
+        "default": "./build/backlog.js"
+      },
+      "./tree": {
+        "types": "./build/tree.d.ts",
+        "default": "./build/tree.js"
+      },
+      "./flow": {
+        "types": "./build/flow.d.ts",
+        "default": "./build/flow.js"
+      },
+      "./impact": {
+        "types": "./build/impact.d.ts",
+        "default": "./build/impact.js"
+      },
+      "./node": {
+        "types": "./build/node.d.ts",
+        "default": "./build/node.js"
+      },
+      "./procedures": {
+        "types": "./build/procedures.d.ts",
+        "default": "./build/procedures.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@mark1russell7/optional": "^1.5.0",
+    "@mark1russell7/rigor-generators": "^0.2.10",
+    "@mark1russell7/rigor-statistics": "^0.2.43"
+  },
+  "peerDependencies": {
+    "@mark1russell7/otel-ts": "^0.16.9 || ^0.21.0",
+    "@opentelemetry/api": "^1.10.0",
+    "@procedures/client": "^0.73.0 || ^0.74.1",
+    "zod": "^4.6.7"
+  },
+  "peerDependenciesMeta": {
+    "@mark1russell7/otel-ts": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "@procedures/client": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/rigor-testkit": "^0.2.20",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/context-async-hooks": "^3.2.0",
+    "@opentelemetry/sdk-logs": "^3.2.0",
+    "@opentelemetry/sdk-metrics": "^3.2.0",
+    "@opentelemetry/sdk-trace": "^3.2.0",
+    "@procedures/client": "^0.73.0",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.11.1",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3",
+    "zod": "^4.6.7"
+  }
+}

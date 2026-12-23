@@ -1,0 +1,1568 @@
+# The public API of @mark1russell7/work-items
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+AreaLabel: build/backlog.d.ts#AreaLabel
+AreaStat: build/backlog.d.ts#AreaStat
+BLOCKER_SHAPES: build/refs.d.ts#BLOCKER_SHAPES
+Backlog: build/backlog.d.ts#Backlog
+BacklogInput: build/backlog.d.ts#BacklogInput
+BacklogItem: build/backlog.d.ts#BacklogItem
+BlockerRef: build/refs.d.ts#BlockerRef
+COUNT_ONLY_RULES: build/rules.d.ts#COUNT_ONLY_RULES
+DEFAULT_PRIORITY: build/item.d.ts#DEFAULT_PRIORITY
+DEFAULT_SIZE: build/item.d.ts#DEFAULT_SIZE
+EdgeEffect: build/impact-model.d.ts#EdgeEffect
+Effect: build/impact-model.d.ts#Effect
+FIELD_ALIASES: build/item.d.ts#FIELD_ALIASES
+FLOW_DEFAULT_DAYS: build/flow.d.ts#FLOW_DEFAULT_DAYS
+FLOW_MAX_DAYS: build/flow.d.ts#FLOW_MAX_DAYS
+FORECAST_LEVEL: build/flow.d.ts#FORECAST_LEVEL
+FORECAST_MIN_DAYS: build/flow.d.ts#FORECAST_MIN_DAYS
+FORECAST_SEED: build/flow.d.ts#FORECAST_SEED
+FlowCount: build/flow.d.ts#FlowCount
+FlowDay: build/flow.d.ts#FlowDay
+FlowForecast: build/flow.d.ts#FlowForecast
+FlowGroup: build/flow.d.ts#FlowGroup
+GateNumber: build/item.d.ts#GateNumber
+GroupGauge: build/parts.d.ts#GroupGauge
+HistoryEntry: build/item.d.ts#HistoryEntry
+IMPACT_DAMPING: build/impact-model.d.ts#IMPACT_DAMPING
+IMPACT_FACTOR_MAX: build/impact-fields.d.ts#IMPACT_FACTOR_MAX
+IMPACT_HORIZON_DAYS: build/impact-model.d.ts#IMPACT_HORIZON_DAYS
+IMPACT_RESOURCES: build/impact-fields.d.ts#IMPACT_RESOURCES
+IMPACT_TARGET_SHAPES: build/impact-fields.d.ts#IMPACT_TARGET_SHAPES
+ImpactEdge: build/impact-model.d.ts#ImpactEdge
+ImpactFields: build/impact-fields.d.ts#ImpactFields
+ImpactGraph: build/impact-model.d.ts#ImpactGraph
+ImpactGraphInput: build/impact-graph.d.ts#ImpactGraphInput
+ImpactGroup: build/impact-model.d.ts#ImpactGroup
+ImpactItem: build/impact-model.d.ts#ImpactItem
+ImpactModel: build/impact-model.d.ts#ImpactModel
+ImpactOptions: build/impact-model.d.ts#ImpactOptions
+ImpactRecord: build/impact-graph.d.ts#ImpactRecord
+ImpactSpeed: build/impact-graph.d.ts#ImpactSpeed
+ImpactTarget: build/impact-fields.d.ts#ImpactTarget
+Issue: build/item.d.ts#Issue
+ItemPart: build/item.d.ts#ItemPart
+ItemStore: build/store.d.ts#ItemStore
+LAYERS: build/refs.d.ts#LAYERS
+Layer: build/refs.d.ts#Layer
+Link: build/item.d.ts#Link
+NestedItem: build/backlog.d.ts#NestedItem
+OLD_LINK_FIELDS: build/rules.d.ts#OLD_LINK_FIELDS
+OTHER_GROUP: build/parts.d.ts#OTHER_GROUP
+POINTS: build/refs.d.ts#POINTS
+POINT_BANDS: build/refs.d.ts#POINT_BANDS
+PRIORITIES: build/item.d.ts#PRIORITIES
+PRIORITY_WEIGHT: build/item.d.ts#PRIORITY_WEIGHT
+PRODUCT_GOALS: build/tree.d.ts#PRODUCT_GOALS
+Park: build/item.d.ts#Park
+PartState: build/item.d.ts#PartState
+PartsGauge: build/parts.d.ts#PartsGauge
+PartsGroupGauge: build/parts.d.ts#PartsGroupGauge
+Points: build/refs.d.ts#Points
+Priority: build/item.d.ts#Priority
+ProgressPoint: build/backlog.d.ts#ProgressPoint
+READY_WORDS: build/item.d.ts#READY_WORDS
+RESOURCE_SHARES: build/impact-graph.d.ts#RESOURCE_SHARES
+RawDoc: build/item.d.ts#RawDoc
+ReadOptions: build/item.d.ts#ReadOptions
+Readiness: build/item.d.ts#Readiness
+ReadinessFacts: build/item.d.ts#ReadinessFacts
+RefEnds: build/refs.d.ts#RefEnds
+ReplacedLookup: build/refs.d.ts#ReplacedLookup
+SERVES_ENTRY: build/item.d.ts#SERVES_ENTRY
+SIZES: build/item.d.ts#SIZES
+SIZE_HOURS: build/impact-graph.d.ts#SIZE_HOURS
+SIZE_WEIGHT: build/item.d.ts#SIZE_WEIGHT
+SPEEDUP_RESOURCES: build/impact-fields.d.ts#SPEEDUP_RESOURCES
+STALE_ITEM_DAYS: build/item.d.ts#STALE_ITEM_DAYS
+STATUSES: build/status.d.ts#STATUSES
+STATUS_WORDS: build/status.d.ts#STATUS_WORDS
+SetEffect: build/impact-model.d.ts#SetEffect
+Size: build/item.d.ts#Size
+Status: build/status.d.ts#Status
+StatusCounts: build/backlog.d.ts#StatusCounts
+StatusWords: build/status.d.ts#StatusWords
+StoreRecords: build/store.d.ts#StoreRecords
+TrackerDocs: build/store.d.ts#TrackerDocs
+TrackerItem: build/item.d.ts#TrackerItem
+TreeGoal: build/tree.d.ts#TreeGoal
+USER_LAYERS: build/refs.d.ts#USER_LAYERS
+VELOCITY_DAYS: build/flow.d.ts#VELOCITY_DAYS
+WORK_FLOW_FILTERS: build/flow.d.ts#WORK_FLOW_FILTERS
+WORK_LEVELS: build/refs.d.ts#WORK_LEVELS
+WorkFlow: build/flow.d.ts#WorkFlow
+WorkFlowFilters: build/flow.d.ts#WorkFlowFilters
+WorkFlowInput: build/flow.d.ts#WorkFlowInput
+WorkGauge: build/tree.d.ts#WorkGauge
+WorkGoal: build/tree.d.ts#WorkGoal
+WorkIssue: build/rules.d.ts#WorkIssue
+WorkItemsError: build/store.d.ts#WorkItemsError
+WorkItemsErrorCode: build/store.d.ts#WorkItemsErrorCode
+WorkLevel: build/refs.d.ts#WorkLevel
+WorkLink: build/refs.d.ts#WorkLink
+WorkLinkKind: build/refs.d.ts#WorkLinkKind
+WorkLinkSet: build/tree.d.ts#WorkLinkSet
+WorkNode: build/tree.d.ts#WorkNode
+WorkNodeLevel: build/tree.d.ts#WorkNodeLevel
+WorkNodeLinks: build/tree.d.ts#WorkNodeLinks
+WorkParent: build/refs.d.ts#WorkParent
+WorkPoints: build/tree.d.ts#WorkPoints
+WorkProblem: build/rules.d.ts#WorkProblem
+WorkRef: build/refs.d.ts#WorkRef
+WorkScope: build/refs.d.ts#WorkScope
+WorkSource: build/rules.d.ts#WorkSource
+WorkTree: build/tree.d.ts#WorkTree
+WorkTreeCounts: build/tree.d.ts#WorkTreeCounts
+WorkTreeInput: build/tree.d.ts#WorkTreeInput
+addDays: build/backlog.d.ts#addDays
+blockedByProblems: build/rules.d.ts#blockedByProblems
+buildBacklog: build/backlog.d.ts#buildBacklog
+buildImpactGraph: build/impact-graph.d.ts#buildImpactGraph
+changedOf: build/item.d.ts#changedOf
+closedDay: build/flow.d.ts#closedDay
+countItems: build/backlog.d.ts#countItems
+dependencyCycles: build/rules.d.ts#dependencyCycles
+depsOf: build/item.d.ts#depsOf
+donePartsProblem: build/parts.d.ts#donePartsProblem
+edgeKey: build/impact-model.d.ts#edgeKey
+forecastOf: build/flow.d.ts#forecastOf
+gatesOf: build/item.d.ts#gatesOf
+goalOf: build/store.d.ts#goalOf
+hasAcceptance: build/refs.d.ts#hasAcceptance
+historyOf: build/item.d.ts#historyOf
+ideaRefOf: build/refs.d.ts#ideaRefOf
+impactFieldsOf: build/impact-fields.d.ts#impactFieldsOf
+impactModel: build/impact-model.d.ts#impactModel
+impactRecords: build/impact-graph.d.ts#impactRecords
+impactTargetOf: build/impact-fields.d.ts#impactTargetOf
+isBlockedDoc: build/refs.d.ts#isBlockedDoc
+isLinkUrl: build/item.d.ts#isLinkUrl
+isOpen: build/item.d.ts#isOpen
+isReadyWord: build/item.d.ts#isReadyWord
+itemsGauge: build/tree.d.ts#itemsGauge
+layerOf: build/refs.d.ts#layerOf
+levelOf: build/refs.d.ts#levelOf
+linksOf: build/item.d.ts#linksOf
+longestChain: build/backlog.d.ts#longestChain
+madeDay: build/flow.d.ts#madeDay
+memoryStore: build/store.d.ts#memoryStore
+normalizeStatus: build/status.d.ts#normalizeStatus
+parentOf: build/refs.d.ts#parentOf
+parentRefOf: build/refs.d.ts#parentRefOf
+parentStatus: build/refs.d.ts#parentStatus
+parkEnd: build/park.d.ts#parkEnd
+parkHolds: build/park.d.ts#parkHolds
+parkOf: build/item.d.ts#parkOf
+parseBlockedBy: build/refs.d.ts#parseBlockedBy
+parsePriority: build/item.d.ts#parsePriority
+parseSize: build/item.d.ts#parseSize
+partStateOf: build/item.d.ts#partStateOf
+partsGauge: build/parts.d.ts#partsGauge
+partsOf: build/item.d.ts#partsOf
+pick: build/item.d.ts#pick
+pointsOf: build/refs.d.ts#pointsOf
+pointsSum: build/tree.d.ts#pointsSum
+readItem: build/item.d.ts#readItem
+readRecords: build/store.d.ts#readRecords
+readiness: build/item.d.ts#readiness
+resolveRef: build/refs.d.ts#resolveRef
+savedPart: build/impact-model.d.ts#savedPart
+scopeOf: build/refs.d.ts#scopeOf
+scopeProblem: build/refs.d.ts#scopeProblem
+score: build/item.d.ts#score
+servesList: build/item.d.ts#servesList
+servesOf: build/item.d.ts#servesOf
+statusOfWord: build/status.d.ts#statusOfWord
+statusWords: build/status.d.ts#statusWords
+subtaskGauge: build/tree.d.ts#subtaskGauge
+underParents: build/backlog.d.ts#underParents
+wordKey: build/status.d.ts#wordKey
+workFieldProblems: build/rules.d.ts#workFieldProblems
+workFlow: build/flow.d.ts#workFlow
+workIssues: build/rules.d.ts#workIssues
+workLinksOf: build/refs.d.ts#workLinksOf
+workRefOf: build/refs.d.ts#workRefOf
+workTree: build/tree.d.ts#workTree
+workWeight: build/refs.d.ts#workWeight
+
+## ./status (build/status.d.ts): names
+
+STATUSES: build/status.d.ts#STATUSES
+STATUS_WORDS: build/status.d.ts#STATUS_WORDS
+Status: build/status.d.ts#Status
+StatusWords: build/status.d.ts#StatusWords
+normalizeStatus: build/status.d.ts#normalizeStatus
+statusOfWord: build/status.d.ts#statusOfWord
+statusWords: build/status.d.ts#statusWords
+wordKey: build/status.d.ts#wordKey
+
+## ./items (build/items.d.ts): names
+
+BLOCKER_SHAPES: build/refs.d.ts#BLOCKER_SHAPES
+BlockerRef: build/refs.d.ts#BlockerRef
+COUNT_ONLY_RULES: build/rules.d.ts#COUNT_ONLY_RULES
+DEFAULT_PRIORITY: build/item.d.ts#DEFAULT_PRIORITY
+DEFAULT_SIZE: build/item.d.ts#DEFAULT_SIZE
+FIELD_ALIASES: build/item.d.ts#FIELD_ALIASES
+GateNumber: build/item.d.ts#GateNumber
+GroupGauge: build/parts.d.ts#GroupGauge
+HistoryEntry: build/item.d.ts#HistoryEntry
+IMPACT_FACTOR_MAX: build/impact-fields.d.ts#IMPACT_FACTOR_MAX
+IMPACT_RESOURCES: build/impact-fields.d.ts#IMPACT_RESOURCES
+IMPACT_TARGET_SHAPES: build/impact-fields.d.ts#IMPACT_TARGET_SHAPES
+ImpactFields: build/impact-fields.d.ts#ImpactFields
+ImpactTarget: build/impact-fields.d.ts#ImpactTarget
+Issue: build/item.d.ts#Issue
+ItemPart: build/item.d.ts#ItemPart
+LAYERS: build/refs.d.ts#LAYERS
+Layer: build/refs.d.ts#Layer
+Link: build/item.d.ts#Link
+OLD_LINK_FIELDS: build/rules.d.ts#OLD_LINK_FIELDS
+OTHER_GROUP: build/parts.d.ts#OTHER_GROUP
+POINTS: build/refs.d.ts#POINTS
+POINT_BANDS: build/refs.d.ts#POINT_BANDS
+PRIORITIES: build/item.d.ts#PRIORITIES
+PRIORITY_WEIGHT: build/item.d.ts#PRIORITY_WEIGHT
+Park: build/item.d.ts#Park
+PartState: build/item.d.ts#PartState
+PartsGauge: build/parts.d.ts#PartsGauge
+PartsGroupGauge: build/parts.d.ts#PartsGroupGauge
+Points: build/refs.d.ts#Points
+Priority: build/item.d.ts#Priority
+READY_WORDS: build/item.d.ts#READY_WORDS
+RawDoc: build/item.d.ts#RawDoc
+ReadOptions: build/item.d.ts#ReadOptions
+Readiness: build/item.d.ts#Readiness
+ReadinessFacts: build/item.d.ts#ReadinessFacts
+RefEnds: build/refs.d.ts#RefEnds
+ReplacedLookup: build/refs.d.ts#ReplacedLookup
+SERVES_ENTRY: build/item.d.ts#SERVES_ENTRY
+SIZES: build/item.d.ts#SIZES
+SIZE_WEIGHT: build/item.d.ts#SIZE_WEIGHT
+SPEEDUP_RESOURCES: build/impact-fields.d.ts#SPEEDUP_RESOURCES
+STALE_ITEM_DAYS: build/item.d.ts#STALE_ITEM_DAYS
+STATUSES: build/status.d.ts#STATUSES
+STATUS_WORDS: build/status.d.ts#STATUS_WORDS
+Size: build/item.d.ts#Size
+Status: build/status.d.ts#Status
+StatusWords: build/status.d.ts#StatusWords
+TrackerItem: build/item.d.ts#TrackerItem
+USER_LAYERS: build/refs.d.ts#USER_LAYERS
+WORK_LEVELS: build/refs.d.ts#WORK_LEVELS
+WorkIssue: build/rules.d.ts#WorkIssue
+WorkLevel: build/refs.d.ts#WorkLevel
+WorkLink: build/refs.d.ts#WorkLink
+WorkLinkKind: build/refs.d.ts#WorkLinkKind
+WorkParent: build/refs.d.ts#WorkParent
+WorkProblem: build/rules.d.ts#WorkProblem
+WorkRef: build/refs.d.ts#WorkRef
+WorkScope: build/refs.d.ts#WorkScope
+WorkSource: build/rules.d.ts#WorkSource
+blockedByProblems: build/rules.d.ts#blockedByProblems
+changedOf: build/item.d.ts#changedOf
+dependencyCycles: build/rules.d.ts#dependencyCycles
+depsOf: build/item.d.ts#depsOf
+donePartsProblem: build/parts.d.ts#donePartsProblem
+gatesOf: build/item.d.ts#gatesOf
+hasAcceptance: build/refs.d.ts#hasAcceptance
+historyOf: build/item.d.ts#historyOf
+ideaRefOf: build/refs.d.ts#ideaRefOf
+impactFieldsOf: build/impact-fields.d.ts#impactFieldsOf
+impactTargetOf: build/impact-fields.d.ts#impactTargetOf
+isBlockedDoc: build/refs.d.ts#isBlockedDoc
+isLinkUrl: build/item.d.ts#isLinkUrl
+isOpen: build/item.d.ts#isOpen
+isReadyWord: build/item.d.ts#isReadyWord
+layerOf: build/refs.d.ts#layerOf
+levelOf: build/refs.d.ts#levelOf
+linksOf: build/item.d.ts#linksOf
+normalizeStatus: build/status.d.ts#normalizeStatus
+parentOf: build/refs.d.ts#parentOf
+parentRefOf: build/refs.d.ts#parentRefOf
+parentStatus: build/refs.d.ts#parentStatus
+parkEnd: build/park.d.ts#parkEnd
+parkHolds: build/park.d.ts#parkHolds
+parkOf: build/item.d.ts#parkOf
+parseBlockedBy: build/refs.d.ts#parseBlockedBy
+parsePriority: build/item.d.ts#parsePriority
+parseSize: build/item.d.ts#parseSize
+partStateOf: build/item.d.ts#partStateOf
+partsGauge: build/parts.d.ts#partsGauge
+partsOf: build/item.d.ts#partsOf
+pick: build/item.d.ts#pick
+pointsOf: build/refs.d.ts#pointsOf
+readItem: build/item.d.ts#readItem
+readiness: build/item.d.ts#readiness
+resolveRef: build/refs.d.ts#resolveRef
+scopeOf: build/refs.d.ts#scopeOf
+scopeProblem: build/refs.d.ts#scopeProblem
+score: build/item.d.ts#score
+servesList: build/item.d.ts#servesList
+servesOf: build/item.d.ts#servesOf
+statusOfWord: build/status.d.ts#statusOfWord
+statusWords: build/status.d.ts#statusWords
+wordKey: build/status.d.ts#wordKey
+workFieldProblems: build/rules.d.ts#workFieldProblems
+workIssues: build/rules.d.ts#workIssues
+workLinksOf: build/refs.d.ts#workLinksOf
+workRefOf: build/refs.d.ts#workRefOf
+workWeight: build/refs.d.ts#workWeight
+
+## ./backlog (build/backlog.d.ts): names
+
+AreaLabel: build/backlog.d.ts#AreaLabel
+AreaStat: build/backlog.d.ts#AreaStat
+Backlog: build/backlog.d.ts#Backlog
+BacklogInput: build/backlog.d.ts#BacklogInput
+BacklogItem: build/backlog.d.ts#BacklogItem
+NestedItem: build/backlog.d.ts#NestedItem
+ProgressPoint: build/backlog.d.ts#ProgressPoint
+StatusCounts: build/backlog.d.ts#StatusCounts
+addDays: build/backlog.d.ts#addDays
+buildBacklog: build/backlog.d.ts#buildBacklog
+countItems: build/backlog.d.ts#countItems
+longestChain: build/backlog.d.ts#longestChain
+underParents: build/backlog.d.ts#underParents
+
+## ./tree (build/tree.d.ts): names
+
+PRODUCT_GOALS: build/tree.d.ts#PRODUCT_GOALS
+TreeGoal: build/tree.d.ts#TreeGoal
+WorkGauge: build/tree.d.ts#WorkGauge
+WorkGoal: build/tree.d.ts#WorkGoal
+WorkLinkSet: build/tree.d.ts#WorkLinkSet
+WorkNode: build/tree.d.ts#WorkNode
+WorkNodeLevel: build/tree.d.ts#WorkNodeLevel
+WorkNodeLinks: build/tree.d.ts#WorkNodeLinks
+WorkPoints: build/tree.d.ts#WorkPoints
+WorkTree: build/tree.d.ts#WorkTree
+WorkTreeCounts: build/tree.d.ts#WorkTreeCounts
+WorkTreeInput: build/tree.d.ts#WorkTreeInput
+itemsGauge: build/tree.d.ts#itemsGauge
+pointsSum: build/tree.d.ts#pointsSum
+subtaskGauge: build/tree.d.ts#subtaskGauge
+workTree: build/tree.d.ts#workTree
+
+## ./flow (build/flow.d.ts): names
+
+FLOW_DEFAULT_DAYS: build/flow.d.ts#FLOW_DEFAULT_DAYS
+FLOW_MAX_DAYS: build/flow.d.ts#FLOW_MAX_DAYS
+FORECAST_LEVEL: build/flow.d.ts#FORECAST_LEVEL
+FORECAST_MIN_DAYS: build/flow.d.ts#FORECAST_MIN_DAYS
+FORECAST_SEED: build/flow.d.ts#FORECAST_SEED
+FlowCount: build/flow.d.ts#FlowCount
+FlowDay: build/flow.d.ts#FlowDay
+FlowForecast: build/flow.d.ts#FlowForecast
+FlowGroup: build/flow.d.ts#FlowGroup
+VELOCITY_DAYS: build/flow.d.ts#VELOCITY_DAYS
+WORK_FLOW_FILTERS: build/flow.d.ts#WORK_FLOW_FILTERS
+WorkFlow: build/flow.d.ts#WorkFlow
+WorkFlowFilters: build/flow.d.ts#WorkFlowFilters
+WorkFlowInput: build/flow.d.ts#WorkFlowInput
+closedDay: build/flow.d.ts#closedDay
+forecastOf: build/flow.d.ts#forecastOf
+madeDay: build/flow.d.ts#madeDay
+workFlow: build/flow.d.ts#workFlow
+
+## ./impact (build/impact.d.ts): names
+
+EdgeEffect: build/impact-model.d.ts#EdgeEffect
+Effect: build/impact-model.d.ts#Effect
+IMPACT_DAMPING: build/impact-model.d.ts#IMPACT_DAMPING
+IMPACT_HORIZON_DAYS: build/impact-model.d.ts#IMPACT_HORIZON_DAYS
+ImpactEdge: build/impact-model.d.ts#ImpactEdge
+ImpactGraph: build/impact-model.d.ts#ImpactGraph
+ImpactGraphInput: build/impact-graph.d.ts#ImpactGraphInput
+ImpactGroup: build/impact-model.d.ts#ImpactGroup
+ImpactItem: build/impact-model.d.ts#ImpactItem
+ImpactModel: build/impact-model.d.ts#ImpactModel
+ImpactOptions: build/impact-model.d.ts#ImpactOptions
+ImpactRecord: build/impact-graph.d.ts#ImpactRecord
+ImpactSpeed: build/impact-graph.d.ts#ImpactSpeed
+RESOURCE_SHARES: build/impact-graph.d.ts#RESOURCE_SHARES
+SIZE_HOURS: build/impact-graph.d.ts#SIZE_HOURS
+SetEffect: build/impact-model.d.ts#SetEffect
+buildImpactGraph: build/impact-graph.d.ts#buildImpactGraph
+edgeKey: build/impact-model.d.ts#edgeKey
+impactModel: build/impact-model.d.ts#impactModel
+impactRecords: build/impact-graph.d.ts#impactRecords
+savedPart: build/impact-model.d.ts#savedPart
+
+## ./node (build/node.d.ts): names
+
+FolderStoreOptions: build/node.d.ts#FolderStoreOptions
+folderStore: build/node.d.ts#folderStore
+
+## ./procedures (build/procedures.d.ts): names
+
+type CheckInput: build/schema.d.ts#CheckInput
+type CheckOutput: build/schema.d.ts#CheckOutput
+type CheckProblem: build/schema.d.ts#CheckProblem
+type FactorChange: build/schema.d.ts#FactorChange
+type ForecastInput: build/schema.d.ts#ForecastInput
+type ImpactInput: build/schema.d.ts#ImpactInput
+type ImpactOutput: build/schema.d.ts#ImpactOutput
+type ItemListInput: build/schema.d.ts#ItemListInput
+type ItemListOutput: build/schema.d.ts#ItemListOutput
+type ItemRow: build/schema.d.ts#ItemRow
+type ProgressInput: build/schema.d.ts#ProgressInput
+type ProgressOutput: build/schema.d.ts#ProgressOutput
+type RankInput: build/schema.d.ts#RankInput
+type RankOutput: build/schema.d.ts#RankOutput
+STORE_READ_SPAN: build/telemetry.d.ts#STORE_READ_SPAN
+type SavedHours: build/schema.d.ts#SavedHours
+type TreeInput: build/schema.d.ts#TreeInput
+WORK_ITEMS_ATTRIBUTES: build/telemetry.d.ts#WORK_ITEMS_ATTRIBUTES
+WORK_ITEMS_DURATION: build/telemetry.d.ts#WORK_ITEMS_DURATION
+WORK_ITEMS_SCOPE: build/telemetry.d.ts#WORK_ITEMS_SCOPE
+WorkItemsSettings: build/procedures.d.ts#WorkItemsSettings
+createWorkItemsModule: build/procedures.d.ts#createWorkItemsModule
+createWorkItemsProcedures: build/procedures.d.ts#createWorkItemsProcedures
+
+## Declarations
+
+### build/backlog.d.ts#AreaLabel
+export interface AreaLabel {
+  readonly label?: string;
+  readonly what?: string;
+}
+
+### build/backlog.d.ts#AreaStat
+export interface AreaStat {
+  readonly key: string;
+  readonly label: string;
+  readonly what: string;
+  readonly counts: StatusCounts;
+  readonly doneShare: number;
+  readonly workLeft: number;
+}
+
+### build/backlog.d.ts#Backlog
+export interface Backlog {
+  readonly today: string;
+  readonly items: readonly BacklogItem[];
+  readonly byId: ReadonlyMap<string, BacklogItem>;
+  readonly counts: StatusCounts;
+  readonly next: readonly BacklogItem[];
+  readonly active: readonly BacklogItem[];
+  readonly waiting: readonly BacklogItem[];
+  readonly blocked: readonly BacklogItem[];
+  readonly areas: readonly AreaStat[];
+  readonly progress: readonly ProgressPoint[];
+  readonly undated: number;
+  readonly longest: readonly BacklogItem[];
+}
+
+### build/backlog.d.ts#BacklogInput
+export interface BacklogInput {
+  readonly docs: readonly RawDoc[];
+  readonly today: string;
+  readonly now?: number;
+  readonly tracker?: string;
+  readonly settled?: ReadonlyMap<string, boolean>;
+  readonly areas?: Readonly<Record<string, AreaLabel>>;
+  readonly words?: StatusWords;
+}
+
+### build/backlog.d.ts#BacklogItem
+export interface BacklogItem extends TrackerItem {
+  readonly openDeps: readonly string[];
+  readonly outside: readonly string[];
+  readonly parent: string | null;
+  readonly children: readonly string[];
+  readonly needs: readonly string[];
+  readonly dependents: readonly string[];
+  readonly unblocks: number;
+  readonly score: number;
+  readonly ready: boolean;
+  readonly stale: boolean;
+  readonly areaLabel: string;
+}
+
+### build/backlog.d.ts#NestedItem
+export interface NestedItem {
+  readonly item: BacklogItem;
+  readonly depth: number;
+}
+
+### build/backlog.d.ts#ProgressPoint
+export interface ProgressPoint {
+  readonly day: string;
+  readonly done: number;
+  readonly scope: number;
+}
+
+### build/backlog.d.ts#StatusCounts
+export type StatusCounts = Readonly<Record<Status, number>> & {
+  readonly ready: number;
+  readonly total: number;
+};
+
+### build/backlog.d.ts#addDays
+export declare function addDays(day: string, n: number): string;
+
+### build/backlog.d.ts#buildBacklog
+export declare function buildBacklog(input: BacklogInput): Backlog;
+
+### build/backlog.d.ts#countItems
+export declare function countItems(items: readonly Pick<BacklogItem, "status" | "ready">[]): StatusCounts;
+
+### build/backlog.d.ts#longestChain
+export declare function longestChain(items: readonly BacklogItem[], byId: ReadonlyMap<string, BacklogItem>): BacklogItem[];
+
+### build/backlog.d.ts#underParents
+export declare function underParents(items: readonly BacklogItem[]): NestedItem[];
+
+### build/flow.d.ts#FLOW_DEFAULT_DAYS
+export declare const FLOW_DEFAULT_DAYS = 56;
+
+### build/flow.d.ts#FLOW_MAX_DAYS
+export declare const FLOW_MAX_DAYS = 366;
+
+### build/flow.d.ts#FORECAST_LEVEL
+export declare const FORECAST_LEVEL = .8;
+
+### build/flow.d.ts#FORECAST_MIN_DAYS
+export declare const FORECAST_MIN_DAYS = 7;
+
+### build/flow.d.ts#FORECAST_SEED
+export declare const FORECAST_SEED: number;
+
+### build/flow.d.ts#FlowCount
+export interface FlowCount {
+  readonly items: number;
+  readonly points: number;
+}
+
+### build/flow.d.ts#FlowDay
+export interface FlowDay {
+  readonly day: string;
+  readonly done: FlowCount;
+  readonly made: FlowCount;
+  readonly open: FlowCount;
+  readonly velocity: number;
+}
+
+### build/flow.d.ts#FlowForecast
+export interface FlowForecast {
+  readonly kind: "band" | "late" | "none" | "short" | "empty";
+  readonly open: number;
+  readonly done: number;
+  readonly made: number;
+  readonly low: number | null;
+  readonly high: number | null;
+  readonly lowDay: string | null;
+  readonly highDay: string | null;
+}
+
+### build/flow.d.ts#FlowGroup
+export interface FlowGroup extends FlowCount {
+  readonly name: string;
+}
+
+### build/flow.d.ts#VELOCITY_DAYS
+export declare const VELOCITY_DAYS = 7;
+
+### build/flow.d.ts#WORK_FLOW_FILTERS
+export declare const WORK_FLOW_FILTERS: z.ZodType<WorkFlowFilters>;
+
+### build/flow.d.ts#WorkFlow
+export interface WorkFlow {
+  readonly from: string;
+  readonly to: string;
+  readonly days: readonly FlowDay[];
+  readonly openBy: {
+    readonly area: readonly FlowGroup[];
+    readonly layer: readonly FlowGroup[];
+  };
+  readonly totals: {
+    readonly done: FlowCount;
+    readonly made: FlowCount;
+    readonly open: FlowCount;
+  };
+  readonly forecast: {
+    readonly items: FlowForecast;
+    readonly points: FlowForecast;
+  };
+  readonly pointed: number;
+  readonly unpointed: number;
+  readonly undated: number;
+}
+
+### build/flow.d.ts#WorkFlowFilters
+export interface WorkFlowFilters {
+  readonly trackers?: readonly string[] | undefined;
+  readonly areas?: readonly string[] | undefined;
+  readonly layers?: readonly Layer[] | undefined;
+  readonly days?: number | undefined;
+}
+
+### build/flow.d.ts#WorkFlowInput
+export interface WorkFlowInput {
+  readonly sources: readonly WorkSource[];
+  readonly today: string;
+  readonly filters?: WorkFlowFilters;
+  readonly seed?: number;
+}
+
+### build/flow.d.ts#closedDay
+export declare function closedDay(item: TrackerItem): string | null;
+
+### build/flow.d.ts#forecastOf
+export declare function forecastOf(open: number, done: readonly number[], made: readonly number[], today: string, seed?: number): FlowForecast;
+
+### build/flow.d.ts#madeDay
+export declare function madeDay(item: TrackerItem): string | null;
+
+### build/flow.d.ts#workFlow
+export declare function workFlow(input: WorkFlowInput): WorkFlow;
+
+### build/impact-fields.d.ts#IMPACT_FACTOR_MAX
+export declare const IMPACT_FACTOR_MAX = 10;
+
+### build/impact-fields.d.ts#IMPACT_RESOURCES
+export declare const IMPACT_RESOURCES: readonly string[];
+
+### build/impact-fields.d.ts#IMPACT_TARGET_SHAPES
+export declare const IMPACT_TARGET_SHAPES: string;
+
+### build/impact-fields.d.ts#ImpactFields
+export interface ImpactFields {
+  readonly value: number | null;
+  readonly valueOnce: number | null;
+  readonly estimateHours: number | null;
+  readonly speeds: readonly {
+    readonly to: string;
+    readonly factor: number;
+  }[];
+}
+
+### build/impact-fields.d.ts#ImpactTarget
+export type ImpactTarget = {
+  readonly kind: "item" | "area";
+  readonly tracker: string;
+  readonly id: string;
+} | {
+  readonly kind: "queue" | "resource";
+  readonly id: string;
+};
+
+### build/impact-fields.d.ts#SPEEDUP_RESOURCES
+export declare const SPEEDUP_RESOURCES: readonly string[];
+
+### build/impact-fields.d.ts#impactFieldsOf
+export declare function impactFieldsOf(data: Readonly<Record<string, unknown>>, resources?: readonly string[]): ImpactFields;
+
+### build/impact-fields.d.ts#impactTargetOf
+export declare function impactTargetOf(value: unknown, resources?: readonly string[]): ImpactTarget | null;
+
+### build/impact-graph.d.ts#ImpactGraphInput
+export interface ImpactGraphInput {
+  readonly records: readonly ImpactRecord[];
+  readonly queueOf?: (record: ImpactRecord) => string | null;
+  readonly resourceShares?: Readonly<Record<string, number>>;
+  readonly sizeHours?: Readonly<Record<Size, number>>;
+}
+
+### build/impact-graph.d.ts#ImpactRecord
+export interface ImpactRecord {
+  readonly ref: string;
+  readonly tracker: string;
+  readonly title: string;
+  readonly status: Status;
+  readonly level: WorkLevel;
+  readonly parent: string | null;
+  readonly area: string;
+  readonly size: Size | null;
+  readonly estimateHours: number | null;
+  readonly speeds: readonly ImpactSpeed[];
+}
+
+### build/impact-graph.d.ts#ImpactSpeed
+export interface ImpactSpeed {
+  readonly to: string;
+  readonly factor: number;
+  readonly why: string;
+}
+
+### build/impact-graph.d.ts#RESOURCE_SHARES
+export declare const RESOURCE_SHARES: Readonly<Record<string, number>>;
+
+### build/impact-graph.d.ts#SIZE_HOURS
+export declare const SIZE_HOURS: Readonly<Record<Size, number>>;
+
+### build/impact-graph.d.ts#buildImpactGraph
+export declare function buildImpactGraph(input: ImpactGraphInput): ImpactGraph;
+
+### build/impact-graph.d.ts#impactRecords
+export declare function impactRecords(sources: readonly WorkSource[], resources?: readonly string[]): ImpactRecord[];
+
+### build/impact-model.d.ts#EdgeEffect
+export interface EdgeEffect extends ImpactEdge {
+  readonly targets: number;
+  readonly hours: number;
+  readonly saved: number;
+}
+
+### build/impact-model.d.ts#Effect
+export interface Effect {
+  readonly direct: number;
+  readonly total: number;
+  readonly targets: readonly {
+    readonly ref: string;
+    readonly direct: number;
+    readonly total: number;
+  }[];
+}
+
+### build/impact-model.d.ts#IMPACT_DAMPING
+export declare const IMPACT_DAMPING = .85;
+
+### build/impact-model.d.ts#IMPACT_HORIZON_DAYS
+export declare const IMPACT_HORIZON_DAYS = 30;
+
+### build/impact-model.d.ts#ImpactEdge
+export interface ImpactEdge {
+  readonly from: string;
+  readonly to: string;
+  readonly factor: number;
+  readonly why: string;
+}
+
+### build/impact-model.d.ts#ImpactGraph
+export interface ImpactGraph {
+  readonly items: readonly ImpactItem[];
+  readonly edges: readonly ImpactEdge[];
+  readonly groups: Readonly<Record<string, ImpactGroup>>;
+  readonly epics: Readonly<Record<string, string>>;
+}
+
+### build/impact-model.d.ts#ImpactGroup
+export interface ImpactGroup {
+  readonly share: number;
+  readonly members: readonly string[] | null;
+}
+
+### build/impact-model.d.ts#ImpactItem
+export interface ImpactItem {
+  readonly ref: string;
+  readonly title: string;
+  readonly hours: number;
+  readonly assumed: boolean;
+  readonly epic: string | null;
+}
+
+### build/impact-model.d.ts#ImpactModel
+export interface ImpactModel<G extends ImpactGraph = ImpactGraph> {
+  readonly graph: G;
+  effectOf(ref: string, factors?: ReadonlyMap<string, number>): Effect;
+  linksOf(ref: string, factors?: ReadonlyMap<string, number>): readonly EdgeEffect[];
+  effectOfSet(refs: readonly string[], factors?: ReadonlyMap<string, number>): SetEffect;
+  byEpic(effect: Effect): ReadonlyMap<string, number>;
+}
+
+### build/impact-model.d.ts#ImpactOptions
+export interface ImpactOptions {
+  readonly horizonDays?: number;
+  readonly damping?: number;
+}
+
+### build/impact-model.d.ts#SetEffect
+export interface SetEffect {
+  readonly direct: number;
+  readonly total: number;
+  readonly together: number;
+  readonly tasks: readonly {
+    readonly ref: string;
+    readonly direct: number;
+    readonly total: number;
+  }[];
+  readonly epics: ReadonlyMap<string, number>;
+}
+
+### build/impact-model.d.ts#edgeKey
+export declare const edgeKey: ({ from, to }: Pick<ImpactEdge, "from" | "to">) => string;
+
+### build/impact-model.d.ts#impactModel
+export declare function impactModel<G extends ImpactGraph>(graph: G, options?: ImpactOptions): ImpactModel<G>;
+
+### build/impact-model.d.ts#savedPart
+export declare function savedPart(factor: number): number;
+
+### build/item.d.ts#DEFAULT_PRIORITY
+export declare const DEFAULT_PRIORITY: Priority;
+
+### build/item.d.ts#DEFAULT_SIZE
+export declare const DEFAULT_SIZE: Size;
+
+### build/item.d.ts#FIELD_ALIASES
+export declare const FIELD_ALIASES: Readonly<Record<string, readonly string[]>>;
+
+### build/item.d.ts#GateNumber
+export interface GateNumber {
+  readonly name: string;
+  readonly value: number;
+  readonly limit?: number;
+  readonly unit?: string;
+  readonly better: "lower" | "higher";
+  readonly at?: string;
+  readonly url?: string;
+}
+
+### build/item.d.ts#HistoryEntry
+export interface HistoryEntry {
+  readonly at: string;
+  readonly status: Status;
+  readonly word?: string;
+  readonly note?: string;
+}
+
+### build/item.d.ts#Issue
+export interface Issue {
+  readonly level: "error" | "warning";
+  readonly doc: string;
+  readonly field: string;
+  readonly message: string;
+  readonly oldName?: true;
+  readonly rule?: string;
+}
+
+### build/item.d.ts#ItemPart
+export interface ItemPart {
+  readonly id: string;
+  readonly title: string;
+  readonly state: PartState;
+  readonly weight: number | null;
+  readonly note?: string;
+  readonly group?: string;
+  readonly replacedBy?: readonly string[];
+}
+
+### build/item.d.ts#Link
+export interface Link {
+  readonly label: string;
+  readonly url: string;
+}
+
+### build/item.d.ts#PRIORITIES
+export declare const PRIORITIES: readonly Priority[];
+
+### build/item.d.ts#PRIORITY_WEIGHT
+export declare const PRIORITY_WEIGHT: Readonly<Record<Priority, number>>;
+
+### build/item.d.ts#Park
+export interface Park {
+  readonly until: string | null;
+  readonly reason?: string;
+  readonly on?: string;
+}
+
+### build/item.d.ts#PartState
+export type PartState = "done" | "active" | "left" | "dropped";
+
+### build/item.d.ts#Priority
+export type Priority = "P0" | "P1" | "P2" | "P3";
+
+### build/item.d.ts#READY_WORDS
+export declare const READY_WORDS: readonly string[];
+
+### build/item.d.ts#RawDoc
+export interface RawDoc {
+  readonly id: string;
+  readonly data: unknown;
+}
+
+### build/item.d.ts#ReadOptions
+export interface ReadOptions {
+  readonly oldNames?: boolean;
+  readonly words?: StatusWords;
+}
+
+### build/item.d.ts#Readiness
+export type Readiness = "ready" | "active" | "stale" | "parked" | "blocked" | "waiting" | "closed" | "epic";
+
+### build/item.d.ts#ReadinessFacts
+export interface ReadinessFacts {
+  readonly status: Status;
+  readonly openDeps: number;
+  readonly parked: boolean;
+  readonly changed: string | null;
+  readonly epic?: boolean;
+}
+
+### build/item.d.ts#SERVES_ENTRY
+export declare const SERVES_ENTRY: RegExp;
+
+### build/item.d.ts#SIZES
+export declare const SIZES: readonly Size[];
+
+### build/item.d.ts#SIZE_WEIGHT
+export declare const SIZE_WEIGHT: Readonly<Record<Size, number>>;
+
+### build/item.d.ts#STALE_ITEM_DAYS
+export declare const STALE_ITEM_DAYS = 30;
+
+### build/item.d.ts#Size
+export type Size = "XS" | "S" | "M" | "L" | "XL";
+
+### build/item.d.ts#TrackerItem
+export interface TrackerItem {
+  readonly id: string;
+  readonly title: string;
+  readonly status: Status;
+  readonly word: string;
+  readonly area: string;
+  readonly priority: Priority | null;
+  readonly size: Size | null;
+  readonly deps: readonly string[];
+  readonly summary: string;
+  readonly ask: string;
+  readonly blockedBy: string;
+  readonly blockedReason: string;
+  readonly owner: string;
+  readonly order: number | null;
+  readonly created: string | null;
+  readonly started: string | null;
+  readonly shipped: string | null;
+  readonly due: string | null;
+  readonly updated: string | null;
+  readonly links: readonly Link[];
+  readonly history: readonly HistoryEntry[];
+  readonly gates: readonly GateNumber[];
+  readonly parts: readonly ItemPart[];
+  readonly partsUnit: string;
+  readonly parked: Park | null;
+  readonly goal: string;
+  readonly serves: readonly string[];
+  readonly model: string;
+  readonly extra: Readonly<Record<string, unknown>>;
+}
+
+### build/item.d.ts#changedOf
+export declare function changedOf(data: unknown): string | null;
+
+### build/item.d.ts#depsOf
+export declare function depsOf(value: unknown): string[];
+
+### build/item.d.ts#gatesOf
+export declare function gatesOf(value: unknown): GateNumber[];
+
+### build/item.d.ts#historyOf
+export declare function historyOf(value: unknown, words?: StatusWords): HistoryEntry[];
+
+### build/item.d.ts#isLinkUrl
+export declare function isLinkUrl(url: string): boolean;
+
+### build/item.d.ts#isOpen
+export declare function isOpen(status: Status): boolean;
+
+### build/item.d.ts#isReadyWord
+export declare function isReadyWord(word: unknown): boolean;
+
+### build/item.d.ts#linksOf
+export declare function linksOf(...lists: unknown[]): Link[];
+
+### build/item.d.ts#parkOf
+export declare function parkOf(value: unknown): Park | null;
+
+### build/item.d.ts#parsePriority
+export declare function parsePriority(value: unknown): Priority | null;
+
+### build/item.d.ts#parseSize
+export declare function parseSize(value: unknown): Size | null;
+
+### build/item.d.ts#partStateOf
+export declare function partStateOf(value: unknown, words?: StatusWords): PartState;
+
+### build/item.d.ts#partsOf
+export declare function partsOf(value: unknown, words?: StatusWords): ItemPart[];
+
+### build/item.d.ts#pick
+export declare function pick(data: Data, field: string, oldNames?: boolean): {
+  value: unknown;
+  from: string | null;
+};
+
+### build/item.d.ts#readItem
+export declare function readItem(doc: RawDoc, options?: ReadOptions): TrackerItem;
+
+### build/item.d.ts#readiness
+export declare function readiness(facts: ReadinessFacts, today: string): Readiness;
+
+### build/item.d.ts#score
+export declare function score(priority: Priority | null, size: Size | null, unblocks: number): number;
+
+### build/item.d.ts#servesList
+export declare function servesList(value: unknown): unknown[];
+
+### build/item.d.ts#servesOf
+export declare function servesOf(value: unknown): string[];
+
+### build/node.d.ts#FolderStoreOptions
+export interface FolderStoreOptions {
+  readonly collections?: string;
+}
+
+### build/node.d.ts#folderStore
+export declare function folderStore(root: string, options?: FolderStoreOptions): ItemStore;
+
+### build/park.d.ts#parkEnd
+export declare function parkEnd(value: unknown): string | null;
+
+### build/park.d.ts#parkHolds
+export declare function parkHolds(until: string | null, now: number, today: string): boolean;
+
+### build/parts.d.ts#GroupGauge
+export interface GroupGauge {
+  readonly total: number;
+  readonly done: number;
+  readonly active: number;
+  readonly left: number;
+  readonly doneShare: number;
+  readonly activeShare: number;
+  readonly byWeight: boolean;
+  readonly weight: number;
+  readonly unit: string;
+}
+
+### build/parts.d.ts#OTHER_GROUP
+export declare const OTHER_GROUP = "Other";
+
+### build/parts.d.ts#PartsGauge
+export interface PartsGauge extends GroupGauge {
+  readonly groups: readonly PartsGroupGauge[];
+}
+
+### build/parts.d.ts#PartsGroupGauge
+export interface PartsGroupGauge extends GroupGauge {
+  readonly name: string;
+}
+
+### build/parts.d.ts#donePartsProblem
+export declare function donePartsProblem(data: unknown, words?: StatusWords): string | null;
+
+### build/parts.d.ts#partsGauge
+export declare function partsGauge(all: readonly Pick<ItemPart, "state" | "weight" | "group">[], unit?: string): PartsGauge | null;
+
+### build/procedures.d.ts#WorkItemsSettings
+export interface WorkItemsSettings {
+  readonly store: ItemStore;
+  readonly now?: () => Date;
+  readonly dayOf?: (now: Date) => string;
+  readonly words?: StatusWords;
+  readonly areas?: (tracker: string) => Readonly<Record<string, AreaLabel>>;
+  readonly goalTracker?: string;
+  readonly seed?: number;
+  readonly impact?: Omit<ImpactGraphInput, "records">;
+}
+
+### build/procedures.d.ts#createWorkItemsModule
+export declare function createWorkItemsModule(settings: WorkItemsSettings): ProcedureModule;
+
+### build/procedures.d.ts#createWorkItemsProcedures
+export declare function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProcedure[];
+
+### build/refs.d.ts#BLOCKER_SHAPES
+export declare const BLOCKER_SHAPES = "<tracker>/<id> (an item of a tracker), <id> (an item of the same tracker) or ask:<id> (a question to a person)";
+
+### build/refs.d.ts#BlockerRef
+export type BlockerRef = {
+  readonly kind: "item";
+  readonly ref: string;
+  readonly tracker: string | null;
+  readonly id: string;
+} | {
+  readonly kind: "ask";
+  readonly ref: string;
+  readonly id: string;
+};
+
+### build/refs.d.ts#LAYERS
+export declare const LAYERS: readonly ["design", "data", "procedures", "ui", "observability", "tests", "ops", "docs", "slice"];
+
+### build/refs.d.ts#Layer
+export type Layer = (typeof LAYERS)[number];
+
+### build/refs.d.ts#POINTS
+export declare const POINTS: readonly [1, 2, 3, 5, 8, 13];
+
+### build/refs.d.ts#POINT_BANDS
+export declare const POINT_BANDS: Readonly<Record<Size, readonly Points[]>>;
+
+### build/refs.d.ts#Points
+export type Points = (typeof POINTS)[number];
+
+### build/refs.d.ts#RefEnds
+export interface RefEnds {
+  readonly ends: readonly string[];
+  readonly missing: readonly string[];
+  readonly cycle: boolean;
+}
+
+### build/refs.d.ts#ReplacedLookup
+export type ReplacedLookup = (key: string) => readonly string[] | undefined;
+
+### build/refs.d.ts#USER_LAYERS
+export declare const USER_LAYERS: readonly Layer[];
+
+### build/refs.d.ts#WORK_LEVELS
+export declare const WORK_LEVELS: readonly ["epic", "item"];
+
+### build/refs.d.ts#WorkLevel
+export type WorkLevel = (typeof WORK_LEVELS)[number];
+
+### build/refs.d.ts#WorkLink
+export interface WorkLink {
+  readonly kind: WorkLinkKind;
+  readonly target: string;
+  readonly field: "deps" | "blockedBy" | "parent" | "serves" | "goal" | "relates" | "replacedBy" | "parts";
+  readonly part?: string;
+}
+
+### build/refs.d.ts#WorkLinkKind
+export type WorkLinkKind = "blocks" | "partOf" | "relates" | "replacedBy";
+
+### build/refs.d.ts#WorkParent
+export type WorkParent = {
+  readonly kind: "epic";
+  readonly ref: string;
+} | {
+  readonly kind: "part";
+  readonly serves: string;
+} | {
+  readonly kind: "goal";
+  readonly goal: string;
+};
+
+### build/refs.d.ts#WorkRef
+export interface WorkRef {
+  readonly tracker: string;
+  readonly id: string;
+  readonly key: string;
+  readonly named: boolean;
+}
+
+### build/refs.d.ts#WorkScope
+export interface WorkScope {
+  readonly in: readonly string[];
+  readonly out: readonly string[];
+}
+
+### build/refs.d.ts#hasAcceptance
+export declare function hasAcceptance(item: WorkFields): boolean;
+
+### build/refs.d.ts#ideaRefOf
+export declare function ideaRefOf(value: unknown, tracker: string): WorkRef | null;
+
+### build/refs.d.ts#isBlockedDoc
+export declare function isBlockedDoc(data: unknown, words?: StatusWords): boolean;
+
+### build/refs.d.ts#layerOf
+export declare function layerOf(item: WorkFields): Layer | null;
+
+### build/refs.d.ts#levelOf
+export declare function levelOf(item: WorkFields): WorkLevel;
+
+### build/refs.d.ts#parentOf
+export declare function parentOf(item: Pick<TrackerItem, "extra" | "serves" | "goal">): WorkParent | null;
+
+### build/refs.d.ts#parentRefOf
+export declare function parentRefOf(data: unknown, tracker: string): WorkRef | null;
+
+### build/refs.d.ts#parentStatus
+export declare function parentStatus(status: Status, openChildren: number): Status;
+
+### build/refs.d.ts#parseBlockedBy
+export declare function parseBlockedBy(value: unknown): {
+  readonly refs: readonly BlockerRef[];
+  readonly bad: readonly string[];
+};
+
+### build/refs.d.ts#pointsOf
+export declare function pointsOf(item: WorkFields): Points | null;
+
+### build/refs.d.ts#resolveRef
+export declare function resolveRef(ref: string, tracker: string, lookup: ReplacedLookup): RefEnds;
+
+### build/refs.d.ts#scopeOf
+export declare function scopeOf(item: WorkFields): WorkScope | null;
+
+### build/refs.d.ts#scopeProblem
+export declare function scopeProblem(value: unknown): string | null;
+
+### build/refs.d.ts#workLinksOf
+export declare function workLinksOf(item: Pick<TrackerItem, "status" | "deps" | "blockedBy" | "serves" | "goal" | "parts" | "extra">): WorkLink[];
+
+### build/refs.d.ts#workRefOf
+export declare function workRefOf(value: unknown, tracker: string): WorkRef | null;
+
+### build/refs.d.ts#workWeight
+export declare function workWeight(item: Pick<TrackerItem, "size" | "extra">): number;
+
+### build/rules.d.ts#COUNT_ONLY_RULES
+export declare const COUNT_ONLY_RULES: ReadonlySet<string>;
+
+### build/rules.d.ts#OLD_LINK_FIELDS
+export declare const OLD_LINK_FIELDS: readonly ["relatedTo", "related", "unblocks", "dependencies"];
+
+### build/rules.d.ts#WorkIssue
+export interface WorkIssue extends Issue {
+  readonly tracker: string;
+  readonly rule: string;
+}
+
+### build/rules.d.ts#WorkProblem
+export interface WorkProblem {
+  readonly level: "error" | "warning";
+  readonly field: string;
+  readonly message: string;
+  readonly rule: string;
+}
+
+### build/rules.d.ts#WorkSource
+export interface WorkSource {
+  readonly tracker: string;
+  readonly items: readonly TrackerItem[];
+  readonly ideas?: readonly string[];
+}
+
+### build/rules.d.ts#blockedByProblems
+export declare function blockedByProblems(data: unknown, words?: StatusWords, shapes?: string): string[];
+
+### build/rules.d.ts#dependencyCycles
+export declare function dependencyCycles(items: readonly Pick<TrackerItem, "id" | "deps">[]): string[][];
+
+### build/rules.d.ts#workFieldProblems
+export declare function workFieldProblems(data: unknown, words?: StatusWords): WorkProblem[];
+
+### build/rules.d.ts#workIssues
+export declare function workIssues(sources: readonly WorkSource[], whole: boolean): {
+  readonly errors: WorkIssue[];
+  readonly warnings: WorkIssue[];
+};
+
+### build/schema.d.ts#CheckInput
+export interface CheckInput {
+  readonly trackers?: readonly string[] | undefined;
+  readonly limit?: number | undefined;
+}
+
+### build/schema.d.ts#CheckOutput
+export interface CheckOutput {
+  readonly errorCount: number;
+  readonly warningCount: number;
+  readonly errors: readonly CheckProblem[];
+  readonly warnings: readonly CheckProblem[];
+}
+
+### build/schema.d.ts#CheckProblem
+export interface CheckProblem {
+  readonly tracker: string;
+  readonly doc: string;
+  readonly field: string;
+  readonly rule: string | null;
+  readonly message: string;
+}
+
+### build/schema.d.ts#FactorChange
+export interface FactorChange {
+  readonly from: string;
+  readonly to: string;
+  readonly factor: number;
+}
+
+### build/schema.d.ts#ForecastInput
+export type ForecastInput = WorkFlowFilters;
+
+### build/schema.d.ts#ImpactInput
+export interface ImpactInput {
+  readonly ref: string;
+  readonly factors?: readonly FactorChange[] | undefined;
+}
+
+### build/schema.d.ts#ImpactOutput
+export interface ImpactOutput {
+  readonly ref: string;
+  readonly title: string;
+  readonly level: WorkLevel;
+  readonly direct: number;
+  readonly total: number;
+  readonly together: number;
+  readonly targets: readonly SavedHours[];
+  readonly tasks: readonly SavedHours[];
+  readonly links: readonly {
+    readonly to: string;
+    readonly factor: number;
+    readonly why: string;
+    readonly targets: number;
+    readonly hours: number;
+    readonly saved: number;
+  }[];
+}
+
+### build/schema.d.ts#ItemListInput
+export interface ItemListInput {
+  readonly trackers?: readonly string[] | undefined;
+  readonly status?: Status | "open" | "ready" | undefined;
+  readonly area?: string | undefined;
+  readonly limit?: number | undefined;
+}
+
+### build/schema.d.ts#ItemListOutput
+export interface ItemListOutput {
+  readonly total: number;
+  readonly items: readonly ItemRow[];
+}
+
+### build/schema.d.ts#ItemRow
+export interface ItemRow {
+  readonly ref: string;
+  readonly title: string;
+  readonly status: Status;
+  readonly level: WorkLevel;
+  readonly area: string;
+  readonly priority: Priority | null;
+  readonly size: Size | null;
+  readonly score: number;
+  readonly ready: boolean;
+  readonly stale: boolean;
+  readonly unblocks: number;
+  readonly openDeps: readonly string[];
+  readonly outside: readonly string[];
+}
+
+### build/schema.d.ts#ProgressInput
+export interface ProgressInput {
+  readonly tracker: string;
+}
+
+### build/schema.d.ts#ProgressOutput
+export interface ProgressOutput {
+  readonly tracker: string;
+  readonly today: string;
+  readonly counts: StatusCounts;
+  readonly doneShare: number;
+  readonly areas: readonly AreaStat[];
+  readonly progress: readonly ProgressPoint[];
+  readonly undated: number;
+  readonly next: readonly string[];
+  readonly longest: readonly string[];
+}
+
+### build/schema.d.ts#RankInput
+export interface RankInput {
+  readonly limit?: number | undefined;
+}
+
+### build/schema.d.ts#RankOutput
+export interface RankOutput {
+  readonly total: number;
+  readonly items: readonly SavedHours[];
+}
+
+### build/schema.d.ts#SavedHours
+export interface SavedHours {
+  readonly ref: string;
+  readonly title: string;
+  readonly direct: number;
+  readonly total: number;
+}
+
+### build/schema.d.ts#TreeInput
+export interface TreeInput {
+  readonly trackers?: readonly string[] | undefined;
+  readonly goal?: string | undefined;
+  readonly closed?: boolean | undefined;
+}
+
+### build/status.d.ts#STATUSES
+export declare const STATUSES: readonly Status[];
+
+### build/status.d.ts#STATUS_WORDS
+export declare const STATUS_WORDS: StatusWords;
+
+### build/status.d.ts#Status
+export type Status = "active" | "waiting" | "blocked" | "later" | "done" | "dropped";
+
+### build/status.d.ts#StatusWords
+export type StatusWords = Readonly<Record<Status, readonly string[]>>;
+
+### build/status.d.ts#normalizeStatus
+export declare function normalizeStatus(word: unknown, words?: StatusWords): Status;
+
+### build/status.d.ts#statusOfWord
+export declare function statusOfWord(word: unknown, words?: StatusWords): Status | null;
+
+### build/status.d.ts#statusWords
+export declare function statusWords(more: Partial<StatusWords>, base?: StatusWords): StatusWords;
+
+### build/status.d.ts#wordKey
+export declare function wordKey(word: unknown): string;
+
+### build/store.d.ts#ItemStore
+export interface ItemStore {
+  readonly reads?: readonly string[];
+  trackers(): readonly string[] | Promise<readonly string[]>;
+  read(tracker: string): TrackerDocs | null | Promise<TrackerDocs | null>;
+}
+
+### build/store.d.ts#StoreRecords
+export interface StoreRecords {
+  readonly sources: readonly WorkSource[];
+  readonly goals: readonly WorkGoal[];
+  readonly docs: ReadonlyMap<string, readonly RawDoc[]>;
+}
+
+### build/store.d.ts#TrackerDocs
+export interface TrackerDocs {
+  readonly items: readonly RawDoc[];
+  readonly goals?: readonly RawDoc[];
+  readonly ideas?: readonly string[];
+}
+
+### build/store.d.ts#WorkItemsError
+export declare class WorkItemsError extends Error {
+  override readonly name: string;
+  readonly code: WorkItemsErrorCode;
+  constructor(code: WorkItemsErrorCode, message: string, options?: ErrorOptions);
+}
+
+### build/store.d.ts#WorkItemsErrorCode
+export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "STORE_UNREADABLE";
+
+### build/store.d.ts#goalOf
+export declare function goalOf(doc: RawDoc, words?: StatusWords): TreeGoal;
+
+### build/store.d.ts#memoryStore
+export declare function memoryStore(trackers: Readonly<Record<string, TrackerDocs>>): ItemStore;
+
+### build/store.d.ts#readRecords
+export declare function readRecords(store: ItemStore, trackers?: readonly string[], words?: StatusWords): Promise<StoreRecords>;
+
+### build/telemetry.d.ts#STORE_READ_SPAN
+export declare const STORE_READ_SPAN = "work.items.store.read";
+
+### build/telemetry.d.ts#WORK_ITEMS_ATTRIBUTES
+export declare const WORK_ITEMS_ATTRIBUTES: {
+  readonly method: "rpc.method";
+  readonly errorType: "error.type";
+  readonly outcome: "work.items.outcome";
+  readonly trackers: "work.items.trackers";
+  readonly items: "work.items.items";
+  readonly errors: "work.items.errors";
+  readonly warnings: "work.items.warnings";
+};
+
+### build/telemetry.d.ts#WORK_ITEMS_DURATION
+export declare const WORK_ITEMS_DURATION = "work.items.duration";
+
+### build/telemetry.d.ts#WORK_ITEMS_SCOPE
+export declare const WORK_ITEMS_SCOPE = "@mark1russell7/work-items";
+
+### build/tree.d.ts#PRODUCT_GOALS
+export declare const PRODUCT_GOALS = "products";
+
+### build/tree.d.ts#TreeGoal
+export interface TreeGoal {
+  readonly id: string;
+  readonly title: string;
+  readonly product: string;
+  readonly order: number | null;
+  readonly parts: readonly Pick<ItemPart, "id" | "title" | "state">[];
+}
+
+### build/tree.d.ts#WorkGauge
+export interface WorkGauge {
+  readonly done: number;
+  readonly total: number;
+  readonly unit: "subtasks" | "items";
+  readonly share: number;
+}
+
+### build/tree.d.ts#WorkGoal
+export interface WorkGoal {
+  readonly tracker: string;
+  readonly goal: TreeGoal;
+}
+
+### build/tree.d.ts#WorkLinkSet
+export type WorkLinkSet = Readonly<Record<WorkLinkKind, readonly string[]>>;
+
+### build/tree.d.ts#WorkNode
+export interface WorkNode {
+  readonly key: string;
+  readonly level: WorkNodeLevel;
+  readonly tracker: string | null;
+  readonly id: string;
+  readonly title: string;
+  readonly status: Status | PartState | null;
+  readonly gauge: WorkGauge | null;
+  readonly points: number | null;
+  readonly sum: WorkPoints | null;
+  readonly layer: Layer | null;
+  readonly size: Size | null;
+  readonly links?: WorkNodeLinks;
+  readonly replacedBy?: RefEnds;
+  readonly children: readonly WorkNode[];
+}
+
+### build/tree.d.ts#WorkNodeLevel
+export type WorkNodeLevel = "product" | "goal" | "part" | "epic" | "item" | "subtask" | "none";
+
+### build/tree.d.ts#WorkNodeLinks
+export interface WorkNodeLinks {
+  readonly out: WorkLinkSet;
+  readonly back: WorkLinkSet;
+}
+
+### build/tree.d.ts#WorkPoints
+export interface WorkPoints {
+  readonly total: number;
+  readonly done: number;
+  readonly share: number;
+  readonly unpointed: number;
+}
+
+### build/tree.d.ts#WorkTree
+export interface WorkTree {
+  readonly roots: readonly WorkNode[];
+  readonly counts: WorkTreeCounts;
+}
+
+### build/tree.d.ts#WorkTreeCounts
+export interface WorkTreeCounts {
+  readonly goals: number;
+  readonly epics: number;
+  readonly items: number;
+  readonly noParent: number;
+  readonly closedNoParent: number;
+}
+
+### build/tree.d.ts#WorkTreeInput
+export interface WorkTreeInput {
+  readonly sources: readonly WorkSource[];
+  readonly goals: readonly WorkGoal[];
+  readonly goalTracker?: string;
+  readonly trackers?: readonly string[];
+  readonly goal?: string;
+  readonly closed?: boolean;
+}
+
+### build/tree.d.ts#itemsGauge
+export declare function itemsGauge(items: readonly TrackerItem[]): WorkGauge | null;
+
+### build/tree.d.ts#pointsSum
+export declare function pointsSum(items: readonly TrackerItem[]): WorkPoints | null;
+
+### build/tree.d.ts#subtaskGauge
+export declare function subtaskGauge(item: Pick<TrackerItem, "parts">): WorkGauge | null;
+
+### build/tree.d.ts#workTree
+export declare function workTree(input: WorkTreeInput): WorkTree;
