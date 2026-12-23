@@ -1,0 +1,23 @@
+/** The small readers of a value of a document. This module is internal, and it reads no file. */
+
+/** The data of a document, or a part of it. */
+export type Data = Readonly<Record<string, unknown>>;
+
+/** The form of a day, `YYYY-MM-DD`. */
+export const DAY: RegExp = /^\d{4}-\d{2}-\d{2}$/;
+
+/** This function gives the text of a value with no space at the ends. A value that is not a text gives an empty text. */
+export function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** This function gives the day of a value: a day, or the day at the start of a time. Each other value gives null. */
+export function dayOf(value: unknown): string | null {
+  const day = text(value).slice(0, 10);
+  return DAY.test(day) ? day : null;
+}
+
+/** This function gives the texts of a list that are not empty, with no space at the ends. A value that is not a list gives none. */
+export function refList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((ref): ref is string => typeof ref === "string" && ref.trim() !== "").map((ref) => ref.trim()) : [];
+}
