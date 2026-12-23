@@ -1,5 +1,11 @@
 # @mark1russell7/ontology
 
+## 0.3.3
+
+### Patch Changes
+
+- 86b0764: The new entry `@mark1russell7/ontology/datastore` has the add-on of datastores: the kinds `store`, `table`, `column`, `link`, `view` and `index`, their relation kinds, and the JSON Schema of the records of a catalog.
+
 ## 0.3.2
 
 ### Patch Changes
