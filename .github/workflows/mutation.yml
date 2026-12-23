@@ -10,7 +10,7 @@ name: Mutation
 
 on:
   schedule:
-    - cron: "41 4 * * 1"
+    - cron: "56 4 * * 1"
   pull_request:
   workflow_dispatch:
     inputs:
