@@ -302,17 +302,18 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
  * A good item and an item that is not blocked get an empty list.
  * - A blocked item needs `blockedBy`: a text of refs separated by ", " (`BLOCKER_SHAPES`). The words of the cause go in `blockedReason`.
  * - Each token must have a ref shape. This function does not know if the ref resolves.
+ * - `shapes` tells the forms of a ref in the words of the store, for example the name of its questions.
  */
-export function blockedByProblems(data: unknown, words: StatusWords = STATUS_WORDS): string[] {
+export function blockedByProblems(data: unknown, words: StatusWords = STATUS_WORDS, shapes: string = BLOCKER_SHAPES): string[] {
   if (!isRecord(data) || !isBlockedDoc(data, words)) return [];
   const value = data["blockedBy"];
   if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
-    return [`The blocked item names no blocker. Set blockedBy to the refs of what blocks it, separated by ", ": ${BLOCKER_SHAPES}. The words of the cause go in blockedReason.`];
+    return [`The blocked item names no blocker. Set blockedBy to the refs of what blocks it, separated by ", ": ${shapes}. The words of the cause go in blockedReason.`];
   }
-  if (typeof value !== "string") return [`The field blockedBy is not a text. Write the refs separated by ", ": ${BLOCKER_SHAPES}.`];
+  if (typeof value !== "string") return [`The field blockedBy is not a text. Write the refs separated by ", ": ${shapes}.`];
   const { refs, bad } = parseBlockedBy(value);
-  const out = bad.map((token) => `The blocker "${token}" is not a ref. Use ${BLOCKER_SHAPES}, and put words in blockedReason.`);
-  if (refs.length === 0 && bad.length === 0) out.push(`The blocked item names no blocker. Set blockedBy to ${BLOCKER_SHAPES}.`);
+  const out = bad.map((token) => `The blocker "${token}" is not a ref. Use ${shapes}, and put words in blockedReason.`);
+  if (refs.length === 0 && bad.length === 0) out.push(`The blocked item names no blocker. Set blockedBy to ${shapes}.`);
   return out;
 }
 

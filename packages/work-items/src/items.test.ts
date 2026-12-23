@@ -199,6 +199,7 @@ describe("the blockers of a blocked item", () => {
     expect(blockedByProblems(blocked("A, u/C, ask:q"))).toEqual([]);
     // The status word stalled is blocked too. An item that is not blocked needs no blocker.
     expect(blockedByProblems({ status: "stalled" })).toHaveLength(1);
+    expect(blockedByProblems(blocked("words of a cause"), undefined, "a number")).toEqual([`The blocker "words of a cause" is not a ref. Use a number, and put words in blockedReason.`]);
     expect(blockedByProblems({ status: "active", blockedBy: "words" })).toEqual([]);
   });
 });

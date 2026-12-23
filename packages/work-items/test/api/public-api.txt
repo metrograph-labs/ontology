@@ -1234,7 +1234,7 @@ export interface WorkSource {
 }
 
 ### build/rules.d.ts#blockedByProblems
-export declare function blockedByProblems(data: unknown, words?: StatusWords): string[];
+export declare function blockedByProblems(data: unknown, words?: StatusWords, shapes?: string): string[];
 
 ### build/rules.d.ts#dependencyCycles
 export declare function dependencyCycles(items: readonly Pick<TrackerItem, "id" | "deps">[]): string[][];
