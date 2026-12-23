@@ -1,0 +1,241 @@
+/**
+ * The entry `/procedures`: the questions about a backlog as procedures over one store. An import registers nothing.
+ *
+ * The peer packages of this entry are optional. Thus a page that uses only the pure functions does not install them.
+ */
+import { createProcedure, defineModule, type AnyProcedure, type Effects, type ProcedureModule } from "@procedures/client";
+import { buildBacklog, type AreaLabel, type Backlog } from "./backlog.ts";
+import { workFlow, type WorkFlow } from "./flow.ts";
+import { IMPACT_RESOURCES } from "./impact-fields.ts";
+import { buildImpactGraph, impactRecords, type ImpactGraphInput, type ImpactRecord } from "./impact-graph.ts";
+import { edgeKey, impactModel, type ImpactModel } from "./impact-model.ts";
+import { isOpen } from "./item.ts";
+import { donePartsProblem } from "./parts.ts";
+import { levelOf } from "./refs.ts";
+import { blockedByProblems, dependencyCycles, workFieldProblems, workIssues } from "./rules.ts";
+import {
+  checkInput, checkOutput, forecastInput, forecastOutput, impactInput, impactOutput, itemListInput, itemListOutput, progressInput, progressOutput, rankInput, rankOutput, treeInput, treeOutput,
+  type CheckInput, type CheckOutput, type CheckProblem, type ForecastInput, type ImpactInput, type ImpactOutput, type ItemListInput, type ItemListOutput, type ProgressInput, type ProgressOutput, type RankInput, type RankOutput, type SavedHours, type TreeInput,
+} from "./schema.ts";
+import type { StatusWords } from "./status.ts";
+import { readRecords, WorkItemsError, type ItemStore, type StoreRecords } from "./store.ts";
+import { log, observed, observedRead, WORK_ITEMS_ATTRIBUTES } from "./telemetry.ts";
+import { workTree, type WorkTree } from "./tree.ts";
+
+export type {
+  CheckInput, CheckOutput, CheckProblem, FactorChange, ForecastInput, ImpactInput, ImpactOutput, ItemListInput, ItemListOutput, ItemRow, ProgressInput, ProgressOutput, RankInput, RankOutput, SavedHours, TreeInput,
+} from "./schema.ts";
+export { STORE_READ_SPAN, WORK_ITEMS_ATTRIBUTES, WORK_ITEMS_DURATION, WORK_ITEMS_SCOPE } from "./telemetry.ts";
+
+/** The settings of the program for the procedures. */
+export interface WorkItemsSettings {
+  /** The store of the items. It gives only the trackers that the caller can read. */
+  readonly store: ItemStore;
+  /** The clock. The default is the clock of the computer. */
+  readonly now?: () => Date;
+  /** The local day of a time, `YYYY-MM-DD`. The default is the day in UTC. */
+  readonly dayOf?: (now: Date) => string;
+  /** The status words of the store. The default is `STATUS_WORDS`. */
+  readonly words?: StatusWords;
+  /** The labels of the areas of a tracker, in their order. */
+  readonly areas?: (tracker: string) => Readonly<Record<string, AreaLabel>>;
+  /** The tracker of the product goals. The default is `PRODUCT_GOALS`. */
+  readonly goalTracker?: string;
+  /** The seed of the draws of the forecast. The default is `FORECAST_SEED`. */
+  readonly seed?: number;
+  /** The queues, the resources and the hours of the impact. */
+  readonly impact?: Omit<ImpactGraphInput, "records">;
+}
+
+/**
+ * This function gives the procedures of a store.
+ *
+ * - `work.items.list` gives the items with their score and their readiness, the highest score first.
+ * - `work.items.progress` gives the counts, the areas and the done items of each day of one tracker.
+ * - `work.items.tree` gives the goals, the epics, the items and the subtasks, with their roll-ups.
+ * - `work.items.forecast` gives the done, made and open work of each day, and the band of days to the end of the open work.
+ * - `work.items.impact` gives the hours that one item or epic saves in other open items.
+ * - `work.items.rank` gives the open items that save the most hours.
+ * - `work.items.check` gives the problems of the documents and of their links.
+ */
+export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProcedure[] {
+  const { store } = settings;
+  // A store that does not name its resources gives effects with an unknown read. No procedure writes.
+  const effects: Effects = { ...(store.reads === undefined ? {} : { reads: store.reads }), writes: [] };
+  const words = settings.words === undefined ? {} : { words: settings.words };
+  const clock = (): { readonly now: number; readonly today: string } => {
+    const now = (settings.now ?? (() => new Date()))();
+    return { now: now.getTime(), today: (settings.dayOf ?? ((time: Date) => time.toISOString().slice(0, 10)))(now) };
+  };
+  const read = (trackers?: readonly string[]): Promise<StoreRecords> =>
+    observedRead(() => readRecords(store, trackers, settings.words), ({ sources }) => ({
+      [WORK_ITEMS_ATTRIBUTES.trackers]: sources.length,
+      [WORK_ITEMS_ATTRIBUTES.items]: sources.reduce((sum, source) => sum + source.items.length, 0),
+    }));
+  const backlogs = (records: StoreRecords): { readonly tracker: string; readonly backlog: Backlog }[] => {
+    const time = clock();
+    return [...records.docs].map(([tracker, docs]) => ({ tracker, backlog: buildBacklog({ docs, tracker, ...time, ...words, areas: settings.areas?.(tracker) ?? {} }) }));
+  };
+  const impact = async (): Promise<{ readonly records: ReadonlyMap<string, ImpactRecord>; readonly model: ImpactModel }> => {
+    const shares = settings.impact?.resourceShares;
+    const records = impactRecords((await read()).sources, shares === undefined ? IMPACT_RESOURCES : Object.keys(shares));
+    return { records: new Map(records.map((record) => [record.ref, record])), model: impactModel(buildImpactGraph({ ...settings.impact, records })) };
+  };
+  const meta = <A extends readonly string[]>(description: string, args: A): { description: string; args: A; shorts: Record<string, never>; output: "json"; effects: Effects } =>
+    ({ description, args, shorts: {}, output: "json", effects });
+
+  const list = createProcedure()
+    .path(["work", "items", "list"])
+    .input(itemListInput)
+    .output(itemListOutput)
+    .meta(meta("List the items of a backlog with their score and their readiness, the highest score first", []))
+    .handler((input: ItemListInput): Promise<ItemListOutput> => observed("work.items.list", async () => {
+      const rows = backlogs(await read(input.trackers)).flatMap(({ tracker, backlog }) => backlog.items.map((item) => ({ tracker, item })));
+      const keep = rows.filter(({ item }) =>
+        (input.area === undefined || item.area === input.area) &&
+        (input.status === undefined || (input.status === "ready" ? item.ready : input.status === "open" ? isOpen(item.status) : item.status === input.status)));
+      // The sort is stable, so items with one score keep the order of their tracker.
+      keep.sort((a, b) => b.item.score - a.item.score);
+      return {
+        total: keep.length,
+        items: keep.slice(0, input.limit ?? 200).map(({ tracker, item }) => ({
+          ref: `${tracker}/${item.id}`, title: item.title, status: item.status, level: levelOf(item), area: item.area, priority: item.priority, size: item.size,
+          score: item.score, ready: item.ready, stale: item.stale, unblocks: item.unblocks, openDeps: item.openDeps, outside: item.outside,
+        })),
+      };
+    }))
+    .build();
+
+  const progress = createProcedure()
+    .path(["work", "items", "progress"])
+    .input(progressInput)
+    .output(progressOutput)
+    .meta(meta("Give the progress of one tracker: the counts, the areas, the done items of each day, the next items and the longest chain", ["tracker"]))
+    .handler(({ tracker }: ProgressInput): Promise<ProgressOutput> => observed("work.items.progress", async () => {
+      const { backlog } = backlogs(await read([tracker]))[0]!;
+      const { today, counts, areas, undated } = backlog;
+      const counted = counts.total - counts.dropped;
+      return {
+        tracker, today, counts, doneShare: counted > 0 ? counts.done / counted : 0, areas, progress: backlog.progress, undated,
+        next: backlog.next.map((item) => item.id), longest: backlog.longest.map((item) => item.id),
+      };
+    }))
+    .build();
+
+  const tree = createProcedure()
+    .path(["work", "items", "tree"])
+    .input(treeInput)
+    .output(treeOutput)
+    .meta(meta("Give the tree of the work: the goals, the epics, the items and the subtasks, with their gauges and points", []))
+    .handler((input: TreeInput): Promise<WorkTree> => observed("work.items.tree", async () => {
+      // A link can name a record of another tracker, so the tree reads the whole store.
+      const { sources, goals } = withTrackers(await read(), input.trackers);
+      return workTree({
+        sources, goals,
+        ...(settings.goalTracker === undefined ? {} : { goalTracker: settings.goalTracker }),
+        ...(input.trackers === undefined ? {} : { trackers: input.trackers }),
+        ...(input.goal === undefined ? {} : { goal: input.goal }),
+        ...(input.closed === undefined ? {} : { closed: input.closed }),
+      });
+    }))
+    .build();
+
+  const forecast = createProcedure()
+    .path(["work", "items", "forecast"])
+    .input(forecastInput)
+    .output(forecastOutput)
+    .meta(meta("Give the done, made and open work of each day, and the days to the end of the open work with an 80% band", []))
+    .handler((filters: ForecastInput): Promise<WorkFlow> => observed("work.items.forecast", async () =>
+      workFlow({ sources: (await read(filters.trackers)).sources, today: clock().today, filters, ...(settings.seed === undefined ? {} : { seed: settings.seed }) })))
+    .build();
+
+  const impactOf = createProcedure()
+    .path(["work", "items", "impact"])
+    .input(impactInput)
+    .output(impactOutput)
+    .meta(meta("Give the hours that one open item or epic saves in the other open items, also with other factors", ["ref"]))
+    .handler((input: ImpactInput): Promise<ImpactOutput> => observed("work.items.impact", async () => {
+      const { records, model } = await impact();
+      const record = records.get(input.ref);
+      if (record === undefined) throw new WorkItemsError("ITEM_UNKNOWN", `The store has no item ${JSON.stringify(input.ref)}.`);
+      const factors = new Map((input.factors ?? []).map((change) => [edgeKey(change), change.factor]));
+      const titled = (rows: readonly { readonly ref: string; readonly direct: number; readonly total: number }[]): SavedHours[] =>
+        rows.map(({ ref, direct, total }) => ({ ref, title: records.get(ref)?.title ?? ref, direct, total }));
+      const base = { ref: record.ref, title: record.title, level: record.level };
+      if (record.level === "epic") {
+        const { direct, total, together, tasks } = model.effectOfSet(model.graph.items.filter((item) => item.epic === record.ref).map((item) => item.ref), factors);
+        return { ...base, direct, total, together, targets: [], tasks: titled(tasks), links: [] };
+      }
+      const { direct, total, targets } = model.effectOf(record.ref, factors);
+      const links = model.linksOf(record.ref, factors).map((link) => ({ to: link.to, factor: link.factor, why: link.why, targets: link.targets, hours: link.hours, saved: link.saved }));
+      return { ...base, direct, total, together: total, targets: titled(targets), tasks: [], links };
+    }))
+    .build();
+
+  const rank = createProcedure()
+    .path(["work", "items", "rank"])
+    .input(rankInput)
+    .output(rankOutput)
+    .meta(meta("List the open items that save the most hours in the other open items", []))
+    .handler((input: RankInput): Promise<RankOutput> => observed("work.items.rank", async () => {
+      const { model } = await impact();
+      const from = new Set(model.graph.edges.map((edge) => edge.from));
+      const rows = model.graph.items.filter((item) => from.has(item.ref)).map(({ ref, title }): SavedHours => {
+        const { direct, total } = model.effectOf(ref);
+        return { ref, title, direct, total };
+      }).filter((row) => row.total > 0).sort((a, b) => b.total - a.total);
+      return { total: rows.length, items: rows.slice(0, input.limit ?? 20) };
+    }))
+    .build();
+
+  const check = createProcedure()
+    .path(["work", "items", "check"])
+    .input(checkInput)
+    .output(checkOutput)
+    .meta(meta("Give the problems of the items and of their links: bad fields, refs that name nothing, and cycles", []))
+    .handler((input: CheckInput): Promise<CheckOutput> => observed("work.items.check", async () => {
+      const records = withTrackers(await read(), input.trackers);
+      const found = problemsOf(records, settings.words);
+      const wanted = ({ tracker }: CheckProblem): boolean => input.trackers?.includes(tracker) ?? true;
+      const errors = found.errors.filter(wanted);
+      const warnings = found.warnings.filter(wanted);
+      // A broken store is a fact for the program, also when the caller does not read the answer.
+      if (errors.length > 0) log.warn("The check of the items found errors.", { [WORK_ITEMS_ATTRIBUTES.errors]: errors.length, [WORK_ITEMS_ATTRIBUTES.warnings]: warnings.length });
+      const most = input.limit ?? 200;
+      return { errorCount: errors.length, warningCount: warnings.length, errors: errors.slice(0, most), warnings: warnings.slice(0, most) };
+    }, ({ errorCount, warningCount }) => ({ [WORK_ITEMS_ATTRIBUTES.errors]: errorCount, [WORK_ITEMS_ATTRIBUTES.warnings]: warningCount })))
+    .build();
+
+  return [list, progress, tree, forecast, impactOf, rank, check];
+}
+
+/** This function gives the records of the whole store when they have each wanted tracker. A name that the store does not have gives an error. */
+function withTrackers(records: StoreRecords, wanted: readonly string[] | undefined): StoreRecords {
+  const missing = wanted?.find((tracker) => !records.docs.has(tracker));
+  if (missing !== undefined) throw new WorkItemsError("TRACKER_UNKNOWN", `The store has no tracker ${JSON.stringify(missing)}.`);
+  return records;
+}
+
+/** This function gives the problems of each document, and the problems that read more than one document. */
+function problemsOf(records: StoreRecords, words?: StatusWords): { readonly errors: CheckProblem[]; readonly warnings: CheckProblem[] } {
+  const errors: CheckProblem[] = [];
+  const warnings: CheckProblem[] = [];
+  for (const { tracker, items } of records.sources) {
+    const add = (id: string, field: string, rule: string | null, message: string): void => { errors.push({ tracker, doc: `items/${id}`, field, rule, message }); };
+    for (const { id, data } of records.docs.get(tracker) ?? []) {
+      for (const { level, field, message, rule } of workFieldProblems(data, words)) (level === "error" ? errors : warnings).push({ tracker, doc: `items/${id}`, field, rule, message });
+      for (const message of blockedByProblems(data, words)) add(id, "blockedBy", null, message);
+      const parts = donePartsProblem(data, words);
+      if (parts !== null) add(id, "parts", null, parts);
+    }
+    for (const cycle of dependencyCycles(items)) add(cycle[0]!, "deps", null, `The dependencies make a cycle: ${cycle.join(" -> ")}.`);
+  }
+  const links = workIssues(records.sources, true);
+  const row = ({ tracker, doc, field, rule, message }: CheckProblem): CheckProblem => ({ tracker, doc, field, rule, message });
+  return { errors: [...errors, ...links.errors.map(row)], warnings: [...warnings, ...links.warnings.map(row)] };
+}
+
+/** This function gives the module of the procedures of a store, for `createRegistry()`. */
+export function createWorkItemsModule(settings: WorkItemsSettings): ProcedureModule {
+  return defineModule("@mark1russell7/work-items", createWorkItemsProcedures(settings));
+}
