@@ -431,6 +431,10 @@ describe("the registry with the add-on", () => {
     expect(accepted("has-field").sort()).toEqual(["container field", "field field"]);
     expect(accepted("has-key").sort()).toEqual(["container key", "table key", "view key"]);
     expect(accepted("has-rule").sort()).toEqual(["container rule", "table rule", "view rule"]);
+    expect(accepted("has-index").sort()).toEqual(["container index", "table index", "view index"]);
+    expect(accepted("joins-through")).toEqual(["container-relation field"]);
+    expect(accepted("has-type")).toEqual(["field field"]);
+    expect(accepted("feature-of").sort()).toEqual(["feature feature", "feature table", "feature view"]);
     expect(accepted("indexes-field")).toEqual(["index field"]);
     expect(accepted("holds-value-of").sort()).toEqual(["key column", "key field"]);
     expect(accepted("checks-value-of").sort()).toEqual(["rule column", "rule field"]);
