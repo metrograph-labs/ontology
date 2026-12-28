@@ -133,7 +133,7 @@ type ColumnShape = {
 } | {
   readonly kind: "array";
   readonly element: "text" | "number" | "json";
-} | {
+} |   {
   readonly kind: "quantity";
 } | {
   readonly kind: "json";
