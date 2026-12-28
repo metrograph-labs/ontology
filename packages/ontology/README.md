@@ -80,7 +80,7 @@ const { tables, columns, containers } = datastoreRecordJsonSchemas(); // the JSO
 | Kinds of tables | `store`, `table`, `view` (a subkind of `table`), `column`, `link`, `index` |
 | Kinds of the other shapes | `namespace`, `container`, `field`, `key`, `rule`, `container-relation`, `feature` |
 | Relation kinds of tables | `holds-table`, `holds-link`, `has-column`, `has-index`, `indexes-column`, `joins-table`, `refers-through`, `owns-join-table`, `reads-record` |
-| Relation kinds of the other shapes | `holds-namespace`, `holds-container`, `holds-feature`, `in-namespace`, `has-field`, `has-key`, `has-rule`, `indexes-field`, `holds-value-of`, `checks-value-of`, `joins-container`, `joins-through`, `has-type`, `feature-of` |
+| Relation kinds of the other shapes | `holds-namespace`, `holds-container`, `holds-relation`, `holds-feature`, `in-namespace`, `has-field`, `has-key`, `has-rule`, `indexes-field`, `holds-value-of`, `checks-value-of`, `joins-container`, `joins-through`, `has-type`, `feature-of` |
 
 - The id of a catalog record is the last part of the entity id, so a kind has no attribute `id`.
 - The field `kind` of a record gets the name of its kind: `table_kind`, `field_kind`, `index_kind` or `feature_kind`.

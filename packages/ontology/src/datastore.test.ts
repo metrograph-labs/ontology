@@ -1,3 +1,4 @@
+import { seedOf } from "@mark1russell7/rigor-generators";
 import { CatalogSchema } from "@procedures/datastore";
 import { CATALOG_OF_CATALOG } from "@procedures/datastore/catalog";
 import type {
@@ -20,6 +21,7 @@ import { z } from "zod";
 import { DATASTORE, datastoreRecordJsonSchemas } from "./datastore.ts";
 import type { CatalogCollection } from "./datastore.ts";
 import { generateAll } from "./generate.ts";
+import { RegistryError } from "./registry.ts";
 import { spineRegistry } from "./spine.ts";
 
 const stamp = { by: "ada", at: "2026-12-28T00:00:00Z" };
@@ -237,11 +239,13 @@ const entityOf = (collection: CatalogCollection, { id, ...fields }: Record<strin
   };
 };
 
+/** This function tells if the add-on accepts a record. An error that is not a refusal of a record goes to the test. */
 const weAccept = (collection: CatalogCollection, record: Record<string, unknown>): boolean => {
   try {
     registry.validateEntity(entityOf(collection, record));
     return true;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof z.ZodError || error instanceof RegistryError)) throw error;
     return false;
   }
 };
@@ -314,7 +318,7 @@ describe("the drift test of the add-on and the datastore", () => {
         else refused += 1;
         expect(weAccept(collection, record)).toBe(theirAnswer);
       }),
-      { seed: 1228, numRuns: 400 },
+      { seed: seedOf("the drift test of the add-on and the datastore"), numRuns: 400 },
     );
     // The property tells nothing when each record gets the same answer
     expect(accepted).toBeGreaterThan(0);
@@ -380,6 +384,7 @@ describe("the registry with the add-on", () => {
     const edge = (from: string, type: string, to: string, qualifiers = {}) => registry.validateEdge({ from, type, to, qualifiers }, kindOf);
     edge("s.a", "holds-namespace", "n.a");
     edge("s.a", "holds-container", "d.a");
+    edge("s.a", "holds-relation", "j.a");
     edge("s.a", "holds-feature", "x.a");
     for (const container of ["t.a", "d.a"]) {
       edge(container, "in-namespace", "n.a");
@@ -400,7 +405,36 @@ describe("the registry with the add-on", () => {
     edge("x.a", "feature-of", "t.a");
     edge("x.b", "feature-of", "x.a");
     expect(edge("j.a", "joins-container", "d.a", { side: "left" }).id).not.toBe(edge("j.a", "joins-container", "d.a", { side: "right" }).id);
-    expect(() => edge("t.a", "has-field", "f.a")).toThrow();
+    expect(() => edge("t.a", "has-field", "f.a")).toThrow(/from kind table not allowed/);
+  });
+
+  it("permits only the pairs of kinds of each relation kind of the other shapes", () => {
+    const names = DATASTORE.kinds.map((kind) => kind.name);
+    const accepted = (type: string, qualifiers = {}): string[] =>
+      names.flatMap((from) =>
+        names.flatMap((to) => {
+          try {
+            registry.validateEdge({ from: "a.a", type, to: "b.b", qualifiers }, (id) => (id === "a.a" ? from : to));
+            return [`${from} ${to}`];
+          } catch (error) {
+            if (error instanceof RegistryError && error.message.includes(" not allowed ")) return [];
+            throw error;
+          }
+        }),
+      );
+    // A view is a table, so each relation kind of a table permits a view.
+    expect(accepted("holds-namespace")).toEqual(["store namespace"]);
+    expect(accepted("holds-container")).toEqual(["store container"]);
+    expect(accepted("holds-relation")).toEqual(["store container-relation"]);
+    expect(accepted("holds-feature")).toEqual(["store feature"]);
+    expect(accepted("in-namespace").sort()).toEqual(["container namespace", "table namespace", "view namespace"]);
+    expect(accepted("has-field").sort()).toEqual(["container field", "field field"]);
+    expect(accepted("has-key").sort()).toEqual(["container key", "table key", "view key"]);
+    expect(accepted("has-rule").sort()).toEqual(["container rule", "table rule", "view rule"]);
+    expect(accepted("indexes-field")).toEqual(["index field"]);
+    expect(accepted("holds-value-of").sort()).toEqual(["key column", "key field"]);
+    expect(accepted("checks-value-of").sort()).toEqual(["rule column", "rule field"]);
+    expect(accepted("joins-container", { side: "left" }).sort()).toEqual(["container-relation container", "container-relation table", "container-relation view"]);
   });
 
   it("lets a second add-on use the kinds table and view, and refuses a second declaration of them", () => {

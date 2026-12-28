@@ -343,6 +343,7 @@ const relations: readonly RelationKindDef[] = [
   },
   { name: "holds-namespace", description: "A store holds a namespace.", from: ["store"], to: ["namespace"] },
   { name: "holds-container", description: "A store holds a container.", from: ["store"], to: ["container"] },
+  { name: "holds-relation", description: "A store holds a relation between containers.", from: ["store"], to: ["container-relation"] },
   { name: "holds-feature", description: "A store holds a feature.", from: ["store"], to: ["feature"] },
   { name: "in-namespace", description: "A table or a container is in a namespace.", from: ["table", "container"], to: ["namespace"] },
   { name: "has-field", description: "A container has a field, or a field has a nested field.", from: ["container", "field"], to: ["field"] },
