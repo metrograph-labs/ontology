@@ -101,7 +101,7 @@ writeGenerated: build/node.d.mts#writeGenerated
 ## Declarations
 
 ### build/datastore.d.mts#CatalogCollection
-export type CatalogCollection = "tables" | "columns" | "links";
+export type CatalogCollection = "tables" | "columns" | "links" | "namespaces" | "containers" | "fields" | "keys" | "indexes" | "rules" | "relations" | "features";
 
 ### build/datastore.d.mts#DATASTORE
 export declare const DATASTORE: RegistryInput;
