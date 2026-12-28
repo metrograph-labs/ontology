@@ -65,25 +65,28 @@ An extension adds one pair of ends: its `from` kinds with its `to` kinds. An end
 
 ## The add-on of datastores
 
-The entry `@mark1russell7/ontology/datastore` has the grammar of a catalog of tables. A catalog tells which tables, columns and links one datastore has.
+The entry `@mark1russell7/ontology/datastore` has the grammar of a catalog. A catalog tells which tables, columns and links one datastore has. It also has the namespaces and the containers of each other shape, for example a document collection or a graph.
 
 ```ts
 import { spineRegistry } from "@mark1russell7/ontology";
 import { DATASTORE, datastoreRecordJsonSchemas } from "@mark1russell7/ontology/datastore";
 
 const registry = spineRegistry(DATASTORE);
-const { tables, columns, links } = datastoreRecordJsonSchemas(); // the JSON Schema of each record of a catalog
+const { tables, columns, containers } = datastoreRecordJsonSchemas(); // the JSON Schema of each record of a catalog
 ```
 
 | Part | Names |
 | --- | --- |
-| Kinds | `store`, `table`, `view` (a subkind of `table`), `column`, `link`, `index` |
-| Relation kinds | `holds-table`, `holds-link`, `has-column`, `has-index`, `indexes-column`, `joins-table`, `refers-through`, `owns-join-table`, `reads-record` |
+| Kinds of tables | `store`, `table`, `view` (a subkind of `table`), `column`, `link`, `index` |
+| Kinds of the other shapes | `namespace`, `container`, `field`, `key`, `rule`, `container-relation`, `feature` |
+| Relation kinds of tables | `holds-table`, `holds-link`, `has-column`, `has-index`, `indexes-column`, `joins-table`, `refers-through`, `owns-join-table`, `reads-record` |
+| Relation kinds of the other shapes | `holds-namespace`, `holds-container`, `holds-feature`, `in-namespace`, `has-field`, `has-key`, `has-rule`, `indexes-field`, `holds-value-of`, `checks-value-of`, `joins-container`, `joins-through`, `has-type`, `feature-of` |
 
 - The id of a catalog record is the last part of the entity id, so a kind has no attribute `id`.
-- The field `kind` of a table record is the attribute `table_kind`.
-- The kinds `store` and `index` add no attributes, because no record of a catalog holds them at this time.
-- The records and their checks are in [`@procedures/datastore`](https://github.com/mark1russell7/client/tree/main/packages/datastore). A drift test fails when a field is in only one of the two.
+- The field `kind` of a record gets the name of its kind: `table_kind`, `field_kind`, `index_kind` or `feature_kind`.
+- A record of the collection `relations` has the kind `container-relation`, because the spine has a kind `relation`.
+- The kind `store` adds no attributes, because no record of a catalog holds a store.
+- The records and their checks are in [`@procedures/datastore`](https://github.com/mark1russell7/client/tree/main/packages/datastore). A drift test compares each collection of a catalog, and it fails when a field is in only one of the two.
 
 ## Rules across attributes
 
