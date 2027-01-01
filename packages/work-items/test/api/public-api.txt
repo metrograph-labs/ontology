@@ -756,7 +756,6 @@ export interface Issue {
   readonly doc: string;
   readonly field: string;
   readonly message: string;
-  readonly oldName?: true;
   readonly rule?: string;
 }
 
@@ -1200,6 +1199,7 @@ export interface WorkSource {
   readonly items: readonly TrackerItem[];
   readonly ideas?: readonly string[];
   readonly unreadable?: readonly string[];
+  readonly unreadableIdeas?: readonly string[];
 }
 
 ### .#WorkStates
@@ -1208,6 +1208,7 @@ export interface WorkStates {
   status(key: string): Status | null;
   open(key: string): boolean | null;
   held(key: string): readonly string[];
+  unblocks(key: string): number;
   waits(key: string): readonly string[];
 }
 

@@ -4,7 +4,8 @@
  *
  * - The unit is the item with its points (`pointsOf`). An epic has no points of its own, so it is not in the flow. An item with no points counts 0 points and 1 item.
  * - The done day of an item is its field `shipped`, or else the last `done` entry of its history, or else its `updated` day.
- *   The made day is `created`, or else the first day of its history. `undated` counts an item with no made day. When it is open, it is in the open work of each day.
+ *   The made day is `created`, or else the first day of its history, or else the done day. `undated` counts an item with no day.
+ *   When it is open, it is in the open work of each day. A done parent with an open child is open, as in the backlog.
  * - A day with no work counts 0. The sum of the days is the sum of the items with that day (the tests check it).
  * - The forecast is a flat count. It divides the open work by the mean net pace (done minus made) of the days of the read.
  *   Its band is the 80% interval of that mean, from the moving-block bootstrap of rigor-statistics. It shows no end when the new work is as fast as the done work.
@@ -17,6 +18,7 @@ import { z } from "zod";
 import { closedDay, isOpen, madeDay } from "./item.ts";
 import { layerOf, LAYERS, levelOf, pointsOf, type Layer } from "./refs.ts";
 import type { WorkSource } from "./rules.ts";
+import { workStates } from "./states.ts";
 import { dayNumber, dayOfNumber } from "./text.ts";
 
 /** The most days of one read. */
@@ -121,12 +123,13 @@ export interface WorkFlow {
   /** The items with points, and the items with no points (they count 0 points). */
   readonly pointed: number;
   readonly unpointed: number;
-  /** The items with no made day: they are not in the flow. */
+  /** The items with no day. An open one is in the open work of each day, and a closed one is not in the flow. */
   readonly undated: number;
 }
 
 /** The input of the read: the records of the view of the caller and the day of today. */
 export interface WorkFlowInput {
+  /** The records of all the trackers. `filters.trackers` selects the trackers of the answer, because a child of an item can be in another tracker. */
   readonly sources: readonly WorkSource[];
   /** The day of today, `YYYY-MM-DD`. */
   readonly today: string;
@@ -185,25 +188,27 @@ export function workFlow(input: WorkFlowInput): WorkFlow {
   const inAreas = wanted(filters.areas);
   const inLayers = wanted(filters.layers);
 
+  const states = workStates(input.sources);
   const flowing: Flowing[] = [];
   let pointed = 0;
   let undated = 0;
   const seen = new Set<string>();
   for (const source of input.sources) {
     if (!inTrackers(source.tracker)) continue;
-    for (const item of source.items) {
-      const key = `${source.tracker}/${item.id}`;
-      if (seen.has(key) || levelOf(item) === "epic") continue;
+    for (const raw of source.items) {
+      const key = `${source.tracker}/${raw.id}`;
+      if (seen.has(key) || levelOf(raw) === "epic") continue;
+      const item = { ...raw, status: states.status(key) ?? raw.status };
       seen.add(key);
       const layer = layerOf(item);
       if (!inAreas(item.area) || !inLayers(layer ?? "none")) continue;
       // An open item with no date is open on each day. It is not in the made work of a day.
-      const made = madeDay(item);
+      const closed = closedDay(item);
+      const made = madeDay(item) ?? closed;
       if (made === null) undated += 1;
       if (made === null && !isOpen(item.status)) continue;
       const points = pointsOf(item);
       if (points !== null) pointed += 1;
-      const closed = closedDay(item);
       flowing.push({ made: made === null ? Number.NEGATIVE_INFINITY : dayNumber(made), closed: closed === null ? null : dayNumber(closed), done: item.status === "done", points: points ?? 0, area: item.area, layer: layer ?? "none" });
     }
   }
@@ -248,7 +253,8 @@ export function workFlow(input: WorkFlowInput): WorkFlow {
   const group = (by: (one: Flowing) => string): FlowGroup[] => {
     const groups = new Map<string, { items: number; points: number }>();
     for (const one of flowing) {
-      if (one.closed !== null || one.made > last) continue;
+      // An item with a closed day after today is open today, as it is in the open work of the last day.
+      if ((one.closed !== null && one.closed <= last) || one.made > last) continue;
       const entry = groups.get(by(one)) ?? { items: 0, points: 0 };
       entry.items += 1;
       entry.points += one.points;

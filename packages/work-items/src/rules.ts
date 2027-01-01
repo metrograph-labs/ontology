@@ -120,6 +120,8 @@ export interface WorkSource {
   readonly ideas?: readonly string[];
   /** The ids of the items that the store has and cannot read. No rule reports a ref to one as lost. An empty id stands for each item of the tracker. */
   readonly unreadable?: readonly string[];
+  /** The ids of the product ideas that the store has and cannot read, in the same form. */
+  readonly unreadableIdeas?: readonly string[];
 }
 
 /** One issue of the work structure, with its tracker and the id of its rule. */
@@ -144,6 +146,7 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
   const merges = mergesOf(sources);
   const unread = unreadRefs(sources);
   const ideas = new Set<string>();
+  const unreadIdea = unreadRefs(sources.map(({ tracker, unreadableIdeas = [] }) => ({ tracker, unreadable: unreadableIdeas })));
   for (const source of sources) {
     for (const raw of source.items) {
       const item = merges.closed(source.tracker, raw);
@@ -275,7 +278,7 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
         const where = link.part === undefined ? "" : `The part ${link.part}: `;
         const idea = ideaRefOf(link.target, rec.tracker);
         if (idea !== null) {
-          if ((whole || !idea.named) && !ideas.has(idea.key)) err(rec, link.field, "W7", `${where}The replacement ${link.target} names no product idea.`);
+          if ((whole || !idea.named) && !ideas.has(idea.key) && !unreadIdea(idea.key)) err(rec, link.field, "W7", `${where}The replacement ${link.target} names no product idea.`);
           continue;
         }
         const ref = refIn(link.target, rec);

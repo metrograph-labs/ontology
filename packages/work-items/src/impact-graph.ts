@@ -57,14 +57,14 @@ export interface ImpactGraphInput {
   readonly sizeHours?: Readonly<Record<Size, number>>;
 }
 
-/** This function gives the reasons of the links of a record by their targets. A reason that is not a text gives no reason. */
+/** This function gives the reasons of the links of a record by their targets. Two links with one target give the first reason. A reason that is not a text gives no reason. */
 function reasonsOf(extra: Readonly<Record<string, unknown>>, resources: readonly string[]): ReadonlyMap<string, string> {
   const speeds = Array.isArray(extra["speeds"]) ? extra["speeds"] : [];
   const reasons = new Map<string, string>();
   for (const edge of speeds) {
     if (!isRecord(edge) || typeof edge["why"] !== "string") continue;
     const to = impactFieldsOf({ speeds: [edge] }, resources).speeds[0]?.to;
-    if (to !== undefined) reasons.set(to, edge["why"]);
+    if (to !== undefined && !reasons.has(to)) reasons.set(to, edge["why"]);
   }
   return reasons;
 }

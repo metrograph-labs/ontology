@@ -8,7 +8,7 @@ import { buildBacklog, PROGRESS_FUTURE_DAYS, PROGRESS_PAST_DAYS } from "./backlo
 import { workFlow, type WorkFlow } from "./flow.ts";
 import { donePartsProblem } from "./parts.ts";
 import { impactFieldsOf, impactProblems } from "./impact-fields.ts";
-import { closedDay, isReadyWord, readItem, type RawDoc } from "./item.ts";
+import { changedOf, closedDay, isReadyWord, readiness, readItem, type RawDoc } from "./item.ts";
 import { folderStore } from "./node.ts";
 import { createWorkItemsModule, type CheckOutput, type ImpactOutput, type ItemListOutput, type ProgressOutput, type TreeOutput } from "./procedures.ts";
 import { dependencyCycles, documentProblems } from "./rules.ts";
@@ -31,6 +31,10 @@ const GOALS = { items: [], goals: [{ id: "g", data: { title: "Goal", parts: [{ i
 const store = (...items: RawDoc[]): ItemStore => memoryStore({ t: { items }, "products": GOALS });
 const rulesOf = (output: CheckOutput): string[] => [...output.errors, ...output.warnings].map((problem) => `${problem.doc} ${problem.rule}`);
 const find = (nodes: readonly WorkNode[], key: string): WorkNode | undefined => nodes.flatMap((node) => [node, ...[find(node.children, key)].filter((one) => one !== undefined)]).find((node) => node.key === key);
+
+/** This function gives the readiness and the open dependencies of each item of a tracker. */
+const rowsOf = async (from: ItemStore, tracker: string): Promise<Record<string, unknown>> =>
+  Object.fromEntries((await call<ItemListOutput>("list", from, { trackers: [tracker] })).items.map((item) => [item.ref, [item.ready, item.openDeps]]));
 
 const folder = mkdtempSync(join(tmpdir(), "work-items-agreement-"));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
@@ -130,7 +134,8 @@ describe("a document with a fault", () => {
     writeFileSync(join(folder, "a/items/X.json"), "{ broken");
     writeFileSync(join(folder, "b/items/Y.json"), JSON.stringify(doc("Y").data));
     // The target of this link is gone, as a file that another process removes after the list.
-    symlinkSync(join(folder, "gone.json"), join(folder, "b/items/Z.json"));
+    // Windows lets only some users make a link.
+    if (process.platform !== "win32") symlinkSync(join(folder, "gone.json"), join(folder, "b/items/Z.json"));
     const files = folderStore(folder);
     expect(await call<ItemListOutput>("list", files, { trackers: ["b"] })).toMatchObject({ total: 1 });
     expect((await call<WorkTree>("tree", files, { trackers: ["b"] })).counts.items).toBe(1);
@@ -163,6 +168,16 @@ describe("a document with a fault", () => {
       expect((await call<CheckOutput>("check", folderStore(root))).errors).toMatchObject([{ tracker: "c", doc: "items" }]);
     } finally {
       chmodSync(join(root, "c/items"), 0o700);
+    }
+    mkdirSync(join(root, "d/ideas"));
+    writeFileSync(join(root, "d/items/B.json"), JSON.stringify(doc("B", { status: "dropped", replacedBy: ["idea:I"] }).data));
+    chmodSync(join(root, "d/ideas"), 0o000);
+    try {
+      const check = await call<CheckOutput>("check", folderStore(root), { trackers: ["d"] });
+      expect(check.errors).toMatchObject([{ tracker: "d", doc: "ideas" }]);
+      expect((await folderStore(root).read("d"))?.ideas).toEqual([]);
+    } finally {
+      chmodSync(join(root, "d/ideas"), 0o700);
     }
   });
 });
@@ -237,8 +252,6 @@ describe("the views of one record", () => {
 
 describe("a link across trackers", () => {
   const two = (t: RawDoc[], u: RawDoc[]): ItemStore => memoryStore({ t: { items: t }, u: { items: u } });
-  const rowsOf = async (from: ItemStore, tracker: string): Promise<Record<string, unknown>> =>
-    Object.fromEntries((await call<ItemListOutput>("list", from, { trackers: [tracker] })).items.map((item) => [item.ref, [item.ready, item.openDeps]]));
 
   it("holds the child of an epic of another tracker by the dependencies of the epic", async () => {
     expect(await rowsOf(two([epic("E", { deps: ["X"] }), doc("X")], [doc("A", { parent: "t/E" })]), "u")).toEqual({ "u/A": [false, ["t/X"]] });
@@ -264,7 +277,7 @@ describe("a link across trackers", () => {
     const from: ItemStore = { reads: [], trackers: () => ["t", "u"], read: (tracker) => (tracker === "t" ? { items: [doc("A", { deps: ["u/X"] })] } : null) };
     expect(await call<ItemListOutput>("list", from, { trackers: ["t"] })).toMatchObject({ total: 1, items: [{ openDeps: ["u/X"] }] });
     await expect(call("list", from)).rejects.toThrow('does not give the tracker "u"');
-    expect((await call<CheckOutput>("check", from)).errors).toMatchObject([{ tracker: "u", doc: "items" }]);
+    expect((await call<CheckOutput>("check", from)).errors).toMatchObject([{ tracker: "u", doc: "" }]);
     for (const name of ["list", "tree", "check", "forecast"]) await expect(call(name, from, { trackers: ["u"] }), name).rejects.toThrow('no tracker "u"');
   });
 
@@ -273,6 +286,70 @@ describe("a link across trackers", () => {
     const items = (links: unknown) => store(doc("A", { estimateHours: 1, speeds: links }), epic("E"), epic("F", MERGED_TO("E")), doc("B", { estimateHours: 4, parent: "F" }));
     expect(await call<ImpactOutput>("impact", items(speeds.slice(0, 1)), { ref: "t/A" })).toMatchObject({ total: 2, links: [{ to: "t/E" }] });
     expect(await call<ImpactOutput>("impact", items(speeds), { ref: "t/A" })).toMatchObject({ total: 3, links: [{ to: "t/E", factor: 4 }] });
+  });
+});
+
+describe("a record of another tracker", () => {
+  it("counts in unblocks and in the score, directly and through other items", async () => {
+    const two = memoryStore({ t: { items: [doc("X"), doc("Y", { deps: ["u/C"] })] }, u: { items: [doc("B", { deps: ["t/X"] }), doc("C", { deps: ["B"] }), doc("D", { status: "done", deps: ["t/X"] })] } });
+    const { items } = await call<ItemListOutput>("list", two, { trackers: ["t"] });
+    expect(items.map(({ ref, unblocks }) => [ref, unblocks])).toEqual([["t/X", 3], ["t/Y", 0]]);
+    expect(items[0]!.score).toBeGreaterThan(items[1]!.score);
+  });
+
+  it("keeps its done parent open in the list, the tree and the forecast", async () => {
+    const two = memoryStore({ t: { items: [doc("P", { status: "done", shipped: TODAY, points: 3 }), epic("E", { status: "done" })] }, u: { items: [doc("C", { parent: "t/P", points: 1 }), doc("D", { parent: "t/E", points: 1 })] } });
+    expect((await call<ItemListOutput>("list", two, { trackers: ["t"] })).items.map(({ status }) => status)).toEqual(["blocked", "blocked"]);
+    const { roots } = await call<TreeOutput>("tree", two, { closed: true });
+    expect([find(roots, "t/P")?.status, find(roots, "t/E")?.status]).toEqual(["blocked", "blocked"]);
+    const { totals } = await call<WorkFlow>("forecast", two, { trackers: ["t"] });
+    expect([totals.open, totals.done.items]).toEqual([{ items: 1, points: 3 }, 0]);
+  });
+
+  it("holds its children when the store cannot read it, at each depth", async () => {
+    for (const unread of ["items/E", "items", ""]) {
+      const from: ItemStore = {
+        reads: [], trackers: () => ["t", "u"],
+        read: (tracker) => tracker === "t" ? { items: [doc("A", { parent: "u/E" }), epic("F", { parent: "u/E" }), doc("B", { parent: "F" }), doc("C")] } : unread === "" ? null : { items: [], unreadable: [{ doc: unread, message: "Broken." }] },
+      };
+      expect(await rowsOf(from, "t"), unread).toEqual({ "t/A": [false, ["u/E"]], "t/F": [false, ["B"]], "t/B": [false, ["u/E"]], "t/C": [true, []] });
+    }
+  });
+
+  it("is not lost when the store cannot read it: an idea, a goal or an area", async () => {
+    const links = [doc("A", { goal: "u/g", speeds: [{ to: "area:u/x", factor: 2 }] }), doc("B", { status: "dropped", replacedBy: ["idea:u/I"] })];
+    const at = (broken: readonly string[]): ItemStore => ({
+      reads: [], trackers: () => ["t", "u"],
+      read: (tracker) => tracker === "t" ? { items: links } : broken.includes("") ? null : { items: [], ideas: [], unreadable: broken.map((name) => ({ doc: name, message: "Broken." })) },
+    });
+    const lost = async (...broken: string[]): Promise<string[]> => rulesOf(await call<CheckOutput>("check", at(broken))).filter((rule) => /W7|W16|I2/.test(rule)).sort();
+    expect(await lost()).toEqual(["items/A I2", "items/A W16", "items/B W7"]);
+    for (const broken of [["ideas/I", "goals/g", "items/Z"], ["ideas", "goals", "items"], [""]]) expect(await lost(...broken), broken.join()).toEqual([]);
+    expect(await lost("ideas/Z", "goals/Z")).toEqual(["items/A I2", "items/A W16", "items/B W7"]);
+  });
+});
+
+describe("a day", () => {
+  it("that the calendar does not have is no day", () => {
+    for (const day of ["2026-02-30", "2026-13-45", "2025-02-29"]) {
+      expect(changedOf({ updated: day, created: "2026-01-02" }), day).toBe("2026-01-02");
+      expect(readiness({ status: "later", openDeps: 0, parked: false, changed: day }, TODAY), day).toBe("stale");
+      expect(backlog(doc("A", { created: day })).undated, day).toBe(1);
+    }
+    expect(backlog(doc("A", { created: "2024-02-29" })).undated).toBe(0);
+  });
+
+  const flowOf = (...docs: RawDoc[]): WorkFlow => workFlow({ sources: [{ tracker: "t", items: docs.map((one) => readItem(one)) }], today: TODAY });
+
+  it("of the last change keeps a closed item with no other day in the flow", () => {
+    const flow = flowOf({ id: "A", data: { title: "A", status: "done", updated: "2026-12-10", points: 2 } }, { id: "B", data: { title: "B", status: "done" } });
+    expect([flow.totals.done, flow.totals.made, flow.totals.open.items, flow.undated]).toEqual([{ items: 1, points: 2 }, { items: 1, points: 2 }, 0, 1]);
+  });
+
+  it("after today leaves the item open in each part of the forecast", () => {
+    const flow = flowOf(doc("A", { status: "done", created: "2026-12-10", shipped: "2026-12-20", points: 2, area: "x" }), doc("B", { points: 1, area: "x" }), doc("C", { status: "done", created: "2026-12-10", shipped: TODAY, area: "x" }));
+    expect(flow.totals.open).toEqual({ items: 2, points: 3 });
+    expect(flow.openBy.area).toEqual([{ name: "x", items: 2, points: 3 }]);
   });
 });
 
@@ -309,6 +386,13 @@ describe("what a record waits for", () => {
     const { byId } = backlog(doc("X"), doc("B", { status: "dropped", deps: ["X"] }), doc("C", { deps: ["B"] }), doc("D", { deps: ["X"] }));
     expect(byId.get("X")?.unblocks).toBe(1);
     expect(byId.get("C")?.ready).toBe(true);
+  });
+});
+
+describe("two links of speeds with one target", () => {
+  it("give the first reason", async () => {
+    const speeds = [{ to: "t/B", factor: 2, why: "First." }, { to: "t/B", factor: 3, why: "Second." }];
+    expect((await call<ImpactOutput>("impact", store(doc("A", { speeds }), doc("B")), { ref: "t/A" })).links[0]?.why).toBe("First.");
   });
 });
 

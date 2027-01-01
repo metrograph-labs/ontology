@@ -194,22 +194,6 @@ export function buildBacklog(input: BacklogInput): Backlog {
   for (const item of read) for (const dep of needs.get(item.id) ?? []) if (status.has(dep)) dependents.set(dep, [...(dependents.get(dep) ?? []), item.id]);
   // What each item waits for: its own needs, and the dependencies of the epics above it.
   const waitsOf = new Map(read.map((item) => [item.id, [...new Set([...(needs.get(item.id) ?? []), ...states.held(own + item.id).map(nameOf)])]]));
-  const waiters = new Map<string, string[]>();
-  for (const [id, waits] of waitsOf) for (const dep of waits) if (status.has(dep)) waiters.set(dep, [...(waiters.get(dep) ?? []), id]);
-
-  // The open items that wait for each item, directly or through other open items. The count passes through an epic.
-  const unblocks = (id: string): number => {
-    const seen = new Set<string>();
-    const walk = (at: string): void => {
-      for (const next of waiters.get(at) ?? []) {
-        if (seen.has(next) || !isOpen(status.get(next) ?? "later")) continue;
-        seen.add(next);
-        walk(next);
-      }
-    };
-    walk(id);
-    return [...seen].filter((other) => !epicIds.has(other)).length;
-  };
   const areOpen = (refs: readonly string[]): string[] => refs.filter((dep) => states.open(keyOf(dep)) ?? settled.get(dep) === false);
 
   const items: BacklogItem[] = read.map((raw, index) => {
@@ -218,7 +202,7 @@ export function buildBacklog(input: BacklogInput): Backlog {
     const waitsFor = needs.get(item.id) ?? item.deps;
     const epic = levelOf(item) === "epic";
     const openDeps = areOpen(waitsOf.get(item.id) ?? []);
-    const count = unblocks(item.id);
+    const count = states.unblocks(own + item.id);
     return {
       ...item,
       parent: parents.get(item.id) ?? null,

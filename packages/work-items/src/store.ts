@@ -13,7 +13,7 @@ import type { TreeGoal, WorkGoal } from "./tree.ts";
 
 /** A document that the store has and cannot read. The message has no path of the computer, because a host can send it to another computer. */
 export interface UnreadableDoc {
-  /** The collection and the id, for example `items/A`. */
+  /** The collection and the id, for example `items/A`. A name with no id is the full collection, and an empty text is the full tracker. */
   readonly doc: string;
   readonly message: string;
 }
@@ -68,7 +68,7 @@ export interface StoreRecords {
  * `collections` has the collections that the caller needs: `items`, `goals` or `ideas`. The default is each collection.
  */
 export function requireReadable(records: StoreRecords, trackers?: readonly string[], collections?: readonly string[]): StoreRecords {
-  const found = records.unreadable.filter(({ tracker, doc }) => (trackers?.includes(tracker) ?? true) && (collections?.includes(doc.split("/")[0]!) ?? true));
+  const found = records.unreadable.filter(({ tracker, doc }) => (trackers?.includes(tracker) ?? true) && (doc === "" || (collections?.includes(doc.split("/")[0]!) ?? true)));
   const first = found[0];
   if (first === undefined) return records;
   throw new WorkItemsError("STORE_UNREADABLE", found.length === 1 ? first.message : `${first.message} The store cannot read ${found.length} documents.`);
@@ -106,14 +106,15 @@ export async function readRecords(store: ItemStore, trackers?: readonly string[]
     const found = await store.read(tracker);
     // The store lists a tracker that this caller cannot read. It stops only an answer that needs it.
     if (found === null && trackers === undefined) {
-      unreadable.push({ tracker, doc: "items", message: `The store does not give the tracker ${JSON.stringify(tracker)} to this caller.` });
-      sources.push({ tracker, items: [], unreadable: [""] });
+      unreadable.push({ tracker, doc: "", message: `The store does not give the tracker ${JSON.stringify(tracker)} to this caller.` });
+      sources.push({ tracker, items: [], unreadable: [""], unreadableIdeas: [""] });
       continue;
     }
     if (found === null) throw unknown(tracker);
     docs.set(tracker, found.items);
     for (const doc of found.unreadable ?? []) unreadable.push({ ...doc, tracker });
-    const lost = (found.unreadable ?? []).flatMap(({ doc }) => (doc === "items" || doc.startsWith("items/") ? [doc.slice("items/".length)] : []));
+    const lostOf = (collection: string): string[] => (found.unreadable ?? []).flatMap(({ doc }) => (doc === collection || doc.startsWith(`${collection}/`) ? [doc.slice(collection.length + 1)] : []));
+    const lost = lostOf("items"), lostIdeas = lostOf("ideas");
     // Two documents can have one id. Each view reads the first one, and rule D5 of the check reports the other.
     const items = new Map<string, TrackerItem>();
     for (const doc of found.items) {
@@ -122,7 +123,7 @@ export async function readRecords(store: ItemStore, trackers?: readonly string[]
     }
     sources.push({
       tracker, items: [...items.values()],
-      ...(found.ideas === undefined ? {} : { ideas: found.ideas }), ...(lost.length === 0 ? {} : { unreadable: lost }),
+      ...(found.ideas === undefined ? {} : { ideas: found.ideas }), ...(lost.length === 0 ? {} : { unreadable: lost }), ...(lostIdeas.length === 0 ? {} : { unreadableIdeas: lostIdeas }),
     });
     for (const doc of found.goals ?? []) goals.push({ tracker, goal: goalOf(doc, words) });
   }

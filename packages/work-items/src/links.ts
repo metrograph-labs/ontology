@@ -16,8 +16,10 @@ export function lostLinks(
   options: { readonly goalTracker: string; readonly resources: readonly string[] },
 ): WorkIssue[] {
   const keys = new Set(records.unreadable.map(({ tracker, doc }) => `${tracker}/${doc}`));
-  // A store that cannot read a folder gives the name of the collection with no id.
-  const unread = (tracker: string, collection: string, id: string): boolean => keys.has(`${tracker}/${collection}/${id}`) || keys.has(`${tracker}/${collection}`);
+  // A store that cannot read a folder gives the name of the collection with no id. A tracker that the store does not give has an empty name.
+  const unread = (tracker: string, collection: string, id: string): boolean => [`/${collection}/${id}`, `/${collection}`, "/"].some((end) => keys.has(tracker + end));
+  // An item that the store cannot read can be the only item of an area.
+  const partly = new Set(records.unreadable.filter(({ doc }) => doc === "" || doc === "items" || doc.startsWith("items/")).map(({ tracker }) => tracker));
   const goals = new Set(records.goals.map(({ tracker, goal }) => `${tracker}/${goal.id}`));
   const parts = new Set(records.goals.filter(({ tracker }) => tracker === options.goalTracker).flatMap(({ goal }) => goal.parts.map((part) => `${goal.id}#${part.id}`)));
   const targets = new Set(records.sources.flatMap(({ tracker, items }) => items.flatMap((item) => [`${tracker}/${item.id}`, `area:${tracker}/${item.area}`])));
@@ -35,7 +37,8 @@ export function lostLinks(
       for (const { to } of impactFieldsOf(item.extra, options.resources).speeds) {
         const ref = workRefOf(to, "");
         const isItem = ref !== null && ref.named && !unread(ref.tracker, "items", ref.id);
-        if ((isItem || to.startsWith("area:")) && !targets.has(to)) warn("speeds", "I2", `The target ${to} of speeds names nothing in the store, so it saves no hours.`);
+        const isArea = to.startsWith("area:") && !partly.has(to.slice("area:".length).split("/")[0]!);
+        if ((isItem || isArea) && !targets.has(to)) warn("speeds", "I2", `The target ${to} of speeds names nothing in the store, so it saves no hours.`);
       }
     }
   }

@@ -90,10 +90,13 @@ describe("the tree of the work",  () => {
 
   it("keeps an open child of a closed epic with no parent, under its epic in the group No parent", async () => {
     // The check of all the trackers gives the error W6 for this state, but the read must not lose the open item.
-    const sources: WorkSource[] = [{ tracker: "t1", items: [epic("E", { status: "done", serves: [] }), rec("A", { parent: "E" }), epic("F", { status: "done", serves: [] }), rec("B", { parent: "F", status: "done" })] }];
-    const tree = workTree({ sources, goals: [] });
-    expect(outline(tree.roots)).toEqual(["no-parent", "  t1/E", "    t1/A"]);
-    expect(tree.counts).toEqual({ goals: 0, epics: 2, items: 2, noParent: 0, closedNoParent: 2 });
+    // A done epic with an open child is open, as in the backlog. A dropped epic stays closed.
+    for (const [status, noParent] of [["done", 1], ["dropped", 0]] as const) {
+      const sources: WorkSource[] = [{ tracker: "t1", items: [epic("E", { status, serves: [] }), rec("A", { parent: "E" }), epic("F", { status: "done", serves: [] }), rec("B", { parent: "F", status: "done" })] }];
+      const tree = workTree({ sources, goals: [] });
+      expect(outline(tree.roots)).toEqual(["no-parent", "  t1/E", "    t1/A"]);
+      expect(tree.counts).toEqual({ goals: 0, epics: 2, items: 2, noParent, closedNoParent: 2 - noParent });
+    }
   });
 
   it("keeps a child of a named tracker when its epic has no parent and is of another tracker", async () => {

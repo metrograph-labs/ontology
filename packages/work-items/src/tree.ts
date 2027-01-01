@@ -11,8 +11,9 @@
  * `workTree` reads no file: the caller gives it the records of its trackers.
  */
 import { DEFAULT_SIZE, isOpen, SIZE_WEIGHT, type ItemPart, type PartState, type Size, type TrackerItem } from "./item.ts";
-import { ideaRefOf, layerOf, levelOf, mergesOf, parentOf, pointsOf, resolveRef, workLinksOf, workRefOf, type Layer, type RefEnds, type WorkLinkKind } from "./refs.ts";
+import { ideaRefOf, layerOf, levelOf, parentOf, pointsOf, resolveRef, workLinksOf, workRefOf, type Layer, type RefEnds, type WorkLinkKind } from "./refs.ts";
 import type { WorkSource } from "./rules.ts";
+import { workStates } from "./states.ts";
 import type { Status } from "./status.ts";
 import { refList } from "./text.ts";
 
@@ -171,11 +172,16 @@ export function pointsSum(items: readonly TrackerItem[]): WorkPoints | null {
 export function workTree(input: WorkTreeInput): WorkTree {
   interface Rec { readonly tracker: string; readonly key: string; readonly item: TrackerItem }
   const records = new Map<string, Rec>();
-  const merges = mergesOf(input.sources);
+  const states = workStates(input.sources);
+  const { merges } = states;
   for (const source of input.sources) {
-    for (const item of source.items) {
-      const key = `${source.tracker}/${item.id}`;
-      if (!records.has(key)) records.set(key, { tracker: source.tracker, key, item: merges.closed(source.tracker, item) });
+    for (const raw of source.items) {
+      const key = `${source.tracker}/${raw.id}`;
+      if (records.has(key)) continue;
+      // A done parent with an open child is open here too, so the tree and the backlog give one status.
+      const item = merges.closed(source.tracker, raw);
+      const status = states.status(key) ?? item.status;
+      records.set(key, { tracker: source.tracker, key, item: status === item.status ? item : { ...item, status, shipped: null } });
     }
   }
   const goalTracker = input.goalTracker ?? PRODUCT_GOALS;

@@ -148,7 +148,7 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
         ...(input.goal === undefined ? {} : { goal: input.goal }),
         ...(input.closed === undefined ? {} : { closed: input.closed }),
       });
-      return { ...tree, unreadable: unreadable.filter(({ doc }) => !doc.startsWith("ideas/")) };
+      return { ...tree, unreadable: unreadable.filter(({ doc }) => doc.split("/")[0] !== "ideas") };
     }))
     .build();
 
@@ -158,7 +158,8 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
     .output(forecastOutput)
     .meta(meta("Give the done, made and open work of each day, and the days to the end of the open work with an 80% band", []))
     .handler((filters: ForecastInput): Promise<WorkFlow> => observed("work.items.forecast", async () =>
-      workFlow({ sources: (await read(filters.trackers)).sources, today: clock().today, filters, ...(settings.seed === undefined ? {} : { seed: settings.seed }) })))
+      // A child of an item can be in another tracker, so the forecast reads the whole store.
+      workFlow({ sources: (await read(undefined, filters.trackers)).sources, today: clock().today, filters, ...(settings.seed === undefined ? {} : { seed: settings.seed }) })))
     .build();
 
   const impactOf = createProcedure()

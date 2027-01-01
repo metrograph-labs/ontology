@@ -25,10 +25,12 @@ export const dayNumber = (day: string): number => Math.floor(Date.parse(`${day.s
 /** This function gives the day text of a count of days from the epoch. */
 export const dayOfNumber = (number: number): string => new Date(number * DAY_MS).toISOString().slice(0, 10);
 
-/** This function gives the day of a date, or null for a value that is not a date of the calendar. */
-export const realDay = (value: string | null | undefined): string | null => {
+/** This function gives the day of a date, or null for a value that is not a date of the calendar. An engine can read `2026-02-30` as a day of March, so the day must read back as itself. */
+export const realDay = (value: unknown): string | null => {
   const day = dayOf(value);
-  return day !== null && Number.isFinite(dayNumber(day)) ? day : null;
+  if (day === null) return null;
+  const number = dayNumber(day);
+  return Number.isFinite(number) && dayOfNumber(number) === day ? day : null;
 };
 
 /** This function gives the texts of a list that are not empty, with no space at the ends. A value that is not a list gives none. */

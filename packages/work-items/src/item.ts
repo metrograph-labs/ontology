@@ -10,7 +10,7 @@
 import { isRecord } from "@mark1russell7/optional/read";
 import { parkEnd } from "./park.ts";
 import { STATUS_WORDS, statusOfWord, wordKey, type Status, type StatusWords } from "./status.ts";
-import { dayOf, realDay, refList, text, type Data } from "./text.ts";
+import { dayNumber, dayOf, realDay, refList, text, type Data } from "./text.ts";
 
 /** The priorities. P0 is immediate, P1 is this week, P2 is next, P3 is later. */
 export type Priority = "P0" | "P1" | "P2" | "P3";
@@ -177,8 +177,6 @@ export interface Issue {
   readonly doc: string;
   readonly field: string;
   readonly message: string;
-  /** True for a warning on an old name: an old field, or a status word that is not canonical. */
-  readonly oldName?: true;
   /** The id of the rule of the work structure, for example `W2` or `P1`. Other issues have none. */
   readonly rule?: string;
 }
@@ -200,7 +198,7 @@ export function changedOf(data: unknown): string | null {
   // One pass with no list: a reader asks this for each history entry of each item.
   const take = (value: unknown): void => {
     const day = dayOf(value);
-    if (day !== null && (last === null || day > last)) last = day;
+    if (day !== null && (last === null || day > last) && realDay(day) !== null) last = day;
   };
   for (const field of ["updated", "updatedAt", "created", "started", "done", "shipped"]) take(data[field]);
   if (Array.isArray(data["history"])) for (const entry of data["history"] as readonly unknown[]) if (isRecord(entry)) take(entry["at"]);
@@ -244,9 +242,9 @@ export function readiness(facts: ReadinessFacts, today: string): Readiness {
   if (facts.status === "blocked" || facts.openDeps > 0) return "blocked";
   if (facts.parked) return "parked";
   if (facts.status === "active") return "active";
-  if (facts.changed === null) return "stale";
-  const days = Math.floor((Date.parse(today.slice(0, 10)) - Date.parse(facts.changed)) / 86_400_000);
-  return days >= STALE_ITEM_DAYS ? "stale" : "ready";
+  const changed = realDay(facts.changed);
+  if (changed === null) return "stale";
+  return dayNumber(today) - dayNumber(changed) >= STALE_ITEM_DAYS ? "stale" : "ready";
 }
 
 const PRIORITY_WORDS: Readonly<Record<string, Priority>> = {
