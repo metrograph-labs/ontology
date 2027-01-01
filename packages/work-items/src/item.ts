@@ -437,13 +437,17 @@ export interface ReadOptions {
   readonly words?: StatusWords;
 }
 
-/** This function reads one item document into the canonical shape. It reads only the canonical field names, unless `options.oldNames` is true. */
+/**
+ * This function reads one item document into the canonical shape. It reads only the canonical field names, unless `options.oldNames` is true.
+ * A document with no status word and the field `done: true` is done.
+ */
 export function readItem(doc: RawDoc, options: ReadOptions = {}): TrackerItem {
   const data = isRecord(doc.data) ? doc.data : {};
   const old = options.oldNames === true;
   const words = options.words ?? STATUS_WORDS;
   const word = text(pick(data, "status", old).value);
-  const status = normalizeStatus(word, words);
+  // A document with no status word can carry the sign `done: true`. A status word always wins.
+  const status = word === "" && data["done"] === true ? "done" : normalizeStatus(word, words);
   // The reader uses one field of each group of names. Each other field stays in `extra`, so that a view can show it.
   const used = new Set<string>([pick(data, "status", old).from ?? "status"]);
   const take = (field: string): unknown => { const found = pick(data, field, old); if (found.from) used.add(found.from); return found.value; };

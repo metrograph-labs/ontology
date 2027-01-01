@@ -56,6 +56,13 @@ describe("parts of an item", () => {
     expect(readItem({ id: "R2", data: { title: "T", status: "later" } })).toMatchObject({ parts: [], partsUnit: "" });
   });
 
+  it("reads `done: true` as done only when the document has no status word", () => {
+    expect(readItem({ id: "a", data: { done: true } }).status).toBe("done");
+    expect(readItem({ id: "a", data: { done: false } }).status).toBe("later");
+    expect(readItem({ id: "a", data: { done: "no" } }).status).toBe("later");
+    expect(readItem({ id: "a", data: { done: true, status: "active" } }).status).toBe("active");
+  });
+
   it("maps each status word to a part state: done, in work, or left", () => {
     expect([partStateOf("shipped"), partStateOf("in-progress"), partStateOf("blocked"), partStateOf("later"), partStateOf(undefined)]).toEqual(["done", "active", "left", "left", "left"]);
   });

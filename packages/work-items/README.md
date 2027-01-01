@@ -124,7 +124,7 @@ The procedures use the API of OpenTelemetry. The program registers the providers
 
 - Each call has a span with the name of the procedure. The read of the store has the span `work.items.store.read` under it.
 - The histogram `work.items.duration` has the duration of each call in seconds, with `rpc.method` and `work.items.outcome`. Its count gives the rate and the errors.
-- A failed call and a failed read of the store each give one error record, `work.items.failure`, with the class of the error and the link to its trace. A check that finds errors gives a warning with the counts.
+- A failed call and a failed read of the store each give one error record, `work.items.failure`. The record has the class of the error and the link to its trace. A check that finds errors gives a warning with the counts.
 
 No signal has the title or another text of an item, and no signal has the message of an error.
 
