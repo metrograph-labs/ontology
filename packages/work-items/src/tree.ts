@@ -11,7 +11,7 @@
  * `workTree` reads no file: the caller gives it the records of its trackers.
  */
 import { DEFAULT_SIZE, isOpen, SIZE_WEIGHT, type ItemPart, type PartState, type Size, type TrackerItem } from "./item.ts";
-import { ideaRefOf, layerOf, levelOf, parentOf, pointsOf, resolveRef, workLinksOf, workRefOf, type Layer, type RefEnds, type WorkLinkKind } from "./refs.ts";
+import { ideaRefOf, layerOf, levelOf, mergesOf, parentOf, pointsOf, resolveRef, workLinksOf, workRefOf, type Layer, type RefEnds, type WorkLinkKind } from "./refs.ts";
 import type { WorkSource } from "./rules.ts";
 import type { Status } from "./status.ts";
 import { refList } from "./text.ts";
@@ -225,13 +225,14 @@ export function workTree(input: WorkTreeInput): WorkTree {
     return rec === undefined ? undefined : refList(rec.item.extra["replacedBy"]);
   };
 
-  // The epic of each record: a ref of `parent` that names an epic.
+  // The epic of each record: a ref of `parent` that names an epic. An epic that joined another epic gives its children to that epic.
+  const stands = mergesOf(input.sources);
   const epicOf = new Map<string, string>();
   for (const rec of records.values()) {
     const parent = parentOf(rec.item);
     if (parent?.kind !== "epic") continue;
     const ref = workRefOf(parent.ref, rec.tracker);
-    const epic = ref === null ? undefined : records.get(ref.key);
+    const epic = ref === null ? undefined : records.get(stands(ref.key));
     if (epic === undefined || levelOf(epic.item) !== "epic" || epic.key === rec.key) continue;
     epicOf.set(rec.key, epic.key);
   }

@@ -9,7 +9,7 @@ import { isRecord } from "@mark1russell7/optional/read";
 import { IMPACT_RESOURCES, impactFieldsOf } from "./impact-fields.ts";
 import type { ImpactEdge, ImpactGraph, ImpactGroup } from "./impact-model.ts";
 import { DEFAULT_SIZE, isOpen, type Size } from "./item.ts";
-import { levelOf, parentRefOf, type WorkLevel } from "./refs.ts";
+import { levelOf, mergesOf, parentRefOf, type WorkLevel } from "./refs.ts";
 import type { WorkSource } from "./rules.ts";
 import type { Status } from "./status.ts";
 
@@ -69,15 +69,17 @@ function reasonsOf(extra: Readonly<Record<string, unknown>>, resources: readonly
   return reasons;
 }
 
-/** This function gives the records of the graph from the items of each tracker. `resources` has the names of the resources of the store. */
+/** This function gives the records of the graph from the items of each tracker. `resources` has the names of the resources of the store. The parent of a child of a merged epic is the epic that stands. */
 export function impactRecords(sources: readonly WorkSource[], resources: readonly string[] = IMPACT_RESOURCES): ImpactRecord[] {
+  const stands = mergesOf(sources);
   return sources.flatMap(({ tracker, items }) =>
     items.map((item): ImpactRecord => {
+      const parent = parentRefOf(item.extra, tracker);
       const { estimateHours, speeds } = impactFieldsOf(item.extra, resources);
       const reasons = reasonsOf(item.extra, resources);
       return {
         ref: `${tracker}/${item.id}`, tracker, title: item.title, status: item.status, level: levelOf(item),
-        parent: parentRefOf(item.extra, tracker)?.key ?? null, area: item.area, size: item.size, estimateHours,
+        parent: parent === null ? null : stands(parent.key), area: item.area, size: item.size, estimateHours,
         speeds: speeds.map((edge) => ({ ...edge, why: reasons.get(edge.to) ?? "" })),
       };
     }),

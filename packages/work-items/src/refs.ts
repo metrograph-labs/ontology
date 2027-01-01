@@ -294,6 +294,28 @@ export function standingKeyOf(key: string, into: (key: string) => string | undef
 }
 
 /**
+ * This function gives the reader of the merges of some trackers: it gives the key of the epic that stands for a key `<tracker>/<id>`.
+ * A merge into a record that is not an epic of the trackers has no effect, and rule W14 reports it.
+ */
+export function mergesOf(sources: readonly { readonly tracker: string; readonly items: readonly Pick<TrackerItem, "id" | "extra">[] }[]): (key: string) => string {
+  const into = new Map<string, string>();
+  const epics = new Set<string>();
+  for (const { tracker, items } of sources) {
+    for (const { id, extra } of items) {
+      if (extra["level"] !== "epic") continue;
+      const key = `${tracker}/${id}`;
+      epics.add(key);
+      const target = mergedIntoOf(extra, tracker);
+      if (target !== null) into.set(key, target);
+    }
+  }
+  return (key) => {
+    const end = standingKeyOf(key, (at) => into.get(at));
+    return epics.has(end) ? end : key;
+  };
+}
+
+/**
  * This function gives the status of a parent from its status in the file and the count of its open children.
  * A parent with an open child is not done: it waits on its children, so it is blocked. Each other status stays.
  */

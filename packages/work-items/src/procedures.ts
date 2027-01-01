@@ -6,19 +6,19 @@
 import { createProcedure, defineModule, type AnyProcedure, type Effects, type ProcedureModule } from "@procedures/client";
 import { buildBacklog, type AreaLabel, type Backlog } from "./backlog.ts";
 import { workFlow, type WorkFlow } from "./flow.ts";
-import { IMPACT_RESOURCES } from "./impact-fields.ts";
+import { IMPACT_RESOURCES, impactProblems } from "./impact-fields.ts";
 import { buildImpactGraph, epicsAbove, impactRecords, type ImpactGraphInput, type ImpactRecord } from "./impact-graph.ts";
 import { edgeKey, impactModel, type ImpactModel } from "./impact-model.ts";
 import { isOpen } from "./item.ts";
 import { donePartsProblem } from "./parts.ts";
 import { levelOf } from "./refs.ts";
-import { blockedByProblems, dependencyCycles, workFieldProblems, workIssues } from "./rules.ts";
+import { blockedByProblems, dependencyCycles, documentProblems, workFieldProblems, workIssues } from "./rules.ts";
 import {
   checkInput, checkOutput, forecastInput, forecastOutput, impactInput, impactOutput, itemListInput, itemListOutput, progressInput, progressOutput, rankInput, rankOutput, treeInput, treeOutput,
   type CheckInput, type CheckOutput, type CheckProblem, type ForecastInput, type ImpactInput, type ImpactOutput, type ItemListInput, type ItemListOutput, type ProgressInput, type ProgressOutput, type RankInput, type RankOutput, type SavedHours, type TreeInput,
 } from "./schema.ts";
 import type { StatusWords } from "./status.ts";
-import { readRecords, WorkItemsError, type ItemStore, type StoreRecords } from "./store.ts";
+import { readRecords, requireReadable, WorkItemsError, type ItemStore, type StoreRecords } from "./store.ts";
 import { log, observed, observedRead, WORK_ITEMS_ATTRIBUTES } from "./telemetry.ts";
 import { workTree, type WorkTree } from "./tree.ts";
 
@@ -63,22 +63,26 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
   // A store that does not name its resources gives effects with an unknown read. No procedure writes.
   const effects: Effects = { ...(store.reads === undefined ? {} : { reads: store.reads }), writes: [] };
   const words = settings.words === undefined ? {} : { words: settings.words };
+  const resources = settings.impact?.resourceShares === undefined ? IMPACT_RESOURCES : Object.keys(settings.impact.resourceShares);
   const clock = (): { readonly now: number; readonly today: string } => {
     const now = (settings.now ?? (() => new Date()))();
     return { now: now.getTime(), today: (settings.dayOf ?? ((time: Date) => time.toISOString().slice(0, 10)))(now) };
   };
-  const read = (trackers?: readonly string[]): Promise<StoreRecords> =>
-    observedRead(() => readRecords(store, trackers, settings.words), ({ sources }) => ({
+  // A document that the store cannot read stops an answer that needs its tracker. `needs` has these trackers. With undefined, it is each tracker of the read, and an empty list is none.
+  const read = async (trackers?: readonly string[], needs: readonly string[] | undefined = trackers): Promise<StoreRecords> => {
+    const records = await observedRead(async () => requireReadable(await readRecords(store, trackers, settings.words, "give"), needs), ({ sources }) => ({
       [WORK_ITEMS_ATTRIBUTES.trackers]: sources.length,
       [WORK_ITEMS_ATTRIBUTES.items]: sources.reduce((sum, source) => sum + source.items.length, 0),
     }));
+    if (records.unreadable.length > 0) log.warn("The store has documents that it cannot read.", { [WORK_ITEMS_ATTRIBUTES.unreadable]: records.unreadable.length });
+    return records;
+  };
   const backlogs = (records: StoreRecords): { readonly tracker: string; readonly backlog: Backlog }[] => {
     const time = clock();
     return [...records.docs].map(([tracker, docs]) => ({ tracker, backlog: buildBacklog({ docs, tracker, ...time, ...words, areas: settings.areas?.(tracker) ?? {} }) }));
   };
   const impact = async (): Promise<{ readonly records: ReadonlyMap<string, ImpactRecord>; readonly model: ImpactModel }> => {
-    const shares = settings.impact?.resourceShares;
-    const records = impactRecords((await read()).sources, shares === undefined ? IMPACT_RESOURCES : Object.keys(shares));
+    const records = impactRecords((await read()).sources, resources);
     return { records: new Map(records.map((record) => [record.ref, record])), model: impactModel(buildImpactGraph({ ...settings.impact, records })) };
   };
   const meta = <A extends readonly string[]>(description: string, args: A): { description: string; args: A; shorts: Record<string, never>; output: "json"; effects: Effects } =>
@@ -129,7 +133,7 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
     .meta(meta("Give the tree of the work: the goals, the epics, the items and the subtasks, with their gauges and points", []))
     .handler((input: TreeInput): Promise<WorkTree> => observed("work.items.tree", async () => {
       // A link can name a record of another tracker, so the tree reads the whole store.
-      const { sources, goals } = withTrackers(await read(), input.trackers);
+      const { sources, goals } = withTrackers(await read(undefined, input.trackers), input.trackers);
       return workTree({
         sources, goals,
         ...(settings.goalTracker === undefined ? {} : { goalTracker: settings.goalTracker }),
@@ -158,6 +162,9 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
       const { records, model } = await impact();
       const record = records.get(input.ref);
       if (record === undefined) throw new WorkItemsError("ITEM_UNKNOWN", `The store has no item ${JSON.stringify(input.ref)}.`);
+      const links = new Set(model.graph.edges.map(edgeKey));
+      const lost = input.factors?.find((change) => !links.has(edgeKey(change)));
+      if (lost !== undefined) throw new WorkItemsError("LINK_UNKNOWN", `The open items have no link from ${JSON.stringify(lost.from)} to ${JSON.stringify(lost.to)}, so its factor has no effect.`);
       const factors = new Map((input.factors ?? []).map((change) => [edgeKey(change), change.factor]));
       const titled = (rows: readonly { readonly ref: string; readonly direct: number; readonly total: number }[]): SavedHours[] =>
         rows.map(({ ref, direct, total }) => ({ ref, title: records.get(ref)?.title ?? ref, direct, total }));
@@ -169,8 +176,8 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
         return { ...base, direct, total, together, targets: [], tasks: titled(tasks), links: [] };
       }
       const { direct, total, targets } = model.effectOf(record.ref, factors);
-      const links = model.linksOf(record.ref, factors).map((link) => ({ to: link.to, factor: link.factor, why: link.why, targets: link.targets, hours: link.hours, saved: link.saved }));
-      return { ...base, direct, total, together: total, targets: titled(targets), tasks: [], links };
+      const own = model.linksOf(record.ref, factors).map((link) => ({ to: link.to, factor: link.factor, why: link.why, targets: link.targets, hours: link.hours, saved: link.saved }));
+      return { ...base, direct, total, together: total, targets: titled(targets), tasks: [], links: own };
     }))
     .build();
 
@@ -196,8 +203,8 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
     .output(checkOutput)
     .meta(meta("Give the problems of the items and of their links: bad fields, refs that name nothing, and cycles", []))
     .handler((input: CheckInput): Promise<CheckOutput> => observed("work.items.check", async () => {
-      const records = withTrackers(await read(), input.trackers);
-      const found = problemsOf(records, settings.words);
+      const records = withTrackers(await read(undefined, []), input.trackers);
+      const found = problemsOf(records, settings.words, resources);
       const wanted = ({ tracker }: CheckProblem): boolean => input.trackers?.includes(tracker) ?? true;
       const errors = found.errors.filter(wanted);
       const warnings = found.warnings.filter(wanted);
@@ -219,18 +226,20 @@ function withTrackers(records: StoreRecords, wanted: readonly string[] | undefin
 }
 
 /** This function gives the problems of each document, and the problems that read more than one document. */
-function problemsOf(records: StoreRecords, words?: StatusWords): { readonly errors: CheckProblem[]; readonly warnings: CheckProblem[] } {
+function problemsOf(records: StoreRecords, words: StatusWords | undefined, resources: readonly string[]): { readonly errors: CheckProblem[]; readonly warnings: CheckProblem[] } {
   const errors: CheckProblem[] = [];
   const warnings: CheckProblem[] = [];
+  for (const { tracker, doc, message } of records.unreadable) errors.push({ tracker, doc, field: "", rule: null, message });
   for (const { tracker, items } of records.sources) {
     const add = (id: string, field: string, rule: string | null, message: string): void => { errors.push({ tracker, doc: `items/${id}`, field, rule, message }); };
     for (const { id, data } of records.docs.get(tracker) ?? []) {
-      for (const { level, field, message, rule } of workFieldProblems(data, words)) (level === "error" ? errors : warnings).push({ tracker, doc: `items/${id}`, field, rule, message });
+      for (const { level, field, message, rule } of [...documentProblems(data, words), ...workFieldProblems(data, words)]) (level === "error" ? errors : warnings).push({ tracker, doc: `items/${id}`, field, rule, message });
       for (const message of blockedByProblems(data, words)) add(id, "blockedBy", null, message);
+      for (const message of impactProblems(data, resources)) add(id, "speeds", "I1", message);
       const parts = donePartsProblem(data, words);
       if (parts !== null) add(id, "parts", null, parts);
     }
-    for (const cycle of dependencyCycles(items)) add(cycle[0]!, "deps", null, `The dependencies make a cycle: ${cycle.join(" -> ")}.`);
+    for (const cycle of dependencyCycles(items, tracker)) add(cycle[0]!, "deps", null, `The dependencies make a cycle: ${cycle.join(" -> ")}.`);
   }
   const links = workIssues(records.sources, true);
   const row = ({ tracker, doc, field, rule, message }: CheckProblem): CheckProblem => ({ tracker, doc, field, rule, message });

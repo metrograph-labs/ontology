@@ -61,6 +61,8 @@ POINT_BANDS: .#POINT_BANDS
 PRIORITIES: .#PRIORITIES
 PRIORITY_WEIGHT: .#PRIORITY_WEIGHT
 PRODUCT_GOALS: .#PRODUCT_GOALS
+PROGRESS_FUTURE_DAYS: .#PROGRESS_FUTURE_DAYS
+PROGRESS_PAST_DAYS: .#PROGRESS_PAST_DAYS
 Park: .#Park
 PartState: .#PartState
 PartsGauge: .#PartsGauge
@@ -94,6 +96,7 @@ TrackerDocs: .#TrackerDocs
 TrackerItem: .#TrackerItem
 TreeGoal: .#TreeGoal
 USER_LAYERS: .#USER_LAYERS
+UnreadableDoc: .#UnreadableDoc
 VELOCITY_DAYS: .#VELOCITY_DAYS
 WORK_FLOW_FILTERS: .#WORK_FLOW_FILTERS
 WORK_LEVELS: .#WORK_LEVELS
@@ -130,6 +133,7 @@ closedDay: .#closedDay
 countItems: .#countItems
 dependencyCycles: .#dependencyCycles
 depsOf: .#depsOf
+documentProblems: .#documentProblems
 donePartsProblem: .#donePartsProblem
 edgeKey: .#edgeKey
 epicsAbove: .#epicsAbove
@@ -141,6 +145,7 @@ historyOf: .#historyOf
 ideaRefOf: .#ideaRefOf
 impactFieldsOf: .#impactFieldsOf
 impactModel: .#impactModel
+impactProblems: .#impactProblems
 impactRecords: .#impactRecords
 impactTargetOf: .#impactTargetOf
 isBlockedDoc: .#isBlockedDoc
@@ -155,6 +160,7 @@ longestChain: .#longestChain
 madeDay: .#madeDay
 memoryStore: .#memoryStore
 mergedIntoOf: .#mergedIntoOf
+mergesOf: .#mergesOf
 normalizeStatus: .#normalizeStatus
 parentOf: .#parentOf
 parentRefOf: .#parentRefOf
@@ -174,6 +180,7 @@ pointsSum: .#pointsSum
 readItem: .#readItem
 readRecords: .#readRecords
 readiness: .#readiness
+requireReadable: .#requireReadable
 resolveRef: .#resolveRef
 savedPart: .#savedPart
 scopeOf: .#scopeOf
@@ -272,12 +279,14 @@ blockedByProblems: .#blockedByProblems
 changedOf: .#changedOf
 dependencyCycles: .#dependencyCycles
 depsOf: .#depsOf
+documentProblems: .#documentProblems
 donePartsProblem: .#donePartsProblem
 gatesOf: .#gatesOf
 hasAcceptance: .#hasAcceptance
 historyOf: .#historyOf
 ideaRefOf: .#ideaRefOf
 impactFieldsOf: .#impactFieldsOf
+impactProblems: .#impactProblems
 impactTargetOf: .#impactTargetOf
 isBlockedDoc: .#isBlockedDoc
 isLinkUrl: .#isLinkUrl
@@ -287,6 +296,7 @@ layerOf: .#layerOf
 levelOf: .#levelOf
 linksOf: .#linksOf
 mergedIntoOf: .#mergedIntoOf
+mergesOf: .#mergesOf
 normalizeStatus: .#normalizeStatus
 parentOf: .#parentOf
 parentRefOf: .#parentRefOf
@@ -328,6 +338,8 @@ Backlog: .#Backlog
 BacklogInput: .#BacklogInput
 BacklogItem: .#BacklogItem
 NestedItem: .#NestedItem
+PROGRESS_FUTURE_DAYS: .#PROGRESS_FUTURE_DAYS
+PROGRESS_PAST_DAYS: .#PROGRESS_PAST_DAYS
 ProgressPoint: .#ProgressPoint
 StatusCounts: .#StatusCounts
 addDays: .#addDays
@@ -795,6 +807,12 @@ export declare const PRIORITY_WEIGHT: Readonly<Record<Priority, number>>;
 ### .#PRODUCT_GOALS
 export declare const PRODUCT_GOALS = "products";
 
+### .#PROGRESS_FUTURE_DAYS
+export declare const PROGRESS_FUTURE_DAYS = 366;
+
+### .#PROGRESS_PAST_DAYS
+export declare const PROGRESS_PAST_DAYS = 3650;
+
 ### .#Park
 export interface Park {
   readonly until: string | null;
@@ -925,6 +943,9 @@ export interface StoreRecords {
   readonly sources: readonly WorkSource[];
   readonly goals: readonly WorkGoal[];
   readonly docs: ReadonlyMap<string, readonly RawDoc[]>;
+  readonly unreadable: readonly (UnreadableDoc & {
+    readonly tracker: string;
+  })[];
 }
 
 ### .#TrackerDocs
@@ -932,6 +953,7 @@ export interface TrackerDocs {
   readonly items: readonly RawDoc[];
   readonly goals?: readonly RawDoc[];
   readonly ideas?: readonly string[];
+  readonly unreadable?: readonly UnreadableDoc[];
 }
 
 ### .#TrackerItem
@@ -978,6 +1000,12 @@ export interface TreeGoal {
 
 ### .#USER_LAYERS
 export declare const USER_LAYERS: readonly Layer[];
+
+### .#UnreadableDoc
+export interface UnreadableDoc {
+  readonly doc: string;
+  readonly message: string;
+}
 
 ### .#VELOCITY_DAYS
 export declare const VELOCITY_DAYS = 7;
@@ -1055,7 +1083,7 @@ export declare class WorkItemsError extends Error {
 }
 
 ### .#WorkItemsErrorCode
-export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "STORE_UNREADABLE";
+export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "LINK_UNKNOWN" | "STORE_UNREADABLE";
 
 ### .#WorkLevel
 export type WorkLevel = (typeof WORK_LEVELS)[number];
@@ -1197,10 +1225,13 @@ export declare function closedDay(item: TrackerItem): string | null;
 export declare function countItems(items: readonly Pick<BacklogItem, "status" | "ready">[]): StatusCounts;
 
 ### .#dependencyCycles
-export declare function dependencyCycles(items: readonly Pick<TrackerItem, "id" | "deps">[]): string[][];
+export declare function dependencyCycles(items: readonly Pick<TrackerItem, "id" | "deps">[], tracker?: string): string[][];
 
 ### .#depsOf
 export declare function depsOf(value: unknown): string[];
+
+### .#documentProblems
+export declare function documentProblems(data: unknown, words?: StatusWords): WorkProblem[];
 
 ### .#donePartsProblem
 export declare function donePartsProblem(data: unknown, words?: StatusWords): string | null;
@@ -1234,6 +1265,9 @@ export declare function impactFieldsOf(data: Readonly<Record<string, unknown>>, 
 
 ### .#impactModel
 export declare function impactModel<G extends ImpactGraph>(graph: G, options?: ImpactOptions): ImpactModel<G>;
+
+### .#impactProblems
+export declare function impactProblems(data: unknown, resources?: readonly string[]): string[];
 
 ### .#impactRecords
 export declare function impactRecords(sources: readonly WorkSource[], resources?: readonly string[]): ImpactRecord[];
@@ -1276,6 +1310,12 @@ export declare function memoryStore(trackers: Readonly<Record<string, TrackerDoc
 
 ### .#mergedIntoOf
 export declare function mergedIntoOf(data: unknown, tracker: string): string | null;
+
+### .#mergesOf
+export declare function mergesOf(sources: readonly {
+  readonly tracker: string;
+  readonly items: readonly Pick<TrackerItem, "id" | "extra">[];
+}[]): (key: string) => string;
 
 ### .#normalizeStatus
 export declare function normalizeStatus(word: unknown, words?: StatusWords): Status;
@@ -1335,10 +1375,13 @@ export declare function pointsSum(items: readonly TrackerItem[]): WorkPoints | n
 export declare function readItem(doc: RawDoc, options?: ReadOptions): TrackerItem;
 
 ### .#readRecords
-export declare function readRecords(store: ItemStore, trackers?: readonly string[], words?: StatusWords): Promise<StoreRecords>;
+export declare function readRecords(store: ItemStore, trackers?: readonly string[], words?: StatusWords, broken?: "throw" | "give"): Promise<StoreRecords>;
 
 ### .#readiness
 export declare function readiness(facts: ReadinessFacts, today: string): Readiness;
+
+### .#requireReadable
+export declare function requireReadable(records: StoreRecords, trackers?: readonly string[]): StoreRecords;
 
 ### .#resolveRef
 export declare function resolveRef(ref: string, tracker: string, lookup: ReplacedLookup): RefEnds;
@@ -1557,6 +1600,7 @@ export declare const WORK_ITEMS_ATTRIBUTES: {
   readonly items: "work.items.items";
   readonly errors: "work.items.errors";
   readonly warnings: "work.items.warnings";
+  readonly unreadable: "work.items.unreadable";
 };
 
 ### ./procedures#WORK_ITEMS_DURATION

@@ -4,10 +4,11 @@
  * - Each problem names its rule, for example `W2`. An error breaks a view, and a warning asks for a better record.
  * - The functions read no file. The caller gives the documents of its store.
  */
+import { directedCycles } from "@mark1russell7/collections/graph";
 import { isRecord } from "@mark1russell7/optional/read";
 import { isOpen, partsOf, partStateOf, pick, type Issue, type TrackerItem } from "./item.ts";
 import {
-  BLOCKER_SHAPES, hasAcceptance, ideaRefOf, isBlockedDoc, LAYERS, layerOf, levelOf, mergedIntoOf, parentOf, parseBlockedBy, POINT_BANDS, POINTS, pointsOf, resolveRef, scopeProblem, USER_LAYERS, WORK_LEVELS, workLinksOf, workRefOf,
+  BLOCKER_SHAPES, hasAcceptance, ideaRefOf, isBlockedDoc, LAYERS, layerOf, levelOf, mergedIntoOf, mergesOf, parentOf, parseBlockedBy, POINT_BANDS, POINTS, pointsOf, resolveRef, scopeProblem, USER_LAYERS, WORK_LEVELS, workLinksOf, workRefOf,
   type ReplacedLookup, type WorkLink, type WorkRef,
 } from "./refs.ts";
 import { STATUS_WORDS, statusOfWord, type StatusWords } from "./status.ts";
@@ -89,6 +90,25 @@ export function workFieldProblems(data: unknown, words: StatusWords = STATUS_WOR
   return out;
 }
 
+/**
+ * This function gives the problems of the necessary fields of one raw item document. A reader shows such a document as an open item, so the check reports it.
+ *
+ * - D1: the document is not a JSON object.
+ * - D2: the document has no `title`.
+ * - D3: the document has no `status` and no sign `done: true`, or its status is a word that the store does not have.
+ */
+export function documentProblems(data: unknown, words: StatusWords = STATUS_WORDS): WorkProblem[] {
+  const error = (rule: string, field: string, message: string): WorkProblem => ({ level: "error", field, message, rule });
+  if (!isRecord(data)) return [error("D1", "", "The document is not a JSON object.")];
+  const out: WorkProblem[] = [];
+  if (text(pick(data, "title").value) === "") out.push(error("D2", "title", "The item has no title."));
+  const status = pick(data, "status").value;
+  if (text(status) === "") {
+    if (data["done"] !== true) out.push(error("D3", "status", "The item has no status, so each view shows it as later."));
+  } else if (statusOfWord(status, words) === null) out.push(error("D3", "status", `The status ${JSON.stringify(status)} is not a word of the store, so each view shows it as later.`));
+  return out;
+}
+
 /** The records of one tracker for the checks of the work structure that read more than one document. */
 export interface WorkSource {
   readonly tracker: string;
@@ -111,7 +131,7 @@ export interface WorkIssue extends Issue {
  * - A ref in a message is `<id>` for a record of the tracker of the issue, else `<tracker>/<id>`. Thus a problem has one text in the
  *   two modes. Thus a caller can subtract the issues of each tracker from the issues of the whole.
  * - Errors: W2 (a parent that names nothing or a record that is not an epic), W4, W5, W6, W7 (a target that names nothing, a cycle), W8, W14.
- * - Warnings: W9 to W13, A1, A2, V1, B1 and N1. N1 and W13 have no base (`COUNT_ONLY_RULES`).
+ * - Warnings: W9 to W13, W15 (a dependency or a blocker of an open record that names no record), A1, A2, V1, B1 and N1. N1 and W13 have no base (`COUNT_ONLY_RULES`).
  */
 export function workIssues(sources: readonly WorkSource[], whole: boolean): { readonly errors: WorkIssue[]; readonly warnings: WorkIssue[] } {
   interface Rec { readonly tracker: string; readonly key: string; readonly item: TrackerItem; readonly links: readonly WorkLink[] }
@@ -146,6 +166,7 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
   const isReplaced = (rec: Rec): boolean => rec.item.status === "dropped" && refList(rec.item.extra["replacedBy"]).length > 0;
   const LINK_WORDS: Readonly<Record<WorkLink["field"], string>> = { deps: "dependency", blockedBy: "blocker", parent: "parent", serves: "part of a goal", goal: "goal", relates: "related record", replacedBy: "replacement", parts: "replacement" };
 
+  const stands = mergesOf(sources);
   // The parents: W2 and the map of each record to the record of its field `parent`.
   const up = new Map<string, string>();
   for (const rec of records.values()) {
@@ -158,7 +179,9 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
       err(rec, "parent", "W2", `The parent ${value.trim()} names no record. Name an epic: <id> of this tracker, or <tracker>/<id>.`);
       continue;
     }
-    up.set(rec.key, target.key);
+    // The children of an epic that joined another epic are children of the epic that stands.
+    const end = stands(target.key);
+    if (end === target.key || end !== rec.key) up.set(rec.key, end);
     if (levelOf(target.item) !== "epic") {
       err(rec, "parent", "W2", `The parent ${shown(target.key, rec.tracker)} is not an epic. The parent of a record is an epic: give that record \`level: "epic"\`, or name a different parent.`);
       err(target, "level", "W2", `The record ${shown(rec.key, target.tracker)} names this record as its parent, but this record is not an epic. Give it \`level: "epic"\`, or change the parent of that record.`);
@@ -235,6 +258,8 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
       if (link.kind === "blocks") {
         const ref = refIn(link.target, rec);
         const target = ref === null ? undefined : records.get(ref.key);
+        // W15: an open record waits for a record that is not in the store. The views cannot hold the record for it.
+        if (ref !== null && target === undefined && open) warn(rec, link.field, "W15", `The ${LINK_WORDS[link.field]} ${link.target} names no record, so it does not hold this record. Name a record of the store, or remove the link.`);
         if (target !== undefined && above.includes(target.key)) err(rec, link.field, "W5", `The ${LINK_WORDS[link.field]} ${shown(target.key, rec.tracker)} is the epic of this item. A child does not wait for its own epic: remove the link.`);
         else if (target !== undefined && ancestors(target.key).includes(rec.key)) err(rec, link.field, "W5", `The ${LINK_WORDS[link.field]} ${shown(target.key, rec.tracker)} is a child of this epic. An epic does not wait for its own child: remove the link.`);
       }
@@ -280,8 +305,8 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
       const linked = (a: Rec, b: Rec): boolean => a.links.some((link) => link.kind !== "relates" && link.field !== "serves" && link.field !== "goal" && refIn(link.target, a)?.key === b.key);
       if (linked(rec, other) || linked(other, rec)) warn(rec, "relates", "W12", `The record has a link of another kind with ${shown(key, rec.tracker)}, so it needs no relates entry for it. Remove the entry.`);
     }
-    // W6: a done or dropped epic has no open child.
-    if (epic && !open) {
+    // W6: a done or dropped epic has no open child. The children of a merged epic are at the epic that stands.
+    if (epic && !open && rec.item.extra["mergedInto"] === undefined) {
       for (const child of children.get(rec.key) ?? []) {
         if (!isOpen(child.item.status)) continue;
         err(rec, "status", "W6", `The epic is ${rec.item.status}, but its child ${shown(child.key, rec.tracker)} is open. Close the child, or open the epic again.`);
@@ -342,24 +367,14 @@ export function blockedByProblems(data: unknown, words: StatusWords = STATUS_WOR
   return out;
 }
 
-/** This function gives the cycles of the dependencies of a tracker, each as a list of ids, with the first id at the end again. */
-export function dependencyCycles(items: readonly Pick<TrackerItem, "id" | "deps">[]): string[][] {
-  const deps = new Map(items.map((item) => [item.id, item.deps.filter((dep) => !dep.includes("/"))]));
-  const state = new Map<string, 1 | 2>();
-  const cycles: string[][] = [];
-  const stack: string[] = [];
-  const visit = (id: string): void => {
-    state.set(id, 1);
-    stack.push(id);
-    for (const dep of deps.get(id) ?? []) {
-      if (!deps.has(dep)) continue;
-      const seen = state.get(dep);
-      if (seen === 1) cycles.push([...stack.slice(stack.indexOf(dep)), dep]);
-      else if (seen === undefined) visit(dep);
-    }
-    stack.pop();
-    state.set(id, 2);
-  };
-  for (const id of deps.keys()) if (!state.has(id)) visit(id);
-  return cycles;
+/**
+ * This function gives the cycles of the dependencies of a tracker, each as a list of ids, with the first id at the end again.
+ * Items that all wait for each other give one shortest cycle. With `tracker`, a dependency `<tracker>/<id>` on this tracker counts too.
+ */
+export function dependencyCycles(items: readonly Pick<TrackerItem, "id" | "deps">[], tracker?: string): string[][] {
+  const deps = new Map(items.map((item) => [item.id, item.deps.flatMap((dep) => {
+    const ref = workRefOf(dep, tracker ?? "");
+    return ref === null || (ref.named && ref.tracker !== tracker) ? [] : [ref.id];
+  })]));
+  return directedCycles(deps.keys(), (id) => deps.get(id) ?? []).map((cycle) => [...cycle.path]);
 }

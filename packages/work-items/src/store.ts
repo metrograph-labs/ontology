@@ -11,6 +11,13 @@ import { STATUS_WORDS, type StatusWords } from "./status.ts";
 import { text } from "./text.ts";
 import type { TreeGoal, WorkGoal } from "./tree.ts";
 
+/** A document that the store has and cannot read. The message has no path of the computer, because a host can send it to another computer. */
+export interface UnreadableDoc {
+  /** The collection and the id, for example `items/A`. */
+  readonly doc: string;
+  readonly message: string;
+}
+
 /** The documents of one tracker. */
 export interface TrackerDocs {
   readonly items: readonly RawDoc[];
@@ -18,6 +25,8 @@ export interface TrackerDocs {
   readonly goals?: readonly RawDoc[];
   /** The ids of the product ideas of the tracker. A link `replacedBy` can name one. */
   readonly ideas?: readonly string[];
+  /** The documents that the store cannot read, for example a file that is not JSON. */
+  readonly unreadable?: readonly UnreadableDoc[];
 }
 
 /** A store of items. Each function can give its answer at once or as a promise. */
@@ -31,9 +40,9 @@ export interface ItemStore {
 }
 
 /** The codes of a `WorkItemsError`. */
-export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "STORE_UNREADABLE";
+export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "LINK_UNKNOWN" | "STORE_UNREADABLE";
 
-/** The error of a read of a store: a name that the store does not have, or a document that is not JSON. */
+/** The error of a question to a store. The store does not have the name or the link, or it cannot read a document. */
 export class WorkItemsError extends Error {
   override readonly name: string = "WorkItemsError";
   readonly code: WorkItemsErrorCode;
@@ -49,6 +58,19 @@ export interface StoreRecords {
   readonly goals: readonly WorkGoal[];
   /** The documents of each tracker, as the store has them. */
   readonly docs: ReadonlyMap<string, readonly RawDoc[]>;
+  /** The documents that the store cannot read, with their trackers. */
+  readonly unreadable: readonly (UnreadableDoc & { readonly tracker: string })[];
+}
+
+/**
+ * This function gives the records again when the store can read each document of the trackers. With no `trackers`, it looks at each tracker.
+ * Else it gives the error `STORE_UNREADABLE`, so a caller cannot read a part of the items as all the items.
+ */
+export function requireReadable(records: StoreRecords, trackers?: readonly string[]): StoreRecords {
+  const found = records.unreadable.filter(({ tracker }) => trackers?.includes(tracker) ?? true);
+  const first = found[0];
+  if (first === undefined) return records;
+  throw new WorkItemsError("STORE_UNREADABLE", found.length === 1 ? first.message : `${first.message} The store cannot read ${found.length} documents.`);
 }
 
 /** This function gives a store over documents in the memory. */
@@ -68,8 +90,9 @@ export function goalOf(doc: RawDoc, words: StatusWords = STATUS_WORDS): TreeGoal
 /**
  * This function reads the trackers of a store. With no `trackers`, it reads each tracker of the store.
  * A name that the store does not list gives the error `TRACKER_UNKNOWN`, so a caller cannot read an empty answer as an empty tracker.
+ * A document that the store cannot read gives the error `STORE_UNREADABLE`. With `broken` as `"give"`, the answer has it in `unreadable`.
  */
-export async function readRecords(store: ItemStore, trackers?: readonly string[], words: StatusWords = STATUS_WORDS): Promise<StoreRecords> {
+export async function readRecords(store: ItemStore, trackers?: readonly string[], words: StatusWords = STATUS_WORDS, broken: "throw" | "give" = "throw"): Promise<StoreRecords> {
   const listed = await store.trackers();
   const unknown = (name: string): WorkItemsError => new WorkItemsError("TRACKER_UNKNOWN", `The store has no tracker ${JSON.stringify(name)}.`);
   const missing = trackers?.find((name) => !listed.includes(name));
@@ -77,12 +100,15 @@ export async function readRecords(store: ItemStore, trackers?: readonly string[]
   const sources: WorkSource[] = [];
   const goals: WorkGoal[] = [];
   const docs = new Map<string, readonly RawDoc[]>();
+  const unreadable: (UnreadableDoc & { readonly tracker: string })[] = [];
   for (const tracker of new Set(trackers ?? listed)) {
     const found = await store.read(tracker);
     if (found === null) throw unknown(tracker);
     docs.set(tracker, found.items);
+    for (const doc of found.unreadable ?? []) unreadable.push({ ...doc, tracker });
     sources.push({ tracker, items: found.items.map((doc) => readItem(doc, { words })), ...(found.ideas === undefined ? {} : { ideas: found.ideas }) });
     for (const doc of found.goals ?? []) goals.push({ tracker, goal: goalOf(doc, words) });
   }
-  return { sources, goals, docs };
+  const records: StoreRecords = { sources, goals, docs, unreadable };
+  return broken === "throw" ? requireReadable(records) : records;
 }

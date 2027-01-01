@@ -5,7 +5,7 @@ The engine of a backlog. It reads work items from any store, and gives their rea
 - **Items.** One reader gives the canonical item of each document. A field with no name in the model stays in `extra`.
 - **Backlog.** The open dependencies, the score, the ready items, the areas, the progress of each day and the longest chain of open items.
 - **Tree.** The goals, their parts, the epics, the items and the subtasks, with a gauge and the points of each level. An epic can be in an epic.
-- **Merges.** An epic that joined another epic names it in `mergedInto`. The backlog closes it, and its links lead to the epic that stands.
+- **Merges.** An epic that joined another epic names it in `mergedInto`. The backlog closes it, and its links lead to the epic that stands. The tree and the impact give its children to that epic.
 - **Flow.** The done, made and open work of each day, and the days to the end of the open work with an 80% band.
 - **Impact.** The hours that one item saves in the other open items. No hour counts two times, and a loop of links ends.
 - **Rules.** The problems of the documents and of their links. Each problem names its rule, for example `W2`.
@@ -41,7 +41,7 @@ The root entry has the pure functions and the interface of a store. It works in 
 
 ## A document
 
-A tracker is a set of item documents. Each document is one JSON record with an id. Only `title` and `status` are necessary.
+A tracker is a set of item documents. Each document is one JSON record with an id. Only `title` and `status` are necessary. A document with no status and the field `done: true` is done.
 
 ```json
 {
@@ -101,6 +101,8 @@ const store: ItemStore = {
 ```
 
 `read` gives null for a tracker that the caller cannot read. Then the answer is the error `TRACKER_UNKNOWN`, not an empty tracker.
+
+A document that the store cannot read goes in the list `unreadable` of the answer of `read`. An answer that needs its tracker is then the error `STORE_UNREADABLE`. `work.items.check` reports each such document, and still checks the others.
 
 ## Procedures
 

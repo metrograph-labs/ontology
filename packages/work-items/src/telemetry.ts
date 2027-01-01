@@ -31,6 +31,8 @@ export const WORK_ITEMS_ATTRIBUTES = {
   /** The counts of the problems of a check. The span and the log record have them. */
   errors: "work.items.errors",
   warnings: "work.items.warnings",
+  /** The count of the documents that the store cannot read. Only the log record has it. */
+  unreadable: "work.items.unreadable",
 } as const;
 
 /** The bucket boundaries of the histogram, in seconds. */

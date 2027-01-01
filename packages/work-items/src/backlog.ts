@@ -164,7 +164,10 @@ export function buildBacklog(input: BacklogInput): Backlog {
     const root = standingKeyOf(own + id, (key) => joins.get(key));
     return root.startsWith(own) ? root.slice(own.length) : id;
   };
-  const read = docs.map((doc) => readItem(doc, options)).map((item) => {
+  // A dependency can name this tracker, so `<tracker>/<id>` and `<id>` are one dependency.
+  const local = (item: TrackerItem): TrackerItem =>
+    tracker !== "" && item.deps.some((dep) => dep.startsWith(own)) ? { ...item, deps: [...new Set(item.deps.map((dep) => (dep.startsWith(own) ? dep.slice(own.length) : dep)))] } : item;
+  const read = docs.map((doc) => local(readItem(doc, options))).map((item) => {
     if (joins.size === 0) return item;
     if (joins.has(own + item.id)) return { ...item, deps: [], ...(isOpen(item.status) ? { status: "dropped" as const } : {}) };
     return item.deps.some((dep) => stands(dep) !== dep) ? { ...item, deps: [...new Set(item.deps.map(stands))].filter((dep) => dep !== item.id) } : item;
@@ -212,6 +215,12 @@ export function buildBacklog(input: BacklogInput): Backlog {
     walk(id);
     return [...seen].filter((other) => !epics.has(other) && isOpen(status.get(other) ?? "later")).length;
   };
+  // The dependencies of each epic above an item hold the item. The children do not hold each other, so only the `deps` of an epic count.
+  const heldBy = (id: string): string[] => {
+    const above: string[] = [];
+    for (let at = parents.get(id); at !== undefined && at !== id && !above.includes(at); at = parents.get(at)) above.push(at);
+    return above.flatMap((epic) => epics.get(epic)?.deps ?? []).filter((dep) => dep !== id && !above.includes(dep));
+  };
   const areOpen = (refs: readonly string[]): string[] => refs.filter((dep) => (status.has(dep) ? isOpen(status.get(dep) ?? "later") : settled.get(dep) === false));
 
   const items: BacklogItem[] = read.map((raw, index) => {
@@ -219,10 +228,7 @@ export function buildBacklog(input: BacklogInput): Backlog {
     const item = state === raw.status ? raw : { ...raw, status: state, shipped: null };
     const waitsFor = needs.get(item.id) ?? item.deps;
     const epic = levelOf(item) === "epic";
-    // A dependency of an epic holds each child of the epic. The children do not hold each other, so only the `deps` of the epic count.
-    const parent = typeof item.extra["parent"] === "string" ? epics.get(stands(item.extra["parent"].trim())) : undefined;
-    const own = areOpen(waitsFor);
-    const openDeps = parent === undefined || epic ? own : [...own, ...areOpen(parent.deps).filter((dep) => dep !== item.id && !own.includes(dep))];
+    const openDeps = [...new Set([...areOpen(waitsFor), ...(epic ? [] : areOpen(heldBy(item.id)))])];
     const count = unblocks(item.id);
     return {
       ...item,
@@ -281,14 +287,23 @@ function areasOf(items: readonly BacklogItem[], labels: Readonly<Record<string, 
   });
 }
 
-/** This function gives the progress over time: the done items and the known items of each day, from the first date to today. */
+/** The most days before today that the progress shows. An item from before these days counts from the first day. */
+export const PROGRESS_PAST_DAYS = 3650;
+
+/** The most days after today that the progress shows. A later date is a typing error or a placeholder. */
+export const PROGRESS_FUTURE_DAYS = 366;
+
+/** This function gives the progress over time: the done items and the known items of each day. The first day is the first date, and the last day is today or the last date. */
 function progressOf(items: readonly BacklogItem[], today: string): Pick<Backlog, "progress" | "undated"> {
   const knownDays = items.map(firstDay).filter((day): day is string => day !== null).sort();
   const undated = items.length - knownDays.length;
-  const start = knownDays[0];
-  if (start === undefined) return { progress: [], undated };
+  const first = knownDays[0];
+  if (first === undefined) return { progress: [], undated };
   const doneDays = items.flatMap((item) => (item.status === "done" && item.shipped !== null ? [item.shipped] : [])).sort();
-  const end = [today, doneDays.at(-1) ?? today, knownDays.at(-1) ?? today].sort().at(-1) ?? today;
+  const earliest = addDays(today, -PROGRESS_PAST_DAYS), latest = addDays(today, PROGRESS_FUTURE_DAYS);
+  const start = first < earliest ? earliest : first;
+  const last = [today, doneDays.at(-1) ?? today, knownDays.at(-1) ?? today].sort().at(-1) ?? today;
+  const end = last > latest ? latest : last;
   const progress: ProgressPoint[] = [];
   let done = 0, known = 0;
   for (let day = start; day <= end; day = addDays(day, 1)) {

@@ -153,12 +153,11 @@ export function madeDay(item: TrackerItem): string | null {
   return dayOf(item.created) ?? dayOf(item.history[0]?.at) ?? dayOf(item.shipped);
 }
 
-/** This function gives the day on which an item closed (done or dropped), or null for an open item. */
+/** This function gives the day on which an item closed (done or dropped), or null for an open item. A closed item with no day of its end closed on the day on which it was made. */
 export function closedDay(item: TrackerItem): string | null {
   if (isOpen(item.status)) return null;
   const last = [...item.history].reverse().find((entry) => entry.status === item.status);
-  if (item.status === "done") return dayOf(item.shipped) ?? dayOf(last?.at) ?? dayOf(item.updated);
-  return dayOf(last?.at) ?? dayOf(item.updated) ?? madeDay(item);
+  return (item.status === "done" ? dayOf(item.shipped) : null) ?? dayOf(last?.at) ?? dayOf(item.updated) ?? madeDay(item);
 }
 
 interface Flowing {
