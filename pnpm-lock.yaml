@@ -220,7 +220,7 @@ importers:
         version: 0.2.3
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
       '@stryker-mutator/core':
         specifier: ^10.3.0
         version: 10.3.0(@types/node@26.6.12)
@@ -1556,8 +1556,8 @@ packages:
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.2.0':
-    resolution: {integrity: sha512-RwATyhH9VchY4BdPh46isz+Zi7ebZwF89JcvKnZ+Cr4ie/FAPZSpfZu50ziHxtnLCzAxgNddit0CuYDPZs5TEQ==}
+  '@mark1russell7/text@0.2.1':
+    resolution: {integrity: sha512-ct6MZyZMu8jAWH3JRGx63sjQpZUOKxOOSA89kZKAuyslBkJfV1/PUQ9GwoLfd578hJTAVNXuIMpdli1kuIdGkg==}
     engines: {node: '>=22.12'}
 
   '@mozilla/readability@0.6.0':
@@ -4116,7 +4116,7 @@ snapshots:
 
   '@mark1russell7/cue@9.0.0':
     dependencies:
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.2.1
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -4198,7 +4198,7 @@ snapshots:
     dependencies:
       '@mark1russell7/optional': 1.12.0
       '@mark1russell7/rigor-statistics': 0.2.53
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.2.1
     optionalDependencies:
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
@@ -4218,7 +4218,7 @@ snapshots:
       '@mark1russell7/optional': 1.12.0
       '@mark1russell7/rigor-generators': 0.3.2
       '@mark1russell7/rigor-statistics': 0.2.53
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/api-logs': 0.223.0
@@ -4327,7 +4327,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.6': {}
 
-  '@mark1russell7/text@0.2.0': {}
+  '@mark1russell7/text@0.2.1': {}
 
   '@mozilla/readability@0.6.0': {}
 
