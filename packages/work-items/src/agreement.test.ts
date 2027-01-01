@@ -294,6 +294,17 @@ describe("what a record waits for", () => {
     expect([states.status("t/gone"), states.open("t/gone"), states.open("t/X")]).toEqual([null, null, true]);
   });
 
+  it("reads the first of two records with one id, and no epic in an item", () => {
+    expect(statesOf(doc("A", { status: "done" }), doc("A2", { id: "A" })).status("t/A")).toBe("done");
+    const states = statesOf(doc("A", { status: "done" }), epic("E", { parent: "A" }));
+    expect([states.status("t/A"), states.waits("t/A")]).toEqual(["done", []]);
+  });
+
+  it("is nothing for a merged epic, and an epic has only its own dependencies and children", () => {
+    const states = statesOf(epic("E", { deps: ["X"] }), epic("F", { parent: "E" }), epic("G", { ...MERGED_TO("E"), deps: ["X"] }), doc("X"));
+    expect([states.waits("t/G"), states.held("t/F"), states.waits("t/E")]).toEqual([[], [], ["t/X", "t/F"]]);
+  });
+
   it("ends at a closed item in the count of unblocks", () => {
     const { byId } = backlog(doc("X"), doc("B", { status: "dropped", deps: ["X"] }), doc("C", { deps: ["B"] }), doc("D", { deps: ["X"] }));
     expect(byId.get("X")?.unblocks).toBe(1);
