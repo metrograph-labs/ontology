@@ -30,3 +30,9 @@ trustPolicyExclude:
 permissions:
   tsdown:
     skills: false
+
+overrides:
+  # The drift test uses @procedures/datastore, which brings linkedom through polite-crawler. linkedom asks for htmlparser2 ^10,
+  # which asks for domutils ^3. That domutils has GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. linkedom uses only the class Parser,
+  # which does not call domutils. Remove this rule when linkedom accepts htmlparser2 12.
+  "htmlparser2>domutils": ^4.1.0

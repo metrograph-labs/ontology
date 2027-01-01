@@ -6,124 +6,110 @@
 
 ## . (build/index.d.mts): names
 
-type AttrShape: build/registry.chunk.d.mts#AttrShape
-CLAIM_VERDICTS: build/index.d.mts#CLAIM_VERDICTS
-type ClaimVerdict: build/index.d.mts#ClaimVerdict
-type ColumnShape: build/index.d.mts#ColumnShape
-type Condition: build/index.d.mts#Condition
-DEFAULT_HEADER: build/header.chunk.d.mts#DEFAULT_HEADER
-type Deadline: build/registry.chunk.d.mts#Deadline
-ENTITY_ID_PATTERN: build/registry.chunk.d.mts#ENTITY_ID_PATTERN
-type Edge: build/registry.chunk.d.mts#Edge
-type EdgeInput: build/registry.chunk.d.mts#EdgeInput
-type Entity: build/registry.chunk.d.mts#Entity
-type EntityInput: build/registry.chunk.d.mts#EntityInput
-type Envelope: build/registry.chunk.d.mts#Envelope
-type FacetDef: build/registry.chunk.d.mts#FacetDef
-type GenerateOptions: build/header.chunk.d.mts#GenerateOptions
-type GeneratedFiles: build/index.d.mts#GeneratedFiles
-type JsonSchemas: build/index.d.mts#JsonSchemas
-type KindDef: build/registry.chunk.d.mts#KindDef
-type KindJson: build/index.d.mts#KindJson
-MODES: build/registry.chunk.d.mts#MODES
-type Mode: build/registry.chunk.d.mts#Mode
-NAME_PATTERN: build/registry.chunk.d.mts#NAME_PATTERN
-type NamedReference: build/registry.chunk.d.mts#NamedReference
-type ParsedEdge: build/registry.chunk.d.mts#ParsedEdge
-RELATION_ROOT: build/registry.chunk.d.mts#RELATION_ROOT
-Registry: build/registry.chunk.d.mts#Registry
-RegistryError: build/registry.chunk.d.mts#RegistryError
-type RegistryInput: build/registry.chunk.d.mts#RegistryInput
-type RegistryJson: build/index.d.mts#RegistryJson
-type RelationEnds: build/registry.chunk.d.mts#RelationEnds
-type RelationExtension: build/registry.chunk.d.mts#RelationExtension
-type RelationJson: build/index.d.mts#RelationJson
-type RelationKindDef: build/registry.chunk.d.mts#RelationKindDef
-type RelationLike: build/registry.chunk.d.mts#RelationLike
-type Requirement: build/registry.chunk.d.mts#Requirement
-type RequirementValue: build/registry.chunk.d.mts#RequirementValue
-type RoleDef: build/registry.chunk.d.mts#RoleDef
-type RoleFillers: build/registry.chunk.d.mts#RoleFillers
-SCOPES: build/registry.chunk.d.mts#SCOPES
-SPINE: build/index.d.mts#SPINE
-type Scope: build/registry.chunk.d.mts#Scope
-type ValidationIssue: build/registry.chunk.d.mts#ValidationIssue
-type Version: build/index.d.mts#Version
-VersionError: build/index.d.mts#VersionError
-type VersionSpan: build/index.d.mts#VersionSpan
-columnShape: build/index.d.mts#columnShape
-compareVersions: build/index.d.mts#compareVersions
-composeRegistryInput: build/registry.chunk.d.mts#composeRegistryInput
-conditionSchema: build/index.d.mts#conditionSchema
-edgeRowSchema: build/registry.chunk.d.mts#edgeRowSchema
-edgeSchema: build/registry.chunk.d.mts#edgeSchema
-endsOf: build/registry.chunk.d.mts#endsOf
-entityIdSchema: build/registry.chunk.d.mts#entityIdSchema
-entitySchema: build/registry.chunk.d.mts#entitySchema
-envelopeSchema: build/registry.chunk.d.mts#envelopeSchema
-generateAll: build/index.d.mts#generateAll
-generateDuckDbDdl: build/index.d.mts#generateDuckDbDdl
-generateJsonSchemas: build/index.d.mts#generateJsonSchemas
-generateSqliteDdl: build/index.d.mts#generateSqliteDdl
-isRelationId: build/registry.chunk.d.mts#isRelationId
-keyedRelationId: build/registry.chunk.d.mts#keyedRelationId
-kindJson: build/index.d.mts#kindJson
-kindsAt: build/registry.chunk.d.mts#kindsAt
-maxScope: build/registry.chunk.d.mts#maxScope
-nameOf: build/registry.chunk.d.mts#nameOf
-parseRange: build/index.d.mts#parseRange
-parseVersion: build/index.d.mts#parseVersion
-rangeMeets: build/index.d.mts#rangeMeets
-registryJson: build/index.d.mts#registryJson
-relationId: build/registry.chunk.d.mts#relationId
-relationJson: build/index.d.mts#relationJson
-scopeRank: build/registry.chunk.d.mts#scopeRank
-scopeSchema: build/registry.chunk.d.mts#scopeSchema
-seriesSpan: build/index.d.mts#seriesSpan
-spineFacets: build/index.d.mts#spineFacets
-spineKinds: build/index.d.mts#spineKinds
-spineRegistry: build/index.d.mts#spineRegistry
-spineRelations: build/index.d.mts#spineRelations
-versionRangeSchema: build/index.d.mts#versionRangeSchema
-visibleTo: build/registry.chunk.d.mts#visibleTo
+type AttrShape: .#AttrShape
+CLAIM_VERDICTS: .#CLAIM_VERDICTS
+type ClaimVerdict: .#ClaimVerdict
+type ColumnShape: .#ColumnShape
+type Condition: .#Condition
+DEFAULT_HEADER: .#DEFAULT_HEADER
+type Deadline: .#Deadline
+ENTITY_ID_PATTERN: .#ENTITY_ID_PATTERN
+type Edge: .#Edge
+type EdgeInput: .#EdgeInput
+type Entity: .#Entity
+type EntityInput: .#EntityInput
+type Envelope: .#Envelope
+type FacetDef: .#FacetDef
+type GenerateOptions: .#GenerateOptions
+type GeneratedFiles: .#GeneratedFiles
+type JsonSchemas: .#JsonSchemas
+type KindDef: .#KindDef
+type KindJson: .#KindJson
+MODES: .#MODES
+type Mode: .#Mode
+NAME_PATTERN: .#NAME_PATTERN
+type NamedReference: .#NamedReference
+type ParsedEdge: .#ParsedEdge
+RELATION_ROOT: .#RELATION_ROOT
+Registry: .#Registry
+RegistryError: .#RegistryError
+type RegistryInput: .#RegistryInput
+type RegistryJson: .#RegistryJson
+type RelationEnds: .#RelationEnds
+type RelationExtension: .#RelationExtension
+type RelationJson: .#RelationJson
+type RelationKindDef: .#RelationKindDef
+type RelationLike: .#RelationLike
+type Requirement: .#Requirement
+type RequirementValue: .#RequirementValue
+type RoleDef: .#RoleDef
+type RoleFillers: .#RoleFillers
+SCOPES: .#SCOPES
+SPINE: .#SPINE
+type Scope: .#Scope
+type ValidationIssue: .#ValidationIssue
+type Version: .#Version
+VersionError: .#VersionError
+type VersionSpan: .#VersionSpan
+columnShape: .#columnShape
+compareVersions: .#compareVersions
+composeRegistryInput: .#composeRegistryInput
+conditionSchema: .#conditionSchema
+edgeRowSchema: .#edgeRowSchema
+edgeSchema: .#edgeSchema
+endsOf: .#endsOf
+entityIdSchema: .#entityIdSchema
+entitySchema: .#entitySchema
+envelopeSchema: .#envelopeSchema
+generateAll: .#generateAll
+generateDuckDbDdl: .#generateDuckDbDdl
+generateJsonSchemas: .#generateJsonSchemas
+generateSqliteDdl: .#generateSqliteDdl
+isRelationId: .#isRelationId
+keyedRelationId: .#keyedRelationId
+kindJson: .#kindJson
+kindsAt: .#kindsAt
+maxScope: .#maxScope
+nameOf: .#nameOf
+parseRange: .#parseRange
+parseVersion: .#parseVersion
+rangeMeets: .#rangeMeets
+registryJson: .#registryJson
+relationId: .#relationId
+relationJson: .#relationJson
+scopeRank: .#scopeRank
+scopeSchema: .#scopeSchema
+seriesSpan: .#seriesSpan
+spineFacets: .#spineFacets
+spineKinds: .#spineKinds
+spineRegistry: .#spineRegistry
+spineRelations: .#spineRelations
+versionRangeSchema: .#versionRangeSchema
+visibleTo: .#visibleTo
 
 ## ./datastore (build/datastore.d.mts): names
 
-CatalogCollection: build/datastore.d.mts#CatalogCollection
-DATASTORE: build/datastore.d.mts#DATASTORE
-datastoreRecordJsonSchemas: build/datastore.d.mts#datastoreRecordJsonSchemas
+CatalogCollection: ./datastore#CatalogCollection
+DATASTORE: ./datastore#DATASTORE
+datastoreRecordJsonSchemas: ./datastore#datastoreRecordJsonSchemas
 
 ## ./node (build/node.d.mts): names
 
-staleGenerated: build/node.d.mts#staleGenerated
-writeGenerated: build/node.d.mts#writeGenerated
+staleGenerated: ./node#staleGenerated
+writeGenerated: ./node#writeGenerated
 
 ## Declarations
 
-### build/datastore.d.mts#CatalogCollection
-export type CatalogCollection = "tables" | "columns" | "links";
+### .#AttrShape
+export type AttrShape = Record<string, z.ZodType>;
 
-### build/datastore.d.mts#DATASTORE
-export declare const DATASTORE: RegistryInput;
-
-### build/datastore.d.mts#datastoreRecordJsonSchemas
-export declare const datastoreRecordJsonSchemas: () => Readonly<Record<CatalogCollection, Record<string, unknown>>>;
-
-### build/header.chunk.d.mts#DEFAULT_HEADER
-export declare const DEFAULT_HEADER = "-- Generated by @mark1russell7/ontology from the kinds of a registry. Do not edit by hand.";
-
-### build/header.chunk.d.mts#GenerateOptions
-export interface GenerateOptions {
-  readonly header?: string;
-}
-
-### build/index.d.mts#CLAIM_VERDICTS
+### .#CLAIM_VERDICTS
 export declare const CLAIM_VERDICTS: readonly ["supported", "equivalent", "disputed", "refuted", "speculative"];
 
-### build/index.d.mts#ClaimVerdict
+### .#ClaimVerdict
 type ClaimVerdict = (typeof CLAIM_VERDICTS)[number];
 
-### build/index.d.mts#ColumnShape
+### .#ColumnShape
 type ColumnShape = {
   readonly kind: "text";
 } | {
@@ -133,13 +119,13 @@ type ColumnShape = {
 } | {
   readonly kind: "array";
   readonly element: "text" | "number" | "json";
-} | {
+} |   {
   readonly kind: "quantity";
 } | {
   readonly kind: "json";
 };
 
-### build/index.d.mts#Condition
+### .#Condition
 type Condition = {
   readonly of: string;
   readonly versions: string;
@@ -151,147 +137,10 @@ type Condition = {
   readonly population: string;
 };
 
-### build/index.d.mts#GeneratedFiles
-interface GeneratedFiles {
-  readonly "duckdb.sql": string;
-  readonly "sqlite.sql": string;
-  readonly "registry.json": string;
-  readonly "jsonschema.json": string;
-}
+### .#DEFAULT_HEADER
+export declare const DEFAULT_HEADER = "-- Generated by @mark1russell7/ontology from the kinds of a registry. Do not edit by hand.";
 
-### build/index.d.mts#JsonSchemas
-interface JsonSchemas {
-  readonly entity: Record<string, unknown>;
-  readonly edge: Record<string, unknown>;
-  readonly kinds: Record<string, Record<string, unknown>>;
-}
-
-### build/index.d.mts#KindJson
-interface KindJson {
-  readonly name: string;
-  readonly parent: string | null;
-  readonly mode: string;
-  readonly description: string;
-  readonly attributes: Record<string, unknown>;
-  readonly facets?: string[];
-  readonly defaultScope?: string;
-  readonly staleAfterDays?: number;
-  readonly requirements?: Requirement[];
-}
-
-### build/index.d.mts#RegistryJson
-interface RegistryJson {
-  readonly kinds: readonly KindJson[];
-  readonly relations: readonly RelationJson[];
-}
-
-### build/index.d.mts#RelationJson
-interface RelationJson {
-  readonly name: string;
-  readonly parent?: string;
-  readonly description: string;
-  readonly from: string[];
-  readonly to: string[];
-  readonly ends?: {
-    readonly from: string[];
-    readonly to: string[];
-  }[];
-  readonly qualifiers?: Record<string, unknown>;
-  readonly symmetric?: boolean;
-  readonly transitive?: boolean;
-  readonly abstract?: boolean;
-  readonly roles?: Readonly<Record<string, {
-    readonly description: string;
-    readonly kinds: string[];
-    readonly many?: boolean;
-  }>>;
-  readonly key?: string[];
-}
-
-### build/index.d.mts#SPINE
-export declare const SPINE: RegistryInput;
-
-### build/index.d.mts#Version
-type Version = readonly number[];
-
-### build/index.d.mts#VersionError
-export declare class VersionError extends Error {
-  override readonly name = "VersionError";
-}
-
-### build/index.d.mts#VersionSpan
-interface VersionSpan {
-  readonly lo?: Bound;
-  readonly hi?: Bound;
-}
-
-### build/index.d.mts#columnShape
-export declare const columnShape: (schema: z.ZodType) => ColumnShape;
-
-### build/index.d.mts#compareVersions
-export declare const compareVersions: (a: Version, b: Version) => number;
-
-### build/index.d.mts#conditionSchema
-export declare const conditionSchema: z.ZodType<Condition, Condition>;
-
-### build/index.d.mts#generateAll
-export declare const generateAll: (registry: Registry, options?: GenerateOptions) => GeneratedFiles;
-
-### build/index.d.mts#generateDuckDbDdl
-export declare const generateDuckDbDdl: (registry: Registry, options?: GenerateOptions) => string;
-
-### build/index.d.mts#generateJsonSchemas
-export declare const generateJsonSchemas: (registry: Registry) => JsonSchemas;
-
-### build/index.d.mts#generateSqliteDdl
-export declare const generateSqliteDdl: (_registry: Registry, options?: GenerateOptions) => string;
-
-### build/index.d.mts#kindJson
-export declare const kindJson: (registry: Registry, kind: KindDef) => KindJson;
-
-### build/index.d.mts#parseRange
-export declare const parseRange: (range: string) => VersionSpan[];
-
-### build/index.d.mts#parseVersion
-export declare const parseVersion: (text: string) => Version;
-
-### build/index.d.mts#rangeMeets
-export declare const rangeMeets: (range: string, version: string) => "all" | "some" | "none";
-
-### build/index.d.mts#registryJson
-export declare const registryJson: (registry: Registry) => RegistryJson;
-
-### build/index.d.mts#relationJson
-export declare const relationJson: (relation: RelationKindDef) => RelationJson;
-
-### build/index.d.mts#seriesSpan
-export declare const seriesSpan: (series: Version) => VersionSpan;
-
-### build/index.d.mts#spineFacets
-export declare const spineFacets: readonly FacetDef[];
-
-### build/index.d.mts#spineKinds
-export declare const spineKinds: readonly KindDef[];
-
-### build/index.d.mts#spineRegistry
-export declare const spineRegistry: (...addOns: readonly RegistryInput[]) => Registry;
-
-### build/index.d.mts#spineRelations
-export declare const spineRelations: readonly RelationKindDef[];
-
-### build/index.d.mts#versionRangeSchema
-export declare const versionRangeSchema: z.ZodType<string, string>;
-
-### build/node.d.mts#staleGenerated
-export declare const staleGenerated: (registry: Registry, dir: string, options?: GenerateOptions) => Promise<readonly string[]>;
-
-### build/node.d.mts#writeGenerated
-export declare const writeGenerated: (registry: Registry, dir: string, options?: GenerateOptions) => Promise<readonly string[]>;
-
-### build/registry.chunk.d.mts#AttrShape
-export type AttrShape = Record<string, z.ZodType>;
-
-### build/registry.chunk.d.mts#Deadline
+### .#Deadline
 export interface Deadline {
   readonly kind: string;
   readonly attribute: string;
@@ -299,10 +148,10 @@ export interface Deadline {
   readonly after?: Quantity;
 }
 
-### build/registry.chunk.d.mts#ENTITY_ID_PATTERN
+### .#ENTITY_ID_PATTERN
 export declare const ENTITY_ID_PATTERN: RegExp;
 
-### build/registry.chunk.d.mts#Edge
+### .#Edge
 export interface Edge {
   readonly id: string;
   readonly from: string;
@@ -314,7 +163,7 @@ export interface Edge {
   readonly inverse?: true | undefined;
 }
 
-### build/registry.chunk.d.mts#EdgeInput
+### .#EdgeInput
 export interface EdgeInput {
   readonly id?: string | undefined;
   readonly from: string;
@@ -325,7 +174,7 @@ export interface EdgeInput {
   readonly envelope?: Envelope | undefined;
 }
 
-### build/registry.chunk.d.mts#Entity
+### .#Entity
 export interface Entity {
   readonly id: string;
   readonly kind: string;
@@ -333,7 +182,7 @@ export interface Entity {
   readonly envelope: Envelope;
 }
 
-### build/registry.chunk.d.mts#EntityInput
+### .#EntityInput
 export interface EntityInput {
   readonly id: string;
   readonly kind: string;
@@ -341,7 +190,7 @@ export interface EntityInput {
   readonly envelope?: Envelope | undefined;
 }
 
-### build/registry.chunk.d.mts#Envelope
+### .#Envelope
 export interface Envelope {
   readonly valid_from?: string | undefined;
   readonly valid_to?: string | undefined;
@@ -356,14 +205,34 @@ export interface Envelope {
   readonly retired_from?: string | undefined;
 }
 
-### build/registry.chunk.d.mts#FacetDef
+### .#FacetDef
 export interface FacetDef {
   readonly name: string;
   readonly description: string;
   readonly attributes: AttrShape;
 }
 
-### build/registry.chunk.d.mts#KindDef
+### .#GenerateOptions
+export interface GenerateOptions {
+  readonly header?: string;
+}
+
+### .#GeneratedFiles
+interface GeneratedFiles {
+  readonly "duckdb.sql": string;
+  readonly "sqlite.sql": string;
+  readonly "registry.json": string;
+  readonly "jsonschema.json": string;
+}
+
+### .#JsonSchemas
+interface JsonSchemas {
+  readonly entity: Record<string, unknown>;
+  readonly edge: Record<string, unknown>;
+  readonly kinds: Record<string, Record<string, unknown>>;
+}
+
+### .#KindDef
 export interface KindDef {
   readonly name: string;
   readonly parent: string | null;
@@ -378,23 +247,36 @@ export interface KindDef {
   readonly requirements?: readonly Requirement[];
 }
 
-### build/registry.chunk.d.mts#MODES
+### .#KindJson
+interface KindJson {
+  readonly name: string;
+  readonly parent: string | null;
+  readonly mode: string;
+  readonly description: string;
+  readonly attributes: Record<string, unknown>;
+  readonly facets?: string[];
+  readonly defaultScope?: string;
+  readonly staleAfterDays?: number;
+  readonly requirements?: Requirement[];
+}
+
+### .#MODES
 export declare const MODES: readonly Mode[];
 
-### build/registry.chunk.d.mts#Mode
+### .#Mode
 export type Mode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
 
-### build/registry.chunk.d.mts#NAME_PATTERN
+### .#NAME_PATTERN
 export declare const NAME_PATTERN: RegExp;
 
-### build/registry.chunk.d.mts#NamedReference
+### .#NamedReference
 export interface NamedReference {
   readonly attribute: string;
   readonly relation: string;
   readonly toKind: string;
 }
 
-### build/registry.chunk.d.mts#ParsedEdge
+### .#ParsedEdge
 export interface ParsedEdge {
   readonly id?: string | undefined;
   readonly from: string;
@@ -405,10 +287,10 @@ export interface ParsedEdge {
   readonly envelope: Envelope;
 }
 
-### build/registry.chunk.d.mts#RELATION_ROOT
+### .#RELATION_ROOT
 export declare const RELATION_ROOT = "relation";
 
-### build/registry.chunk.d.mts#Registry
+### .#Registry
 export declare class Registry {
   readonly kinds: ReadonlyMap<string, KindDef>;
   readonly relations: ReadonlyMap<string, RelationKindDef>;
@@ -435,13 +317,13 @@ export declare class Registry {
   };
 }
 
-### build/registry.chunk.d.mts#RegistryError
+### .#RegistryError
 export declare class RegistryError extends Error {
   readonly issues: readonly ValidationIssue[];
   constructor(message: string, issues?: readonly ValidationIssue[]);
 }
 
-### build/registry.chunk.d.mts#RegistryInput
+### .#RegistryInput
 export interface RegistryInput {
   readonly kinds: readonly KindDef[];
   readonly relations: readonly RelationKindDef[];
@@ -452,20 +334,49 @@ export interface RegistryInput {
   readonly audience?: Scope;
 }
 
-### build/registry.chunk.d.mts#RelationEnds
+### .#RegistryJson
+interface RegistryJson {
+  readonly kinds: readonly KindJson[];
+  readonly relations: readonly RelationJson[];
+}
+
+### .#RelationEnds
 export interface RelationEnds {
   readonly from: readonly string[];
   readonly to: readonly string[];
 }
 
-### build/registry.chunk.d.mts#RelationExtension
+### .#RelationExtension
 export interface RelationExtension {
   readonly relation: string;
   readonly from?: readonly string[];
   readonly to?: readonly string[];
 }
 
-### build/registry.chunk.d.mts#RelationKindDef
+### .#RelationJson
+interface RelationJson {
+  readonly name: string;
+  readonly parent?: string;
+  readonly description: string;
+  readonly from: string[];
+  readonly to: string[];
+  readonly ends?: {
+    readonly from: string[];
+    readonly to: string[];
+  }[];
+  readonly qualifiers?: Record<string, unknown>;
+  readonly symmetric?: boolean;
+  readonly transitive?: boolean;
+  readonly abstract?: boolean;
+  readonly roles?: Readonly<Record<string, {
+    readonly description: string;
+    readonly kinds: string[];
+    readonly many?: boolean;
+  }>>;
+  readonly key?: string[];
+}
+
+### .#RelationKindDef
 export interface RelationKindDef {
   readonly name: string;
   readonly parent?: string;
@@ -481,7 +392,7 @@ export interface RelationKindDef {
   readonly key?: readonly string[];
 }
 
-### build/registry.chunk.d.mts#RelationLike
+### .#RelationLike
 export interface RelationLike {
   readonly type: string;
   readonly from: string;
@@ -490,82 +401,171 @@ export interface RelationLike {
   readonly qualifiers?: Record<string, unknown> | undefined;
 }
 
-### build/registry.chunk.d.mts#Requirement
+### .#Requirement
 export interface Requirement {
   readonly description: string;
   readonly when: Readonly<Record<string, RequirementValue>>;
   readonly then: readonly string[];
 }
 
-### build/registry.chunk.d.mts#RequirementValue
+### .#RequirementValue
 export type RequirementValue = string | number | boolean | null;
 
-### build/registry.chunk.d.mts#RoleDef
+### .#RoleDef
 export interface RoleDef {
   readonly description: string;
   readonly kinds: readonly string[];
   readonly many?: boolean;
 }
 
-### build/registry.chunk.d.mts#RoleFillers
+### .#RoleFillers
 export type RoleFillers = Readonly<Record<string, string | readonly string[]>>;
 
-### build/registry.chunk.d.mts#SCOPES
+### .#SCOPES
 export declare const SCOPES: readonly ["public", "shared", "private", "intimate"];
 
-### build/registry.chunk.d.mts#Scope
+### .#SPINE
+export declare const SPINE: RegistryInput;
+
+### .#Scope
 export type Scope = (typeof SCOPES)[number];
 
-### build/registry.chunk.d.mts#ValidationIssue
+### .#ValidationIssue
 export interface ValidationIssue {
   readonly path: string;
   readonly message: string;
 }
 
-### build/registry.chunk.d.mts#composeRegistryInput
+### .#Version
+type Version = readonly number[];
+
+### .#VersionError
+export declare class VersionError extends Error {
+  override readonly name = "VersionError";
+}
+
+### .#VersionSpan
+interface VersionSpan {
+  readonly lo?: Bound;
+  readonly hi?: Bound;
+}
+
+### .#columnShape
+export declare const columnShape: (schema: z.ZodType) => ColumnShape;
+
+### .#compareVersions
+export declare const compareVersions: (a: Version, b: Version) => number;
+
+### .#composeRegistryInput
 export declare const composeRegistryInput: (...parts: readonly RegistryInput[]) => RegistryInput;
 
-### build/registry.chunk.d.mts#edgeRowSchema
+### .#conditionSchema
+export declare const conditionSchema: z.ZodType<Condition, Condition>;
+
+### .#edgeRowSchema
 export declare const edgeRowSchema: z.ZodType<Edge, Edge>;
 
-### build/registry.chunk.d.mts#edgeSchema
+### .#edgeSchema
 export declare const edgeSchema: z.ZodType<ParsedEdge, EdgeInput>;
 
-### build/registry.chunk.d.mts#endsOf
+### .#endsOf
 export declare const endsOf: (relation: RelationKindDef) => readonly RelationEnds[];
 
-### build/registry.chunk.d.mts#entityIdSchema
+### .#entityIdSchema
 export declare const entityIdSchema: z.ZodString;
 
-### build/registry.chunk.d.mts#entitySchema
+### .#entitySchema
 export declare const entitySchema: z.ZodType<Entity, EntityInput>;
 
-### build/registry.chunk.d.mts#envelopeSchema
+### .#envelopeSchema
 export declare const envelopeSchema: z.ZodType<Envelope, Envelope>;
 
-### build/registry.chunk.d.mts#isRelationId
+### .#generateAll
+export declare const generateAll: (registry: Registry, options?: GenerateOptions) => GeneratedFiles;
+
+### .#generateDuckDbDdl
+export declare const generateDuckDbDdl: (registry: Registry, options?: GenerateOptions) => string;
+
+### .#generateJsonSchemas
+export declare const generateJsonSchemas: (registry: Registry) => JsonSchemas;
+
+### .#generateSqliteDdl
+export declare const generateSqliteDdl: (_registry: Registry, options?: GenerateOptions) => string;
+
+### .#isRelationId
 export declare const isRelationId: (id: string) => boolean;
 
-### build/registry.chunk.d.mts#keyedRelationId
+### .#keyedRelationId
 export declare const keyedRelationId: (type: string, parts: ReadonlyArray<readonly [string, unknown]>) => string;
 
-### build/registry.chunk.d.mts#kindsAt
+### .#kindJson
+export declare const kindJson: (registry: Registry, kind: KindDef) => KindJson;
+
+### .#kindsAt
 export declare const kindsAt: (relation: RelationKindDef, end: "from" | "to") => readonly string[];
 
-### build/registry.chunk.d.mts#maxScope
+### .#maxScope
 export declare const maxScope: (a: Scope, b: Scope) => Scope;
 
-### build/registry.chunk.d.mts#nameOf
+### .#nameOf
 export declare const nameOf: (entity: Pick<Entity, "id" | "attrs">) => string;
 
-### build/registry.chunk.d.mts#relationId
+### .#parseRange
+export declare const parseRange: (range: string) => VersionSpan[];
+
+### .#parseVersion
+export declare const parseVersion: (text: string) => Version;
+
+### .#rangeMeets
+export declare const rangeMeets: (range: string, version: string) => "all" | "some" | "none";
+
+### .#registryJson
+export declare const registryJson: (registry: Registry) => RegistryJson;
+
+### .#relationId
 export declare const relationId: (type: string, from: string, to: string, symmetric?: boolean) => string;
 
-### build/registry.chunk.d.mts#scopeRank
+### .#relationJson
+export declare const relationJson: (relation: RelationKindDef) => RelationJson;
+
+### .#scopeRank
 export declare const scopeRank: (scope: Scope) => number;
 
-### build/registry.chunk.d.mts#scopeSchema
+### .#scopeSchema
 export declare const scopeSchema: z.ZodEnum<{ [K in Scope]: K; }>;
 
-### build/registry.chunk.d.mts#visibleTo
+### .#seriesSpan
+export declare const seriesSpan: (series: Version) => VersionSpan;
+
+### .#spineFacets
+export declare const spineFacets: readonly FacetDef[];
+
+### .#spineKinds
+export declare const spineKinds: readonly KindDef[];
+
+### .#spineRegistry
+export declare const spineRegistry: (...addOns: readonly RegistryInput[]) => Registry;
+
+### .#spineRelations
+export declare const spineRelations: readonly RelationKindDef[];
+
+### .#versionRangeSchema
+export declare const versionRangeSchema: z.ZodType<string, string>;
+
+### .#visibleTo
 export declare const visibleTo: (scope: Scope, audience: Scope) => boolean;
+
+### ./datastore#CatalogCollection
+export type CatalogCollection = "tables" | "columns" | "links" | "namespaces" | "containers" | "fields" | "keys" | "indexes" | "rules" | "relations" | "features";
+
+### ./datastore#DATASTORE
+export declare const DATASTORE: RegistryInput;
+
+### ./datastore#datastoreRecordJsonSchemas
+export declare const datastoreRecordJsonSchemas: () => Readonly<Record<CatalogCollection, Record<string, unknown>>>;
+
+### ./node#staleGenerated
+export declare const staleGenerated: (registry: Registry, dir: string, options?: GenerateOptions) => Promise<readonly string[]>;
+
+### ./node#writeGenerated
+export declare const writeGenerated: (registry: Registry, dir: string, options?: GenerateOptions) => Promise<readonly string[]>;
