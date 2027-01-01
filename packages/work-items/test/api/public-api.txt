@@ -1,0 +1,1698 @@
+# The public API of @mark1russell7/work-items
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+AreaLabel: .#AreaLabel
+AreaStat: .#AreaStat
+BLOCKER_SHAPES: .#BLOCKER_SHAPES
+Backlog: .#Backlog
+BacklogInput: .#BacklogInput
+BacklogItem: .#BacklogItem
+BlockerRef: .#BlockerRef
+COUNT_ONLY_RULES: .#COUNT_ONLY_RULES
+DEFAULT_PRIORITY: .#DEFAULT_PRIORITY
+DEFAULT_SIZE: .#DEFAULT_SIZE
+EdgeEffect: .#EdgeEffect
+Effect: .#Effect
+FIELD_ALIASES: .#FIELD_ALIASES
+FLOW_DEFAULT_DAYS: .#FLOW_DEFAULT_DAYS
+FLOW_MAX_DAYS: .#FLOW_MAX_DAYS
+FORECAST_LEVEL: .#FORECAST_LEVEL
+FORECAST_MIN_DAYS: .#FORECAST_MIN_DAYS
+FORECAST_SEED: .#FORECAST_SEED
+FlowCount: .#FlowCount
+FlowDay: .#FlowDay
+FlowForecast: .#FlowForecast
+FlowGroup: .#FlowGroup
+GateNumber: .#GateNumber
+GroupGauge: .#GroupGauge
+HistoryEntry: .#HistoryEntry
+IMPACT_DAMPING: .#IMPACT_DAMPING
+IMPACT_FACTOR_MAX: .#IMPACT_FACTOR_MAX
+IMPACT_HORIZON_DAYS: .#IMPACT_HORIZON_DAYS
+IMPACT_RESOURCES: .#IMPACT_RESOURCES
+IMPACT_TARGET_SHAPES: .#IMPACT_TARGET_SHAPES
+ImpactEdge: .#ImpactEdge
+ImpactFields: .#ImpactFields
+ImpactGraph: .#ImpactGraph
+ImpactGraphInput: .#ImpactGraphInput
+ImpactGroup: .#ImpactGroup
+ImpactItem: .#ImpactItem
+ImpactModel: .#ImpactModel
+ImpactOptions: .#ImpactOptions
+ImpactRecord: .#ImpactRecord
+ImpactSpeed: .#ImpactSpeed
+ImpactTarget: .#ImpactTarget
+Issue: .#Issue
+ItemPart: .#ItemPart
+ItemStore: .#ItemStore
+LAYERS: .#LAYERS
+Layer: .#Layer
+Link: .#Link
+Merges: .#Merges
+NestedItem: .#NestedItem
+OLD_LINK_FIELDS: .#OLD_LINK_FIELDS
+OTHER_GROUP: .#OTHER_GROUP
+POINTS: .#POINTS
+POINT_BANDS: .#POINT_BANDS
+PRIORITIES: .#PRIORITIES
+PRIORITY_WEIGHT: .#PRIORITY_WEIGHT
+PRODUCT_GOALS: .#PRODUCT_GOALS
+PROGRESS_FUTURE_DAYS: .#PROGRESS_FUTURE_DAYS
+PROGRESS_PAST_DAYS: .#PROGRESS_PAST_DAYS
+Park: .#Park
+PartState: .#PartState
+PartsGauge: .#PartsGauge
+PartsGroupGauge: .#PartsGroupGauge
+Points: .#Points
+Priority: .#Priority
+ProgressPoint: .#ProgressPoint
+READY_WORDS: .#READY_WORDS
+RESOURCE_SHARES: .#RESOURCE_SHARES
+RawDoc: .#RawDoc
+ReadOptions: .#ReadOptions
+Readiness: .#Readiness
+ReadinessFacts: .#ReadinessFacts
+RefEnds: .#RefEnds
+ReplacedLookup: .#ReplacedLookup
+SERVES_ENTRY: .#SERVES_ENTRY
+SIZES: .#SIZES
+SIZE_HOURS: .#SIZE_HOURS
+SIZE_WEIGHT: .#SIZE_WEIGHT
+SPEEDUP_RESOURCES: .#SPEEDUP_RESOURCES
+STALE_ITEM_DAYS: .#STALE_ITEM_DAYS
+STATUSES: .#STATUSES
+STATUS_WORDS: .#STATUS_WORDS
+SetEffect: .#SetEffect
+Size: .#Size
+StateSource: .#StateSource
+Status: .#Status
+StatusCounts: .#StatusCounts
+StatusWords: .#StatusWords
+StoreRecords: .#StoreRecords
+TrackerDocs: .#TrackerDocs
+TrackerItem: .#TrackerItem
+TreeGoal: .#TreeGoal
+USER_LAYERS: .#USER_LAYERS
+UnreadableDoc: .#UnreadableDoc
+VELOCITY_DAYS: .#VELOCITY_DAYS
+WORK_FLOW_FILTERS: .#WORK_FLOW_FILTERS
+WORK_LEVELS: .#WORK_LEVELS
+WorkFlow: .#WorkFlow
+WorkFlowFilters: .#WorkFlowFilters
+WorkFlowInput: .#WorkFlowInput
+WorkGauge: .#WorkGauge
+WorkGoal: .#WorkGoal
+WorkIssue: .#WorkIssue
+WorkItemsError: .#WorkItemsError
+WorkItemsErrorCode: .#WorkItemsErrorCode
+WorkLevel: .#WorkLevel
+WorkLink: .#WorkLink
+WorkLinkKind: .#WorkLinkKind
+WorkLinkSet: .#WorkLinkSet
+WorkNode: .#WorkNode
+WorkNodeLevel: .#WorkNodeLevel
+WorkNodeLinks: .#WorkNodeLinks
+WorkParent: .#WorkParent
+WorkPoints: .#WorkPoints
+WorkProblem: .#WorkProblem
+WorkRef: .#WorkRef
+WorkScope: .#WorkScope
+WorkSource: .#WorkSource
+WorkStates: .#WorkStates
+WorkTree: .#WorkTree
+WorkTreeCounts: .#WorkTreeCounts
+WorkTreeInput: .#WorkTreeInput
+blockedByProblems: .#blockedByProblems
+buildBacklog: .#buildBacklog
+buildImpactGraph: .#buildImpactGraph
+changedOf: .#changedOf
+closedDay: .#closedDay
+countItems: .#countItems
+dependencyCycles: .#dependencyCycles
+depsOf: .#depsOf
+documentProblems: .#documentProblems
+donePartsProblem: .#donePartsProblem
+edgeKey: .#edgeKey
+epicsAbove: .#epicsAbove
+forecastOf: .#forecastOf
+gatesOf: .#gatesOf
+goalOf: .#goalOf
+hasAcceptance: .#hasAcceptance
+historyOf: .#historyOf
+ideaRefOf: .#ideaRefOf
+impactFieldsOf: .#impactFieldsOf
+impactModel: .#impactModel
+impactProblems: .#impactProblems
+impactRecords: .#impactRecords
+impactTargetOf: .#impactTargetOf
+isBlockedDoc: .#isBlockedDoc
+isLinkUrl: .#isLinkUrl
+isOpen: .#isOpen
+isReadyWord: .#isReadyWord
+itemsGauge: .#itemsGauge
+layerOf: .#layerOf
+levelOf: .#levelOf
+linksOf: .#linksOf
+longestChain: .#longestChain
+lostLinks: .#lostLinks
+madeDay: .#madeDay
+memoryStore: .#memoryStore
+mergedIntoOf: .#mergedIntoOf
+mergesOf: .#mergesOf
+normalizeStatus: .#normalizeStatus
+parentOf: .#parentOf
+parentRefOf: .#parentRefOf
+parentStatus: .#parentStatus
+parkEnd: .#parkEnd
+parkHolds: .#parkHolds
+parkOf: .#parkOf
+parseBlockedBy: .#parseBlockedBy
+parsePriority: .#parsePriority
+parseSize: .#parseSize
+partStateOf: .#partStateOf
+partsGauge: .#partsGauge
+partsOf: .#partsOf
+pick: .#pick
+pointsOf: .#pointsOf
+pointsSum: .#pointsSum
+readItem: .#readItem
+readRecords: .#readRecords
+readiness: .#readiness
+requireReadable: .#requireReadable
+resolveRef: .#resolveRef
+savedPart: .#savedPart
+scopeOf: .#scopeOf
+scopeProblem: .#scopeProblem
+score: .#score
+servesList: .#servesList
+servesOf: .#servesOf
+standingKeyOf: .#standingKeyOf
+statusOfDoc: .#statusOfDoc
+statusOfWord: .#statusOfWord
+statusWords: .#statusWords
+subtaskGauge: .#subtaskGauge
+underParents: .#underParents
+unreadRefs: .#unreadRefs
+wordKey: .#wordKey
+workFieldProblems: .#workFieldProblems
+workFlow: .#workFlow
+workIssues: .#workIssues
+workLinksOf: .#workLinksOf
+workRefOf: .#workRefOf
+workStates: .#workStates
+workTree: .#workTree
+workWeight: .#workWeight
+
+## ./status (build/status.d.ts): names
+
+STATUSES: .#STATUSES
+STATUS_WORDS: .#STATUS_WORDS
+Status: .#Status
+StatusWords: .#StatusWords
+normalizeStatus: .#normalizeStatus
+statusOfWord: .#statusOfWord
+statusWords: .#statusWords
+wordKey: .#wordKey
+
+## ./items (build/items.d.ts): names
+
+BLOCKER_SHAPES: .#BLOCKER_SHAPES
+BlockerRef: .#BlockerRef
+COUNT_ONLY_RULES: .#COUNT_ONLY_RULES
+DEFAULT_PRIORITY: .#DEFAULT_PRIORITY
+DEFAULT_SIZE: .#DEFAULT_SIZE
+FIELD_ALIASES: .#FIELD_ALIASES
+GateNumber: .#GateNumber
+GroupGauge: .#GroupGauge
+HistoryEntry: .#HistoryEntry
+IMPACT_FACTOR_MAX: .#IMPACT_FACTOR_MAX
+IMPACT_RESOURCES: .#IMPACT_RESOURCES
+IMPACT_TARGET_SHAPES: .#IMPACT_TARGET_SHAPES
+ImpactFields: .#ImpactFields
+ImpactTarget: .#ImpactTarget
+Issue: .#Issue
+ItemPart: .#ItemPart
+LAYERS: .#LAYERS
+Layer: .#Layer
+Link: .#Link
+Merges: .#Merges
+OLD_LINK_FIELDS: .#OLD_LINK_FIELDS
+OTHER_GROUP: .#OTHER_GROUP
+POINTS: .#POINTS
+POINT_BANDS: .#POINT_BANDS
+PRIORITIES: .#PRIORITIES
+PRIORITY_WEIGHT: .#PRIORITY_WEIGHT
+Park: .#Park
+PartState: .#PartState
+PartsGauge: .#PartsGauge
+PartsGroupGauge: .#PartsGroupGauge
+Points: .#Points
+Priority: .#Priority
+READY_WORDS: .#READY_WORDS
+RawDoc: .#RawDoc
+ReadOptions: .#ReadOptions
+Readiness: .#Readiness
+ReadinessFacts: .#ReadinessFacts
+RefEnds: .#RefEnds
+ReplacedLookup: .#ReplacedLookup
+SERVES_ENTRY: .#SERVES_ENTRY
+SIZES: .#SIZES
+SIZE_WEIGHT: .#SIZE_WEIGHT
+SPEEDUP_RESOURCES: .#SPEEDUP_RESOURCES
+STALE_ITEM_DAYS: .#STALE_ITEM_DAYS
+STATUSES: .#STATUSES
+STATUS_WORDS: .#STATUS_WORDS
+Size: .#Size
+Status: .#Status
+StatusWords: .#StatusWords
+TrackerItem: .#TrackerItem
+USER_LAYERS: .#USER_LAYERS
+WORK_LEVELS: .#WORK_LEVELS
+WorkIssue: .#WorkIssue
+WorkLevel: .#WorkLevel
+WorkLink: .#WorkLink
+WorkLinkKind: .#WorkLinkKind
+WorkParent: .#WorkParent
+WorkProblem: .#WorkProblem
+WorkRef: .#WorkRef
+WorkScope: .#WorkScope
+WorkSource: .#WorkSource
+blockedByProblems: .#blockedByProblems
+changedOf: .#changedOf
+closedDay: .#closedDay
+dependencyCycles: .#dependencyCycles
+depsOf: .#depsOf
+documentProblems: .#documentProblems
+donePartsProblem: .#donePartsProblem
+gatesOf: .#gatesOf
+hasAcceptance: .#hasAcceptance
+historyOf: .#historyOf
+ideaRefOf: .#ideaRefOf
+impactFieldsOf: .#impactFieldsOf
+impactProblems: .#impactProblems
+impactTargetOf: .#impactTargetOf
+isBlockedDoc: .#isBlockedDoc
+isLinkUrl: .#isLinkUrl
+isOpen: .#isOpen
+isReadyWord: .#isReadyWord
+layerOf: .#layerOf
+levelOf: .#levelOf
+linksOf: .#linksOf
+madeDay: .#madeDay
+mergedIntoOf: .#mergedIntoOf
+mergesOf: .#mergesOf
+normalizeStatus: .#normalizeStatus
+parentOf: .#parentOf
+parentRefOf: .#parentRefOf
+parentStatus: .#parentStatus
+parkEnd: .#parkEnd
+parkHolds: .#parkHolds
+parkOf: .#parkOf
+parseBlockedBy: .#parseBlockedBy
+parsePriority: .#parsePriority
+parseSize: .#parseSize
+partStateOf: .#partStateOf
+partsGauge: .#partsGauge
+partsOf: .#partsOf
+pick: .#pick
+pointsOf: .#pointsOf
+readItem: .#readItem
+readiness: .#readiness
+resolveRef: .#resolveRef
+scopeOf: .#scopeOf
+scopeProblem: .#scopeProblem
+score: .#score
+servesList: .#servesList
+servesOf: .#servesOf
+standingKeyOf: .#standingKeyOf
+statusOfDoc: .#statusOfDoc
+statusOfWord: .#statusOfWord
+statusWords: .#statusWords
+unreadRefs: .#unreadRefs
+wordKey: .#wordKey
+workFieldProblems: .#workFieldProblems
+workIssues: .#workIssues
+workLinksOf: .#workLinksOf
+workRefOf: .#workRefOf
+workWeight: .#workWeight
+
+## ./backlog (build/backlog.d.ts): names
+
+AreaLabel: .#AreaLabel
+AreaStat: .#AreaStat
+Backlog: .#Backlog
+BacklogInput: .#BacklogInput
+BacklogItem: .#BacklogItem
+NestedItem: .#NestedItem
+PROGRESS_FUTURE_DAYS: .#PROGRESS_FUTURE_DAYS
+PROGRESS_PAST_DAYS: .#PROGRESS_PAST_DAYS
+ProgressPoint: .#ProgressPoint
+StatusCounts: .#StatusCounts
+buildBacklog: .#buildBacklog
+countItems: .#countItems
+longestChain: .#longestChain
+underParents: .#underParents
+
+## ./tree (build/tree.d.ts): names
+
+PRODUCT_GOALS: .#PRODUCT_GOALS
+TreeGoal: .#TreeGoal
+WorkGauge: .#WorkGauge
+WorkGoal: .#WorkGoal
+WorkLinkSet: .#WorkLinkSet
+WorkNode: .#WorkNode
+WorkNodeLevel: .#WorkNodeLevel
+WorkNodeLinks: .#WorkNodeLinks
+WorkPoints: .#WorkPoints
+WorkTree: .#WorkTree
+WorkTreeCounts: .#WorkTreeCounts
+WorkTreeInput: .#WorkTreeInput
+itemsGauge: .#itemsGauge
+pointsSum: .#pointsSum
+subtaskGauge: .#subtaskGauge
+workTree: .#workTree
+
+## ./flow (build/flow.d.ts): names
+
+FLOW_DEFAULT_DAYS: .#FLOW_DEFAULT_DAYS
+FLOW_MAX_DAYS: .#FLOW_MAX_DAYS
+FORECAST_LEVEL: .#FORECAST_LEVEL
+FORECAST_MIN_DAYS: .#FORECAST_MIN_DAYS
+FORECAST_SEED: .#FORECAST_SEED
+FlowCount: .#FlowCount
+FlowDay: .#FlowDay
+FlowForecast: .#FlowForecast
+FlowGroup: .#FlowGroup
+VELOCITY_DAYS: .#VELOCITY_DAYS
+WORK_FLOW_FILTERS: .#WORK_FLOW_FILTERS
+WorkFlow: .#WorkFlow
+WorkFlowFilters: .#WorkFlowFilters
+WorkFlowInput: .#WorkFlowInput
+forecastOf: .#forecastOf
+workFlow: .#workFlow
+
+## ./impact (build/impact.d.ts): names
+
+EdgeEffect: .#EdgeEffect
+Effect: .#Effect
+IMPACT_DAMPING: .#IMPACT_DAMPING
+IMPACT_HORIZON_DAYS: .#IMPACT_HORIZON_DAYS
+ImpactEdge: .#ImpactEdge
+ImpactGraph: .#ImpactGraph
+ImpactGraphInput: .#ImpactGraphInput
+ImpactGroup: .#ImpactGroup
+ImpactItem: .#ImpactItem
+ImpactModel: .#ImpactModel
+ImpactOptions: .#ImpactOptions
+ImpactRecord: .#ImpactRecord
+ImpactSpeed: .#ImpactSpeed
+RESOURCE_SHARES: .#RESOURCE_SHARES
+SIZE_HOURS: .#SIZE_HOURS
+SetEffect: .#SetEffect
+buildImpactGraph: .#buildImpactGraph
+edgeKey: .#edgeKey
+epicsAbove: .#epicsAbove
+impactModel: .#impactModel
+impactRecords: .#impactRecords
+savedPart: .#savedPart
+
+## ./node (build/node.d.ts): names
+
+FolderStoreOptions: ./node#FolderStoreOptions
+folderStore: ./node#folderStore
+
+## ./procedures (build/procedures.d.ts): names
+
+type CheckInput: ./procedures#CheckInput
+type CheckOutput: ./procedures#CheckOutput
+type CheckProblem: ./procedures#CheckProblem
+type FactorChange: ./procedures#FactorChange
+type ForecastInput: ./procedures#ForecastInput
+type ImpactInput: ./procedures#ImpactInput
+type ImpactOutput: ./procedures#ImpactOutput
+type ItemListInput: ./procedures#ItemListInput
+type ItemListOutput: ./procedures#ItemListOutput
+type ItemRow: ./procedures#ItemRow
+type ProgressInput: ./procedures#ProgressInput
+type ProgressOutput: ./procedures#ProgressOutput
+type RankInput: ./procedures#RankInput
+type RankOutput: ./procedures#RankOutput
+STORE_READ_SPAN: ./procedures#STORE_READ_SPAN
+type SavedHours: ./procedures#SavedHours
+type TreeInput: ./procedures#TreeInput
+type TreeOutput: ./procedures#TreeOutput
+WORK_ITEMS_ATTRIBUTES: ./procedures#WORK_ITEMS_ATTRIBUTES
+WORK_ITEMS_DURATION: ./procedures#WORK_ITEMS_DURATION
+WORK_ITEMS_FAILURE: ./procedures#WORK_ITEMS_FAILURE
+WORK_ITEMS_SCOPE: ./procedures#WORK_ITEMS_SCOPE
+WorkItemsSettings: ./procedures#WorkItemsSettings
+createWorkItemsModule: ./procedures#createWorkItemsModule
+createWorkItemsProcedures: ./procedures#createWorkItemsProcedures
+
+## Declarations
+
+### .#AreaLabel
+export interface AreaLabel {
+  readonly label?: string;
+  readonly what?: string;
+}
+
+### .#AreaStat
+export interface AreaStat {
+  readonly key: string;
+  readonly label: string;
+  readonly what: string;
+  readonly counts: StatusCounts;
+  readonly doneShare: number;
+  readonly workLeft: number;
+}
+
+### .#BLOCKER_SHAPES
+export declare const BLOCKER_SHAPES = "<tracker>/<id> (an item of a tracker), <id> (an item of the same tracker) or ask:<id> (a question to a person)";
+
+### .#Backlog
+export interface Backlog {
+  readonly today: string;
+  readonly items: readonly BacklogItem[];
+  readonly byId: ReadonlyMap<string, BacklogItem>;
+  readonly counts: StatusCounts;
+  readonly next: readonly BacklogItem[];
+  readonly active: readonly BacklogItem[];
+  readonly waiting: readonly BacklogItem[];
+  readonly blocked: readonly BacklogItem[];
+  readonly areas: readonly AreaStat[];
+  readonly progress: readonly ProgressPoint[];
+  readonly undated: number;
+  readonly longest: readonly BacklogItem[];
+}
+
+### .#BacklogInput
+export interface BacklogInput {
+  readonly docs: readonly RawDoc[];
+  readonly today: string;
+  readonly now?: number;
+  readonly tracker?: string;
+  readonly states?: WorkStates;
+  readonly settled?: ReadonlyMap<string, boolean>;
+  readonly areas?: Readonly<Record<string, AreaLabel>>;
+  readonly words?: StatusWords;
+}
+
+### .#BacklogItem
+export interface BacklogItem extends TrackerItem {
+  readonly openDeps: readonly string[];
+  readonly outside: readonly string[];
+  readonly parent: string | null;
+  readonly children: readonly string[];
+  readonly needs: readonly string[];
+  readonly dependents: readonly string[];
+  readonly unblocks: number;
+  readonly score: number;
+  readonly ready: boolean;
+  readonly stale: boolean;
+  readonly areaLabel: string;
+}
+
+### .#BlockerRef
+export type BlockerRef = {
+  readonly kind: "item";
+  readonly ref: string;
+  readonly tracker: string | null;
+  readonly id: string;
+} | {
+  readonly kind: "ask";
+  readonly ref: string;
+  readonly id: string;
+};
+
+### .#COUNT_ONLY_RULES
+export declare const COUNT_ONLY_RULES: ReadonlySet<string>;
+
+### .#DEFAULT_PRIORITY
+export declare const DEFAULT_PRIORITY: Priority;
+
+### .#DEFAULT_SIZE
+export declare const DEFAULT_SIZE: Size;
+
+### .#EdgeEffect
+export interface EdgeEffect extends ImpactEdge {
+  readonly targets: number;
+  readonly hours: number;
+  readonly saved: number;
+}
+
+### .#Effect
+export interface Effect {
+  readonly direct: number;
+  readonly total: number;
+  readonly targets: readonly {
+    readonly ref: string;
+    readonly direct: number;
+    readonly total: number;
+  }[];
+}
+
+### .#FIELD_ALIASES
+export declare const FIELD_ALIASES: Readonly<Record<string, readonly string[]>>;
+
+### .#FLOW_DEFAULT_DAYS
+export declare const FLOW_DEFAULT_DAYS = 56;
+
+### .#FLOW_MAX_DAYS
+export declare const FLOW_MAX_DAYS = 366;
+
+### .#FORECAST_LEVEL
+export declare const FORECAST_LEVEL = .8;
+
+### .#FORECAST_MIN_DAYS
+export declare const FORECAST_MIN_DAYS = 7;
+
+### .#FORECAST_SEED
+export declare const FORECAST_SEED: number;
+
+### .#FlowCount
+export interface FlowCount {
+  readonly items: number;
+  readonly points: number;
+}
+
+### .#FlowDay
+export interface FlowDay {
+  readonly day: string;
+  readonly done: FlowCount;
+  readonly made: FlowCount;
+  readonly open: FlowCount;
+  readonly velocity: number;
+}
+
+### .#FlowForecast
+export interface FlowForecast {
+  readonly kind: "band" | "late" | "none" | "short" | "empty";
+  readonly open: number;
+  readonly done: number;
+  readonly made: number;
+  readonly low: number | null;
+  readonly high: number | null;
+  readonly lowDay: string | null;
+  readonly highDay: string | null;
+}
+
+### .#FlowGroup
+export interface FlowGroup extends FlowCount {
+  readonly name: string;
+}
+
+### .#GateNumber
+export interface GateNumber {
+  readonly name: string;
+  readonly value: number;
+  readonly limit?: number;
+  readonly unit?: string;
+  readonly better: "lower" | "higher";
+  readonly at?: string;
+  readonly url?: string;
+}
+
+### .#GroupGauge
+export interface GroupGauge {
+  readonly total: number;
+  readonly done: number;
+  readonly active: number;
+  readonly left: number;
+  readonly doneShare: number;
+  readonly activeShare: number;
+  readonly byWeight: boolean;
+  readonly weight: number;
+  readonly unit: string;
+}
+
+### .#HistoryEntry
+export interface HistoryEntry {
+  readonly at: string;
+  readonly status: Status;
+  readonly word?: string;
+  readonly note?: string;
+}
+
+### .#IMPACT_DAMPING
+export declare const IMPACT_DAMPING = .85;
+
+### .#IMPACT_FACTOR_MAX
+export declare const IMPACT_FACTOR_MAX = 10;
+
+### .#IMPACT_HORIZON_DAYS
+export declare const IMPACT_HORIZON_DAYS = 30;
+
+### .#IMPACT_RESOURCES
+export declare const IMPACT_RESOURCES: readonly string[];
+
+### .#IMPACT_TARGET_SHAPES
+export declare const IMPACT_TARGET_SHAPES: string;
+
+### .#ImpactEdge
+export interface ImpactEdge {
+  readonly from: string;
+  readonly to: string;
+  readonly factor: number;
+  readonly why: string;
+}
+
+### .#ImpactFields
+export interface ImpactFields {
+  readonly value: number | null;
+  readonly valueOnce: number | null;
+  readonly estimateHours: number | null;
+  readonly speeds: readonly {
+    readonly to: string;
+    readonly factor: number;
+  }[];
+}
+
+### .#ImpactGraph
+export interface ImpactGraph {
+  readonly items: readonly ImpactItem[];
+  readonly edges: readonly ImpactEdge[];
+  readonly groups: Readonly<Record<string, ImpactGroup>>;
+  readonly epics: Readonly<Record<string, string>>;
+}
+
+### .#ImpactGraphInput
+export interface ImpactGraphInput {
+  readonly records: readonly ImpactRecord[];
+  readonly queueOf?: (record: ImpactRecord) => string | null;
+  readonly resourceShares?: Readonly<Record<string, number>>;
+  readonly sizeHours?: Readonly<Record<Size, number>>;
+}
+
+### .#ImpactGroup
+export interface ImpactGroup {
+  readonly share: number;
+  readonly members: readonly string[] | null;
+}
+
+### .#ImpactItem
+export interface ImpactItem {
+  readonly ref: string;
+  readonly title: string;
+  readonly hours: number;
+  readonly assumed: boolean;
+  readonly epic: string | null;
+}
+
+### .#ImpactModel
+export interface ImpactModel<G extends ImpactGraph = ImpactGraph> {
+  readonly graph: G;
+  effectOf(ref: string, factors?: ReadonlyMap<string, number>): Effect;
+  linksOf(ref: string, factors?: ReadonlyMap<string, number>): readonly EdgeEffect[];
+  effectOfSet(refs: readonly string[], factors?: ReadonlyMap<string, number>): SetEffect;
+  byEpic(effect: Effect): ReadonlyMap<string, number>;
+}
+
+### .#ImpactOptions
+export interface ImpactOptions {
+  readonly horizonDays?: number;
+  readonly damping?: number;
+}
+
+### .#ImpactRecord
+export interface ImpactRecord {
+  readonly ref: string;
+  readonly tracker: string;
+  readonly title: string;
+  readonly status: Status;
+  readonly level: WorkLevel;
+  readonly parent: string | null;
+  readonly area: string;
+  readonly size: Size | null;
+  readonly estimateHours: number | null;
+  readonly speeds: readonly ImpactSpeed[];
+}
+
+### .#ImpactSpeed
+export interface ImpactSpeed {
+  readonly to: string;
+  readonly factor: number;
+  readonly why: string;
+}
+
+### .#ImpactTarget
+export type ImpactTarget = {
+  readonly kind: "item" | "area";
+  readonly tracker: string;
+  readonly id: string;
+} | {
+  readonly kind: "queue" | "resource";
+  readonly id: string;
+};
+
+### .#Issue
+export interface Issue {
+  readonly level: "error" | "warning";
+  readonly doc: string;
+  readonly field: string;
+  readonly message: string;
+  readonly rule?: string;
+}
+
+### .#ItemPart
+export interface ItemPart {
+  readonly id: string;
+  readonly title: string;
+  readonly state: PartState;
+  readonly weight: number | null;
+  readonly note?: string;
+  readonly group?: string;
+  readonly replacedBy?: readonly string[];
+}
+
+### .#ItemStore
+export interface ItemStore {
+  readonly reads?: readonly string[];
+  trackers(): readonly string[] | Promise<readonly string[]>;
+  read(tracker: string): TrackerDocs | null | Promise<TrackerDocs | null>;
+}
+
+### .#LAYERS
+export declare const LAYERS: readonly ["design", "data", "procedures", "ui", "observability", "tests", "ops", "docs", "slice"];
+
+### .#Layer
+export type Layer = (typeof LAYERS)[number];
+
+### .#Link
+export interface Link {
+  readonly label: string;
+  readonly url: string;
+}
+
+### .#Merges
+export interface Merges {
+  standing(key: string): string;
+  closed<T extends Pick<TrackerItem, "id" | "status">>(tracker: string, item: T): T;
+}
+
+### .#NestedItem
+export interface NestedItem {
+  readonly item: BacklogItem;
+  readonly depth: number;
+}
+
+### .#OLD_LINK_FIELDS
+export declare const OLD_LINK_FIELDS: readonly ["relatedTo", "related", "unblocks", "dependencies"];
+
+### .#OTHER_GROUP
+export declare const OTHER_GROUP = "Other";
+
+### .#POINTS
+export declare const POINTS: readonly [1, 2, 3, 5, 8, 13];
+
+### .#POINT_BANDS
+export declare const POINT_BANDS: Readonly<Record<Size, readonly Points[]>>;
+
+### .#PRIORITIES
+export declare const PRIORITIES: readonly Priority[];
+
+### .#PRIORITY_WEIGHT
+export declare const PRIORITY_WEIGHT: Readonly<Record<Priority, number>>;
+
+### .#PRODUCT_GOALS
+export declare const PRODUCT_GOALS = "products";
+
+### .#PROGRESS_FUTURE_DAYS
+export declare const PROGRESS_FUTURE_DAYS = 366;
+
+### .#PROGRESS_PAST_DAYS
+export declare const PROGRESS_PAST_DAYS = 3650;
+
+### .#Park
+export interface Park {
+  readonly until: string | null;
+  readonly reason?: string;
+  readonly on?: string;
+}
+
+### .#PartState
+export type PartState = "done" | "active" | "left" | "dropped";
+
+### .#PartsGauge
+export interface PartsGauge extends GroupGauge {
+  readonly groups: readonly PartsGroupGauge[];
+}
+
+### .#PartsGroupGauge
+export interface PartsGroupGauge extends GroupGauge {
+  readonly name: string;
+}
+
+### .#Points
+export type Points = (typeof POINTS)[number];
+
+### .#Priority
+export type Priority = "P0" | "P1" | "P2" | "P3";
+
+### .#ProgressPoint
+export interface ProgressPoint {
+  readonly day: string;
+  readonly done: number;
+  readonly scope: number;
+}
+
+### .#READY_WORDS
+export declare const READY_WORDS: readonly string[];
+
+### .#RESOURCE_SHARES
+export declare const RESOURCE_SHARES: Readonly<Record<string, number>>;
+
+### .#RawDoc
+export interface RawDoc {
+  readonly id: string;
+  readonly data: unknown;
+}
+
+### .#ReadOptions
+export interface ReadOptions {
+  readonly oldNames?: boolean;
+  readonly words?: StatusWords;
+}
+
+### .#Readiness
+export type Readiness = "ready" | "active" | "stale" | "parked" | "blocked" | "waiting" | "closed" | "epic";
+
+### .#ReadinessFacts
+export interface ReadinessFacts {
+  readonly status: Status;
+  readonly openDeps: number;
+  readonly parked: boolean;
+  readonly changed: string | null;
+  readonly epic?: boolean;
+}
+
+### .#RefEnds
+export interface RefEnds {
+  readonly ends: readonly string[];
+  readonly missing: readonly string[];
+  readonly cycle: boolean;
+}
+
+### .#ReplacedLookup
+export type ReplacedLookup = (key: string) => readonly string[] | undefined;
+
+### .#SERVES_ENTRY
+export declare const SERVES_ENTRY: RegExp;
+
+### .#SIZES
+export declare const SIZES: readonly Size[];
+
+### .#SIZE_HOURS
+export declare const SIZE_HOURS: Readonly<Record<Size, number>>;
+
+### .#SIZE_WEIGHT
+export declare const SIZE_WEIGHT: Readonly<Record<Size, number>>;
+
+### .#SPEEDUP_RESOURCES
+export declare const SPEEDUP_RESOURCES: readonly string[];
+
+### .#STALE_ITEM_DAYS
+export declare const STALE_ITEM_DAYS = 30;
+
+### .#STATUSES
+export declare const STATUSES: readonly Status[];
+
+### .#STATUS_WORDS
+export declare const STATUS_WORDS: StatusWords;
+
+### .#SetEffect
+export interface SetEffect {
+  readonly direct: number;
+  readonly total: number;
+  readonly together: number;
+  readonly tasks: readonly {
+    readonly ref: string;
+    readonly direct: number;
+    readonly total: number;
+  }[];
+  readonly epics: ReadonlyMap<string, number>;
+}
+
+### .#Size
+export type Size = "XS" | "S" | "M" | "L" | "XL";
+
+### .#StateSource
+export interface StateSource {
+  readonly tracker: string;
+  readonly items: readonly Pick<TrackerItem, "id" | "status" | "deps" | "extra">[];
+  readonly unreadable?: readonly string[];
+}
+
+### .#Status
+export type Status = "active" | "waiting" | "blocked" | "later" | "done" | "dropped";
+
+### .#StatusCounts
+export type StatusCounts = Readonly<Record<Status, number>> & {
+  readonly ready: number;
+  readonly total: number;
+};
+
+### .#StatusWords
+export type StatusWords = Readonly<Record<Status, readonly string[]>>;
+
+### .#StoreRecords
+export interface StoreRecords {
+  readonly sources: readonly WorkSource[];
+  readonly goals: readonly WorkGoal[];
+  readonly docs: ReadonlyMap<string, readonly RawDoc[]>;
+  readonly unreadable: readonly (UnreadableDoc & {
+    readonly tracker: string;
+  })[];
+}
+
+### .#TrackerDocs
+export interface TrackerDocs {
+  readonly items: readonly RawDoc[];
+  readonly goals?: readonly RawDoc[];
+  readonly ideas?: readonly string[];
+  readonly unreadable?: readonly UnreadableDoc[];
+}
+
+### .#TrackerItem
+export interface TrackerItem {
+  readonly id: string;
+  readonly title: string;
+  readonly status: Status;
+  readonly word: string;
+  readonly area: string;
+  readonly priority: Priority | null;
+  readonly size: Size | null;
+  readonly deps: readonly string[];
+  readonly summary: string;
+  readonly ask: string;
+  readonly blockedBy: string;
+  readonly blockedReason: string;
+  readonly owner: string;
+  readonly order: number | null;
+  readonly created: string | null;
+  readonly started: string | null;
+  readonly shipped: string | null;
+  readonly due: string | null;
+  readonly updated: string | null;
+  readonly links: readonly Link[];
+  readonly history: readonly HistoryEntry[];
+  readonly gates: readonly GateNumber[];
+  readonly parts: readonly ItemPart[];
+  readonly partsUnit: string;
+  readonly parked: Park | null;
+  readonly goal: string;
+  readonly serves: readonly string[];
+  readonly model: string;
+  readonly extra: Readonly<Record<string, unknown>>;
+}
+
+### .#TreeGoal
+export interface TreeGoal {
+  readonly id: string;
+  readonly title: string;
+  readonly product: string;
+  readonly order: number | null;
+  readonly parts: readonly Pick<ItemPart, "id" | "title" | "state">[];
+}
+
+### .#USER_LAYERS
+export declare const USER_LAYERS: readonly Layer[];
+
+### .#UnreadableDoc
+export interface UnreadableDoc {
+  readonly doc: string;
+  readonly message: string;
+}
+
+### .#VELOCITY_DAYS
+export declare const VELOCITY_DAYS = 7;
+
+### .#WORK_FLOW_FILTERS
+export declare const WORK_FLOW_FILTERS: z.ZodType<WorkFlowFilters>;
+
+### .#WORK_LEVELS
+export declare const WORK_LEVELS: readonly ["epic", "item"];
+
+### .#WorkFlow
+export interface WorkFlow {
+  readonly from: string;
+  readonly to: string;
+  readonly days: readonly FlowDay[];
+  readonly openBy: {
+    readonly area: readonly FlowGroup[];
+    readonly layer: readonly FlowGroup[];
+  };
+  readonly totals: {
+    readonly done: FlowCount;
+    readonly made: FlowCount;
+    readonly open: FlowCount;
+  };
+  readonly forecast: {
+    readonly items: FlowForecast;
+    readonly points: FlowForecast;
+  };
+  readonly pointed: number;
+  readonly unpointed: number;
+  readonly undated: number;
+}
+
+### .#WorkFlowFilters
+export interface WorkFlowFilters {
+  readonly trackers?: readonly string[] | undefined;
+  readonly areas?: readonly string[] | undefined;
+  readonly layers?: readonly Layer[] | undefined;
+  readonly days?: number | undefined;
+}
+
+### .#WorkFlowInput
+export interface WorkFlowInput {
+  readonly sources: readonly WorkSource[];
+  readonly today: string;
+  readonly filters?: WorkFlowFilters;
+  readonly seed?: number;
+}
+
+### .#WorkGauge
+export interface WorkGauge {
+  readonly done: number;
+  readonly total: number;
+  readonly unit: "subtasks" | "items";
+  readonly share: number;
+}
+
+### .#WorkGoal
+export interface WorkGoal {
+  readonly tracker: string;
+  readonly goal: TreeGoal;
+}
+
+### .#WorkIssue
+export interface WorkIssue extends Issue {
+  readonly tracker: string;
+  readonly rule: string;
+}
+
+### .#WorkItemsError
+export declare class WorkItemsError extends Error {
+  override readonly name: string;
+  readonly code: WorkItemsErrorCode;
+  constructor(code: WorkItemsErrorCode, message: string, options?: ErrorOptions);
+}
+
+### .#WorkItemsErrorCode
+export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "LINK_UNKNOWN" | "GOAL_UNKNOWN" | "STORE_UNREADABLE";
+
+### .#WorkLevel
+export type WorkLevel = (typeof WORK_LEVELS)[number];
+
+### .#WorkLink
+export interface WorkLink {
+  readonly kind: WorkLinkKind;
+  readonly target: string;
+  readonly field: "deps" | "blockedBy" | "parent" | "serves" | "goal" | "relates" | "replacedBy" | "parts";
+  readonly part?: string;
+}
+
+### .#WorkLinkKind
+export type WorkLinkKind = "blocks" | "partOf" | "relates" | "replacedBy";
+
+### .#WorkLinkSet
+export type WorkLinkSet = Readonly<Record<WorkLinkKind, readonly string[]>>;
+
+### .#WorkNode
+export interface WorkNode {
+  readonly key: string;
+  readonly level: WorkNodeLevel;
+  readonly tracker: string | null;
+  readonly id: string;
+  readonly title: string;
+  readonly status: Status | PartState | null;
+  readonly gauge: WorkGauge | null;
+  readonly points: number | null;
+  readonly sum: WorkPoints | null;
+  readonly layer: Layer | null;
+  readonly size: Size | null;
+  readonly links?: WorkNodeLinks;
+  readonly replacedBy?: RefEnds;
+  readonly children: readonly WorkNode[];
+}
+
+### .#WorkNodeLevel
+export type WorkNodeLevel = "product" | "goal" | "part" | "epic" | "item" | "subtask" | "none";
+
+### .#WorkNodeLinks
+export interface WorkNodeLinks {
+  readonly out: WorkLinkSet;
+  readonly back: WorkLinkSet;
+}
+
+### .#WorkParent
+export type WorkParent = {
+  readonly kind: "epic";
+  readonly ref: string;
+} | {
+  readonly kind: "part";
+  readonly serves: string;
+} | {
+  readonly kind: "goal";
+  readonly goal: string;
+};
+
+### .#WorkPoints
+export interface WorkPoints {
+  readonly total: number;
+  readonly done: number;
+  readonly share: number;
+  readonly unpointed: number;
+}
+
+### .#WorkProblem
+export interface WorkProblem {
+  readonly level: "error" | "warning";
+  readonly field: string;
+  readonly message: string;
+  readonly rule: string;
+}
+
+### .#WorkRef
+export interface WorkRef {
+  readonly tracker: string;
+  readonly id: string;
+  readonly key: string;
+  readonly named: boolean;
+}
+
+### .#WorkScope
+export interface WorkScope {
+  readonly in: readonly string[];
+  readonly out: readonly string[];
+}
+
+### .#WorkSource
+export interface WorkSource {
+  readonly tracker: string;
+  readonly items: readonly TrackerItem[];
+  readonly ideas?: readonly string[];
+  readonly unreadable?: readonly string[];
+  readonly unreadableIdeas?: readonly string[];
+}
+
+### .#WorkStates
+export interface WorkStates {
+  readonly merges: Merges;
+  status(key: string): Status | null;
+  open(key: string): boolean | null;
+  held(key: string): readonly string[];
+  unblocks(key: string): number;
+  waits(key: string): readonly string[];
+}
+
+### .#WorkTree
+export interface WorkTree {
+  readonly roots: readonly WorkNode[];
+  readonly counts: WorkTreeCounts;
+}
+
+### .#WorkTreeCounts
+export interface WorkTreeCounts {
+  readonly goals: number;
+  readonly epics: number;
+  readonly items: number;
+  readonly noParent: number;
+  readonly closedNoParent: number;
+}
+
+### .#WorkTreeInput
+export interface WorkTreeInput {
+  readonly sources: readonly WorkSource[];
+  readonly goals: readonly WorkGoal[];
+  readonly goalTracker?: string;
+  readonly trackers?: readonly string[];
+  readonly goal?: string;
+  readonly closed?: boolean;
+}
+
+### .#blockedByProblems
+export declare function blockedByProblems(data: unknown, words?: StatusWords, shapes?: string): string[];
+
+### .#buildBacklog
+export declare function buildBacklog(input: BacklogInput): Backlog;
+
+### .#buildImpactGraph
+export declare function buildImpactGraph(input: ImpactGraphInput): ImpactGraph;
+
+### .#changedOf
+export declare function changedOf(data: unknown): string | null;
+
+### .#closedDay
+export declare function closedDay(item: Pick<TrackerItem, "status" | "created" | "history" | "shipped" | "updated">): string | null;
+
+### .#countItems
+export declare function countItems(items: readonly Pick<BacklogItem, "status" | "ready">[]): StatusCounts;
+
+### .#dependencyCycles
+export declare function dependencyCycles(sources: readonly StateSource[]): string[][];
+
+### .#depsOf
+export declare function depsOf(value: unknown): string[];
+
+### .#documentProblems
+export declare function documentProblems(data: unknown, words?: StatusWords): WorkProblem[];
+
+### .#donePartsProblem
+export declare function donePartsProblem(data: unknown, words?: StatusWords): string | null;
+
+### .#edgeKey
+export declare const edgeKey: ({ from, to }: Pick<ImpactEdge, "from" | "to">) => string;
+
+### .#epicsAbove
+export declare function epicsAbove(records: readonly ImpactRecord[]): (ref: string) => string[];
+
+### .#forecastOf
+export declare function forecastOf(open: number, done: readonly number[], made: readonly number[], today: string, seed?: number): FlowForecast;
+
+### .#gatesOf
+export declare function gatesOf(value: unknown): GateNumber[];
+
+### .#goalOf
+export declare function goalOf(doc: RawDoc, words?: StatusWords): TreeGoal;
+
+### .#hasAcceptance
+export declare function hasAcceptance(item: WorkFields): boolean;
+
+### .#historyOf
+export declare function historyOf(value: unknown, words?: StatusWords): HistoryEntry[];
+
+### .#ideaRefOf
+export declare function ideaRefOf(value: unknown, tracker: string): WorkRef | null;
+
+### .#impactFieldsOf
+export declare function impactFieldsOf(data: Readonly<Record<string, unknown>>, resources?: readonly string[]): ImpactFields;
+
+### .#impactModel
+export declare function impactModel<G extends ImpactGraph>(graph: G, options?: ImpactOptions): ImpactModel<G>;
+
+### .#impactProblems
+export declare function impactProblems(data: unknown, resources?: readonly string[]): string[];
+
+### .#impactRecords
+export declare function impactRecords(sources: readonly WorkSource[], resources?: readonly string[]): ImpactRecord[];
+
+### .#impactTargetOf
+export declare function impactTargetOf(value: unknown, resources?: readonly string[]): ImpactTarget | null;
+
+### .#isBlockedDoc
+export declare function isBlockedDoc(data: unknown, words?: StatusWords): boolean;
+
+### .#isLinkUrl
+export declare function isLinkUrl(url: string): boolean;
+
+### .#isOpen
+export declare function isOpen(status: Status): boolean;
+
+### .#isReadyWord
+export declare function isReadyWord(word: unknown): boolean;
+
+### .#itemsGauge
+export declare function itemsGauge(items: readonly TrackerItem[]): WorkGauge | null;
+
+### .#layerOf
+export declare function layerOf(item: WorkFields): Layer | null;
+
+### .#levelOf
+export declare function levelOf(item: WorkFields): WorkLevel;
+
+### .#linksOf
+export declare function linksOf(...lists: unknown[]): Link[];
+
+### .#longestChain
+export declare function longestChain(items: readonly BacklogItem[], byId: ReadonlyMap<string, BacklogItem>): BacklogItem[];
+
+### .#lostLinks
+export declare function lostLinks(records: {
+  readonly sources: readonly WorkSource[];
+  readonly goals: readonly WorkGoal[];
+  readonly unreadable: readonly {
+    readonly tracker: string;
+    readonly doc: string;
+  }[];
+}, options: {
+  readonly goalTracker: string;
+  readonly resources: readonly string[];
+}): WorkIssue[];
+
+### .#madeDay
+export declare function madeDay(item: Pick<TrackerItem, "created" | "history" | "shipped">): string | null;
+
+### .#memoryStore
+export declare function memoryStore(trackers: Readonly<Record<string, TrackerDocs>>): ItemStore;
+
+### .#mergedIntoOf
+export declare function mergedIntoOf(data: unknown, tracker: string): string | null;
+
+### .#mergesOf
+export declare function mergesOf(sources: readonly {
+  readonly tracker: string;
+  readonly items: readonly Pick<TrackerItem, "id" | "extra">[];
+  readonly unreadable?: readonly string[];
+}[]): Merges;
+
+### .#normalizeStatus
+export declare function normalizeStatus(word: unknown, words?: StatusWords): Status;
+
+### .#parentOf
+export declare function parentOf(item: Pick<TrackerItem, "extra" | "serves" | "goal">): WorkParent | null;
+
+### .#parentRefOf
+export declare function parentRefOf(data: unknown, tracker: string): WorkRef | null;
+
+### .#parentStatus
+export declare function parentStatus(status: Status, openChildren: number): Status;
+
+### .#parkEnd
+export declare function parkEnd(value: unknown): string | null;
+
+### .#parkHolds
+export declare function parkHolds(until: string | null, now: number, today: string): boolean;
+
+### .#parkOf
+export declare function parkOf(value: unknown): Park | null;
+
+### .#parseBlockedBy
+export declare function parseBlockedBy(value: unknown): {
+  readonly refs: readonly BlockerRef[];
+  readonly bad: readonly string[];
+};
+
+### .#parsePriority
+export declare function parsePriority(value: unknown): Priority | null;
+
+### .#parseSize
+export declare function parseSize(value: unknown): Size | null;
+
+### .#partStateOf
+export declare function partStateOf(value: unknown, words?: StatusWords): PartState;
+
+### .#partsGauge
+export declare function partsGauge(all: readonly Pick<ItemPart, "state" | "weight" | "group">[], unit?: string): PartsGauge | null;
+
+### .#partsOf
+export declare function partsOf(value: unknown, words?: StatusWords): ItemPart[];
+
+### .#pick
+export declare function pick(data: Data, field: string, oldNames?: boolean): {
+  value: unknown;
+  from: string | null;
+};
+
+### .#pointsOf
+export declare function pointsOf(item: WorkFields): Points | null;
+
+### .#pointsSum
+export declare function pointsSum(items: readonly TrackerItem[]): WorkPoints | null;
+
+### .#readItem
+export declare function readItem(doc: RawDoc, options?: ReadOptions): TrackerItem;
+
+### .#readRecords
+export declare function readRecords(store: ItemStore, trackers?: readonly string[], words?: StatusWords, broken?: "throw" | "give"): Promise<StoreRecords>;
+
+### .#readiness
+export declare function readiness(facts: ReadinessFacts, today: string): Readiness;
+
+### .#requireReadable
+export declare function requireReadable(records: StoreRecords, trackers?: readonly string[], collections?: readonly string[]): StoreRecords;
+
+### .#resolveRef
+export declare function resolveRef(ref: string, tracker: string, lookup: ReplacedLookup): RefEnds;
+
+### .#savedPart
+export declare function savedPart(factor: number): number;
+
+### .#scopeOf
+export declare function scopeOf(item: WorkFields): WorkScope | null;
+
+### .#scopeProblem
+export declare function scopeProblem(value: unknown): string | null;
+
+### .#score
+export declare function score(priority: Priority | null, size: Size | null, unblocks: number): number;
+
+### .#servesList
+export declare function servesList(value: unknown): unknown[];
+
+### .#servesOf
+export declare function servesOf(value: unknown): string[];
+
+### .#standingKeyOf
+export declare function standingKeyOf(key: string, into: (key: string) => string | undefined): string;
+
+### .#statusOfDoc
+export declare function statusOfDoc(data: Readonly<Record<string, unknown>>, words?: StatusWords, oldNames?: boolean): Status | null;
+
+### .#statusOfWord
+export declare function statusOfWord(word: unknown, words?: StatusWords): Status | null;
+
+### .#statusWords
+export declare function statusWords(more: Partial<StatusWords>, base?: StatusWords): StatusWords;
+
+### .#subtaskGauge
+export declare function subtaskGauge(item: Pick<TrackerItem, "parts">): WorkGauge | null;
+
+### .#underParents
+export declare function underParents(items: readonly BacklogItem[]): NestedItem[];
+
+### .#unreadRefs
+export declare function unreadRefs(sources: readonly {
+  readonly tracker: string;
+  readonly unreadable?: readonly string[];
+}[]): (key: string) => boolean;
+
+### .#wordKey
+export declare function wordKey(word: unknown): string;
+
+### .#workFieldProblems
+export declare function workFieldProblems(data: unknown, words?: StatusWords): WorkProblem[];
+
+### .#workFlow
+export declare function workFlow(input: WorkFlowInput): WorkFlow;
+
+### .#workIssues
+export declare function workIssues(sources: readonly WorkSource[], whole: boolean): {
+  readonly errors: WorkIssue[];
+  readonly warnings: WorkIssue[];
+};
+
+### .#workLinksOf
+export declare function workLinksOf(item: Pick<TrackerItem, "status" | "deps" | "blockedBy" | "serves" | "goal" | "parts" | "extra">): WorkLink[];
+
+### .#workRefOf
+export declare function workRefOf(value: unknown, tracker: string): WorkRef | null;
+
+### .#workStates
+export declare function workStates(sources: readonly StateSource[]): WorkStates;
+
+### .#workTree
+export declare function workTree(input: WorkTreeInput): WorkTree;
+
+### .#workWeight
+export declare function workWeight(item: Pick<TrackerItem, "size" | "extra">): number;
+
+### ./node#FolderStoreOptions
+export interface FolderStoreOptions {
+  readonly collections?: string;
+}
+
+### ./node#folderStore
+export declare function folderStore(root: string, options?: FolderStoreOptions): ItemStore;
+
+### ./procedures#CheckInput
+export interface CheckInput {
+  readonly trackers?: readonly string[] | undefined;
+  readonly limit?: number | undefined;
+}
+
+### ./procedures#CheckOutput
+export interface CheckOutput {
+  readonly errorCount: number;
+  readonly warningCount: number;
+  readonly counted: Readonly<Record<string, number>>;
+  readonly errors: readonly CheckProblem[];
+  readonly warnings: readonly CheckProblem[];
+}
+
+### ./procedures#CheckProblem
+export interface CheckProblem {
+  readonly tracker: string;
+  readonly doc: string;
+  readonly field: string;
+  readonly rule: string | null;
+  readonly message: string;
+}
+
+### ./procedures#FactorChange
+export interface FactorChange {
+  readonly from: string;
+  readonly to: string;
+  readonly factor: number;
+}
+
+### ./procedures#ForecastInput
+export type ForecastInput = WorkFlowFilters;
+
+### ./procedures#ImpactInput
+export interface ImpactInput {
+  readonly ref: string;
+  readonly factors?: readonly FactorChange[] | undefined;
+}
+
+### ./procedures#ImpactOutput
+export interface ImpactOutput {
+  readonly ref: string;
+  readonly title: string;
+  readonly level: WorkLevel;
+  readonly direct: number;
+  readonly total: number;
+  readonly together: number;
+  readonly targets: readonly SavedHours[];
+  readonly tasks: readonly SavedHours[];
+  readonly links: readonly {
+    readonly to: string;
+    readonly factor: number;
+    readonly why: string;
+    readonly targets: number;
+    readonly hours: number;
+    readonly saved: number;
+  }[];
+}
+
+### ./procedures#ItemListInput
+export interface ItemListInput {
+  readonly trackers?: readonly string[] | undefined;
+  readonly status?: Status | "open" | "ready" | undefined;
+  readonly area?: string | undefined;
+  readonly limit?: number | undefined;
+}
+
+### ./procedures#ItemListOutput
+export interface ItemListOutput {
+  readonly total: number;
+  readonly items: readonly ItemRow[];
+}
+
+### ./procedures#ItemRow
+export interface ItemRow {
+  readonly ref: string;
+  readonly title: string;
+  readonly status: Status;
+  readonly level: WorkLevel;
+  readonly area: string;
+  readonly priority: Priority | null;
+  readonly size: Size | null;
+  readonly score: number;
+  readonly ready: boolean;
+  readonly stale: boolean;
+  readonly unblocks: number;
+  readonly openDeps: readonly string[];
+  readonly outside: readonly string[];
+}
+
+### ./procedures#ProgressInput
+export interface ProgressInput {
+  readonly tracker: string;
+}
+
+### ./procedures#ProgressOutput
+export interface ProgressOutput {
+  readonly tracker: string;
+  readonly today: string;
+  readonly counts: StatusCounts;
+  readonly doneShare: number;
+  readonly areas: readonly AreaStat[];
+  readonly progress: readonly ProgressPoint[];
+  readonly undated: number;
+  readonly next: readonly string[];
+  readonly longest: readonly string[];
+}
+
+### ./procedures#RankInput
+export interface RankInput {
+  readonly limit?: number | undefined;
+}
+
+### ./procedures#RankOutput
+export interface RankOutput {
+  readonly total: number;
+  readonly items: readonly SavedHours[];
+}
+
+### ./procedures#STORE_READ_SPAN
+export declare const STORE_READ_SPAN = "work.items.store.read";
+
+### ./procedures#SavedHours
+export interface SavedHours {
+  readonly ref: string;
+  readonly title: string;
+  readonly direct: number;
+  readonly total: number;
+}
+
+### ./procedures#TreeInput
+export interface TreeInput {
+  readonly trackers?: readonly string[] | undefined;
+  readonly goal?: string | undefined;
+  readonly closed?: boolean | undefined;
+}
+
+### ./procedures#TreeOutput
+export interface TreeOutput extends WorkTree {
+  readonly unreadable: readonly {
+    readonly tracker: string;
+    readonly doc: string;
+    readonly message: string;
+  }[];
+}
+
+### ./procedures#WORK_ITEMS_ATTRIBUTES
+export declare const WORK_ITEMS_ATTRIBUTES: {
+  readonly method: "rpc.method";
+  readonly errorType: "error.type";
+  readonly outcome: "work.items.outcome";
+  readonly trackers: "work.items.trackers";
+  readonly items: "work.items.items";
+  readonly errors: "work.items.errors";
+  readonly warnings: "work.items.warnings";
+  readonly unreadable: "work.items.unreadable";
+};
+
+### ./procedures#WORK_ITEMS_DURATION
+export declare const WORK_ITEMS_DURATION = "work.items.duration";
+
+### ./procedures#WORK_ITEMS_FAILURE
+export declare const WORK_ITEMS_FAILURE = "work.items.failure";
+
+### ./procedures#WORK_ITEMS_SCOPE
+export declare const WORK_ITEMS_SCOPE = "@mark1russell7/work-items";
+
+### ./procedures#WorkItemsSettings
+export interface WorkItemsSettings {
+  readonly store: ItemStore;
+  readonly now?: () => Date;
+  readonly dayOf?: (now: Date) => string;
+  readonly words?: StatusWords;
+  readonly areas?: (tracker: string) => Readonly<Record<string, AreaLabel>>;
+  readonly goalTracker?: string;
+  readonly seed?: number;
+  readonly impact?: Omit<ImpactGraphInput, "records">;
+}
+
+### ./procedures#createWorkItemsModule
+export declare function createWorkItemsModule(settings: WorkItemsSettings): ProcedureModule;
+
+### ./procedures#createWorkItemsProcedures
+export declare function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProcedure[];

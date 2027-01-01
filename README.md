@@ -5,6 +5,7 @@ A grammar of kinds and relations, a registry, claims under conditions, and the S
 | Package | What it has |
 | --- | --- |
 | [`@mark1russell7/ontology`](packages/ontology) | The grammar, the registry, the spine, the claims under conditions, the codegen and the drift test. |
+| [`@mark1russell7/work-items`](packages/work-items) | The engine of a backlog: items from any store, with their readiness, progress, forecast and impact on other work. |
 
 The core names no topic. Each topic is an add-on with its kinds. Amounts with units come from [`@mark1russell7/quantity`](https://www.npmjs.com/package/@mark1russell7/quantity).
 
