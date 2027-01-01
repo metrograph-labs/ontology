@@ -101,6 +101,25 @@ describe("the tree of the work",  () => {
     expect(outline(workTree({ sources, goals: [], trackers: ["t2"] }).roots)).toEqual(["no-parent", "  t1/E", "    t2/A"]);
   });
 
+  it("puts an epic under its epic, and the gauge and the points of the outer epic have each item below it", async () => {
+    const sources: WorkSource[] = [{ tracker: "t1", items: [
+      epic("E"), epic("F", { parent: "E", serves: [], status: "done" }), rec("A", { parent: "E", points: 3 }), rec("B", { parent: "F", points: 5, status: "done" }), rec("C", { parent: "F", points: 2 }),
+    ] }, { tracker: "t2", items: [rec("D", { parent: "t1/F", points: 1 })] }];
+    const tree = workTree({ sources, goals: [] });
+    // No goal is in the store, so the group has the epic. The part of a goal that it serves is not there.
+    expect(outline(tree.roots)).toEqual(["no-parent", "  t1/E", "    t1/A", "    t1/F", "      t1/B", "      t1/C", "      t2/D"]);
+    expect(find(tree.roots, "t1/E")?.sum).toEqual({ total: 11, done: 5, share: 5 / 11, unpointed: 0 });
+    expect(find(tree.roots, "t1/E")?.gauge).toMatchObject({ done: 1, total: 4 });
+    expect(find(tree.roots, "t1/F")?.sum).toMatchObject({ total: 8, done: 5 });
+    // The reader of one tracker gets the two epics above its item.
+    expect(outline(workTree({ sources, goals: [], trackers: ["t2"] }).roots)).toEqual(["no-parent", "  t1/E", "    t1/F", "      t2/D"]);
+  });
+
+  it("keeps the items below a cycle of epics", async () => {
+    const sources: WorkSource[] = [{ tracker: "t1", items: [epic("E", { parent: "F" }), epic("F", { parent: "E" }), epic("G", { parent: "E" }), rec("A", { parent: "F" }), rec("B", { parent: "G" })] }];
+    expect(outline(workTree({ sources, goals: [] }).roots)).toEqual(["no-parent", "  t1/E", "    t1/G", "      t1/B", "  t1/F", "    t1/A"]);
+  });
+
   it("gives each closed record with no place too, when the caller asks for the closed records", async () => {
     const tree = workTree({ ...(await sampleRecords()), closed: true });
     expect(outline(tree.roots).slice(-4)).toEqual(["no-parent", "  t1/H", "  t1/I", "  t2/F"]);

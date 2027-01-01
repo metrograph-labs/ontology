@@ -182,8 +182,10 @@ export function forecastOf(open: number, done: readonly number[], made: readonly
   if (open <= 0) return { kind: "empty", ...base, ...none };
   if (done.length < FORECAST_MIN_DAYS) return { kind: "short", ...base, ...none };
   const net = done.map((value, day) => value - made[day]!);
+  // With no net pace, no draw changes the answer, so there is no draw.
+  if (mean(net) <= 0) return { kind: "none", ...base, ...none };
   const pace = bootstrapMovingBlock(net, mean, { level: FORECAST_LEVEL, runs: FORECAST_RUNS, seed, circular: true });
-  if (pace.estimate <= 0 || pace.high <= 0) return { kind: "none", ...base, ...none };
+  if (pace.high <= 0) return { kind: "none", ...base, ...none };
   const at = (days: number): string => dayOfNumber(Math.min(dayNumber(today) + Math.ceil(days), LAST_DAY));
   const low = open / pace.high;
   if (pace.low <= 0) return { kind: "late", ...base, low, high: null, lowDay: at(low), highDay: null };

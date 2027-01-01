@@ -2,7 +2,7 @@
 import { seedOf, seedsFrom } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { buildImpactGraph, impactRecords, type ImpactRecord } from "./impact-graph.ts";
+import { buildImpactGraph, epicsAbove, impactRecords, type ImpactRecord } from "./impact-graph.ts";
 import { edgeKey, impactModel, savedPart, type ImpactEdge, type ImpactGraph, type ImpactItem } from "./impact-model.ts";
 import { readItem } from "./item.ts";
 
@@ -105,6 +105,15 @@ describe("the graph of the impact", () => {
     expect(made.epics).toEqual({ "t1/E": "The epic" });
     // The three links go to B. Each one saves a part of the hours that the others leave.
     expect(impactModel(made).effectOf("t1/A").direct).toBeCloseTo(4 * (1 - (1 / 2) * (1 / 1.5) * (1 / 1.1)), 9);
+  });
+
+  it("gives an outer epic the items at each depth below it, and a cycle of epics ends", () => {
+    const link = (to: string) => [{ to, factor: 2, why: "" }];
+    const nested = [record("A", { speeds: link("t1/E") }), record("B", { parent: "t1/E" }), record("C", { parent: "t1/F" }), record("F", { level: "epic", parent: "t1/E" }), record("E", { level: "epic" })];
+    expect(epicsAbove(nested)("t1/C")).toEqual(["t1/F", "t1/E"]);
+    expect(buildImpactGraph({ records: nested }).groups).toEqual({ "t1/E": { share: 1, members: ["t1/B", "t1/C"] } });
+    const loop = epicsAbove([record("C", { parent: "t1/F" }), record("F", { level: "epic", parent: "t1/E" }), record("E", { level: "epic", parent: "t1/F" }), record("D", { parent: "t1/C" })]);
+    expect(["t1/C", "t1/F", "t1/D", "t1/X"].map(loop)).toEqual([["t1/F", "t1/E"], ["t1/E"], [], []]);
   });
 
   it("gives the members of an area and of a queue, and takes the shares and the hours of the caller", () => {

@@ -4,7 +4,8 @@ The engine of a backlog. It reads work items from any store, and gives their rea
 
 - **Items.** One reader gives the canonical item of each document. A field with no name in the model stays in `extra`.
 - **Backlog.** The open dependencies, the score, the ready items, the areas, the progress of each day and the longest chain of open items.
-- **Tree.** The goals, their parts, the epics, the items and the subtasks, with a gauge and the points of each level.
+- **Tree.** The goals, their parts, the epics, the items and the subtasks, with a gauge and the points of each level. An epic can be in an epic.
+- **Merges.** An epic that joined another epic names it in `mergedInto`. The backlog closes it, and its links lead to the epic that stands.
 - **Flow.** The done, made and open work of each day, and the days to the end of the open work with an 80% band.
 - **Impact.** The hours that one item saves in the other open items. No hour counts two times, and a loop of links ends.
 - **Rules.** The problems of the documents and of their links. Each problem names its rule, for example `W2`.
@@ -123,9 +124,9 @@ The procedures use the API of OpenTelemetry. The program registers the providers
 
 - Each call has a span with the name of the procedure. The read of the store has the span `work.items.store.read` under it.
 - The histogram `work.items.duration` has the duration of each call in seconds, with `rpc.method` and `work.items.outcome`. Its count gives the rate and the errors.
-- An error gives one error record with the link to its trace. A check that finds errors gives a warning with the counts.
+- A failed call and a failed read of the store each give one error record, `work.items.failure`, with the class of the error and the link to its trace. A check that finds errors gives a warning with the counts.
 
-No signal has the title or another text of an item. The message of an error has the name or the ref that the caller gave.
+No signal has the title or another text of an item, and no signal has the message of an error.
 
 ## What it does not do
 

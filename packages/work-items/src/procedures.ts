@@ -7,7 +7,7 @@ import { createProcedure, defineModule, type AnyProcedure, type Effects, type Pr
 import { buildBacklog, type AreaLabel, type Backlog } from "./backlog.ts";
 import { workFlow, type WorkFlow } from "./flow.ts";
 import { IMPACT_RESOURCES } from "./impact-fields.ts";
-import { buildImpactGraph, impactRecords, type ImpactGraphInput, type ImpactRecord } from "./impact-graph.ts";
+import { buildImpactGraph, epicsAbove, impactRecords, type ImpactGraphInput, type ImpactRecord } from "./impact-graph.ts";
 import { edgeKey, impactModel, type ImpactModel } from "./impact-model.ts";
 import { isOpen } from "./item.ts";
 import { donePartsProblem } from "./parts.ts";
@@ -25,7 +25,7 @@ import { workTree, type WorkTree } from "./tree.ts";
 export type {
   CheckInput, CheckOutput, CheckProblem, FactorChange, ForecastInput, ImpactInput, ImpactOutput, ItemListInput, ItemListOutput, ItemRow, ProgressInput, ProgressOutput, RankInput, RankOutput, SavedHours, TreeInput,
 } from "./schema.ts";
-export { STORE_READ_SPAN, WORK_ITEMS_ATTRIBUTES, WORK_ITEMS_DURATION, WORK_ITEMS_SCOPE } from "./telemetry.ts";
+export { STORE_READ_SPAN, WORK_ITEMS_ATTRIBUTES, WORK_ITEMS_DURATION, WORK_ITEMS_FAILURE, WORK_ITEMS_SCOPE } from "./telemetry.ts";
 
 /** The settings of the program for the procedures. */
 export interface WorkItemsSettings {
@@ -163,7 +163,9 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
         rows.map(({ ref, direct, total }) => ({ ref, title: records.get(ref)?.title ?? ref, direct, total }));
       const base = { ref: record.ref, title: record.title, level: record.level };
       if (record.level === "epic") {
-        const { direct, total, together, tasks } = model.effectOfSet(model.graph.items.filter((item) => item.epic === record.ref).map((item) => item.ref), factors);
+        // An epic can hold an epic, so its items are the items at each depth below it.
+        const above = epicsAbove([...records.values()]);
+        const { direct, total, together, tasks } = model.effectOfSet(model.graph.items.filter((item) => above(item.ref).includes(record.ref)).map((item) => item.ref), factors);
         return { ...base, direct, total, together, targets: [], tasks: titled(tasks), links: [] };
       }
       const { direct, total, targets } = model.effectOf(record.ref, factors);

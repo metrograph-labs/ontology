@@ -84,6 +84,17 @@ export function impactRecords(sources: readonly WorkSource[], resources: readonl
   );
 }
 
+/** This function gives the reader of the epics above a record: its own epic first, then the epic of that epic. A cycle of parents ends at the first repeat. */
+export function epicsAbove(records: readonly ImpactRecord[]): (ref: string) => string[] {
+  const parents = new Map(records.map((record) => [record.ref, record.parent]));
+  const epics = new Set(records.filter((record) => record.level === "epic").map((record) => record.ref));
+  return (ref) => {
+    const above: string[] = [];
+    for (let at = parents.get(ref) ?? null; at !== null && epics.has(at) && at !== ref && !above.includes(at); at = parents.get(at) ?? null) above.push(at);
+    return above;
+  };
+}
+
 /** This function gives the graph of the impact of some records. */
 export function buildImpactGraph(input: ImpactGraphInput): ImpactGraph {
   const shares = new Map(Object.entries(input.resourceShares ?? RESOURCE_SHARES));
@@ -94,10 +105,11 @@ export function buildImpactGraph(input: ImpactGraphInput): ImpactGraph {
   const links = open.flatMap((record) => record.speeds.map((edge): ImpactEdge => ({ from: record.ref, ...edge })));
   const named = new Set(links.map((link) => link.to));
 
+  const above = epicsAbove(input.records);
   const members = new Map<string, string[]>();
   for (const record of open) {
     const queue = input.queueOf?.(record) ?? null;
-    for (const id of [record.parent, record.area ? `area:${record.tracker}/${record.area}` : null, queue === null ? null : `queue:${queue}`]) {
+    for (const id of [...above(record.ref), record.area ? `area:${record.tracker}/${record.area}` : null, queue === null ? null : `queue:${queue}`]) {
       if (id !== null && named.has(id) && !shares.has(id)) members.set(id, [...(members.get(id) ?? []), record.ref]);
     }
   }

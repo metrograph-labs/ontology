@@ -5,7 +5,7 @@ import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-ho
 import { createRegistry, effectsOf, invokePath, outputValue } from "@procedures/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { WorkFlow } from "./flow.ts";
-import { createWorkItemsModule, createWorkItemsProcedures, STORE_READ_SPAN, WORK_ITEMS_ATTRIBUTES, WORK_ITEMS_DURATION, type CheckOutput, type ImpactOutput, type ItemListOutput, type ProgressOutput, type RankOutput, type WorkItemsSettings } from "./procedures.ts";
+import { createWorkItemsModule, createWorkItemsProcedures, STORE_READ_SPAN, WORK_ITEMS_ATTRIBUTES, WORK_ITEMS_DURATION, WORK_ITEMS_FAILURE, type CheckOutput, type ImpactOutput, type ItemListOutput, type ProgressOutput, type RankOutput, type WorkItemsSettings } from "./procedures.ts";
 import { STATUS_WORDS } from "./status.ts";
 import { memoryStore, type ItemStore } from "./store.ts";
 import { SAMPLE, SAMPLE_TODAY } from "./testing/sample.ts";
@@ -72,6 +72,12 @@ describe("the progress, the forecast and the impact of a sample backlog", () => 
     expect(epic).toMatchObject({ level: "epic", direct: 1, targets: [], links: [] });
     expect(epic.tasks.map((task) => [task.ref, task.direct])).toEqual([["t1/K", 1], ["t2/C", 0]]);
     // An item with no link saves nothing.
+    // The epic above E1 has the items of E1 too.
+    const outer = memoryStore({ t: { items: [
+      { id: "O", data: { title: "Outer", status: "active", level: "epic" } }, { id: "I", data: { title: "Inner", status: "active", level: "epic", parent: "O" } },
+      { id: "A", data: { title: "A", status: "later", parent: "I", speeds: [{ to: "t/B", factor: 2, why: "" }] } }, { id: "B", data: { title: "B", status: "later", estimateHours: 4 } },
+    ] } });
+    expect(await call<ImpactOutput>("impact", { ref: "t/O" }, { store: outer })).toMatchObject({ level: "epic", total: 2, tasks: [{ ref: "t/A" }] });
     expect(await call<ImpactOutput>("impact", { ref: "t1/H" })).toMatchObject({ total: 0, targets: [], links: [] });
   });
 });
@@ -171,18 +177,21 @@ describe("the telemetry", () => {
     expect(await points()).toContainEqual({ attributes: { [WORK_ITEMS_ATTRIBUTES.method]: "work.items.progress", [WORK_ITEMS_ATTRIBUTES.outcome]: "ok" }, count: 1 });
   });
 
-  it("gives an error status on the two spans, one error record with the trace, and a point with the class of the error", async () => {
+  it("gives an error status and an error record on each of the two spans, with no message of the error, and a point with the class of the error", async () => {
     await expect(call("progress", { tracker: "t9" })).rejects.toThrow();
     const spans = await capture.spans();
-    const parent = spans.find((span) => span.name === "work.items.progress");
+    const records = await capture.logRecords();
     for (const name of ["work.items.progress", STORE_READ_SPAN]) {
       const span = spans.find((one) => one.name === name);
       expect(span?.status.code, name).toBe(SpanStatusCode.ERROR);
       expect(span?.attributes[WORK_ITEMS_ATTRIBUTES.errorType], name).toBe("TRACKER_UNKNOWN");
+      const own = records.filter((record) => record.spanContext?.spanId === span?.spanContext().spanId);
+      expect(own, name).toHaveLength(1);
+      expect(own[0], name).toMatchObject({ eventName: WORK_ITEMS_FAILURE, severityText: "ERROR", attributes: { [WORK_ITEMS_ATTRIBUTES.errorType]: "TRACKER_UNKNOWN" } });
     }
-    const records = (await capture.logRecords()).filter((record) => record.spanContext?.spanId === parent?.spanContext().spanId);
-    expect(records).toHaveLength(1);
-    expect(records[0]?.attributes["exception.message"]).toBe('The store has no tracker "t9".');
+    expect(records).toHaveLength(2);
+    // The message of the error has the name that the caller gave. It goes to the caller only.
+    expect(JSON.stringify([records.map((record) => [record.body, record.attributes]), spans.map((span) => [span.attributes, span.status, span.events])])).not.toContain("t9");
     expect(await points()).toContainEqual({ attributes: { [WORK_ITEMS_ATTRIBUTES.method]: "work.items.progress", [WORK_ITEMS_ATTRIBUTES.outcome]: "error", [WORK_ITEMS_ATTRIBUTES.errorType]: "TRACKER_UNKNOWN" }, count: 1 });
   });
 

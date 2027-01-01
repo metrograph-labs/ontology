@@ -7,7 +7,7 @@
 import { isRecord } from "@mark1russell7/optional/read";
 import { isOpen, partsOf, partStateOf, pick, type Issue, type TrackerItem } from "./item.ts";
 import {
-  BLOCKER_SHAPES, hasAcceptance, ideaRefOf, isBlockedDoc, LAYERS, layerOf, levelOf, parentOf, parseBlockedBy, POINT_BANDS, POINTS, pointsOf, resolveRef, scopeProblem, USER_LAYERS, WORK_LEVELS, workLinksOf, workRefOf,
+  BLOCKER_SHAPES, hasAcceptance, ideaRefOf, isBlockedDoc, LAYERS, layerOf, levelOf, mergedIntoOf, parentOf, parseBlockedBy, POINT_BANDS, POINTS, pointsOf, resolveRef, scopeProblem, USER_LAYERS, WORK_LEVELS, workLinksOf, workRefOf,
   type ReplacedLookup, type WorkLink, type WorkRef,
 } from "./refs.ts";
 import { STATUS_WORDS, statusOfWord, type StatusWords } from "./status.ts";
@@ -33,11 +33,12 @@ const REF_SHAPES = "<id> or <tracker>/<id>";
  * This function gives the problems of the fields of the work structure of one raw item document. It reads no other document.
  *
  * - W1: `level` is not `epic` or `item`.
- * - W2: `parent` of an item is not a ref.
- * - W3: an epic has `parent`, or a part that is not done or dropped.
+ * - W2: `parent` is not a ref. An epic can be in an epic.
+ * - W3: an epic has a part that is not done or dropped.
  * - W7: `replacedBy` is not a list of refs. Or it is on a record or a part that is not dropped.
  * - W8: `relates` is not a list of refs.
  * - P1: `points` is not one of `POINTS`. P2: an epic has `points`.
+ * - W14: `mergedInto` is not a ref, is on a record that is not an epic, or has no `mergedAt`.
  * - L1: `layer` is not one of `LAYERS`. S1: `scope` is not `{in?: string[], out?: string[]}`.
  */
 export function workFieldProblems(data: unknown, words: StatusWords = STATUS_WORDS): WorkProblem[] {
@@ -50,13 +51,18 @@ export function workFieldProblems(data: unknown, words: StatusWords = STATUS_WOR
   if (level !== undefined && !(WORK_LEVELS as readonly unknown[]).includes(level)) error("W1", "level", `The level ${JSON.stringify(level)} is not epic or item. A document with no level is an item.`);
   const epic = level === "epic";
   const parent = data["parent"];
-  if (epic && parent !== undefined) error("W3", "parent", "An epic has no parent. It names its part of a goal in `serves`, or its goal in `goal`.");
-  else if (parent !== undefined && workRefOf(parent, "") === null) error("W2", "parent", `The parent ${JSON.stringify(parent)} is not a ref ${REF_SHAPES} of an epic.`);
+  if (parent !== undefined && workRefOf(parent, "") === null) error("W2", "parent", `The parent ${JSON.stringify(parent)} is not a ref ${REF_SHAPES} of an epic.`);
   if (epic) {
     for (const part of partsOf(data["parts"], words)) {
       if (part.state === "done" || part.state === "dropped") continue;
       error("W3", "parts", `The part ${part.id} of the epic has the state ${part.state}. Each part of an epic is done or dropped: make its work a child item, and drop the part with \`replacedBy\` of that item.`);
     }
+  }
+  const merged = data["mergedInto"];
+  if (merged !== undefined) {
+    if (!epic) error("W14", "mergedInto", "Only an epic joins another epic. An item that a different item replaces is dropped with `replacedBy`.");
+    else if (workRefOf(merged, "") === null) error("W14", "mergedInto", `The field mergedInto ${JSON.stringify(merged)} is not a ref ${REF_SHAPES} of an epic.`);
+    if (typeof data["mergedAt"] !== "string" || Number.isNaN(Date.parse(data["mergedAt"]))) error("W14", "mergedAt", "A record with `mergedInto` has the time of the merge in `mergedAt`.");
   }
   const points = data["points"];
   if (epic && points !== undefined) error("P2", "points", "An epic has no points of its own. Its points are the sum of the points of its children.");
@@ -104,7 +110,7 @@ export interface WorkIssue extends Issue {
  *   the function skips each ref that names a tracker. A check at each write uses this mode, because it reads one tracker only.
  * - A ref in a message is `<id>` for a record of the tracker of the issue, else `<tracker>/<id>`. Thus a problem has one text in the
  *   two modes. Thus a caller can subtract the issues of each tracker from the issues of the whole.
- * - Errors: W2 (a parent that names nothing or a record that is not an epic), W4, W5, W6, W7 (a target that names nothing, a cycle), W8.
+ * - Errors: W2 (a parent that names nothing or a record that is not an epic), W4, W5, W6, W7 (a target that names nothing, a cycle), W8, W14.
  * - Warnings: W9 to W13, A1, A2, V1, B1 and N1. N1 and W13 have no base (`COUNT_ONLY_RULES`).
  */
 export function workIssues(sources: readonly WorkSource[], whole: boolean): { readonly errors: WorkIssue[]; readonly warnings: WorkIssue[] } {
@@ -148,15 +154,14 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
     const ref = refIn(value, rec);
     if (ref === null) continue;
     const target = records.get(ref.key);
-    const item = levelOf(rec.item) === "item";
     if (target === undefined) {
-      if (item) err(rec, "parent", "W2", `The parent ${value.trim()} names no record. Name an epic: <id> of this tracker, or <tracker>/<id>.`);
+      err(rec, "parent", "W2", `The parent ${value.trim()} names no record. Name an epic: <id> of this tracker, or <tracker>/<id>.`);
       continue;
     }
     up.set(rec.key, target.key);
-    if (item && levelOf(target.item) !== "epic") {
-      err(rec, "parent", "W2", `The parent ${shown(target.key, rec.tracker)} is not an epic. The parent of an item is an epic: give that record \`level: "epic"\`, or name a different parent.`);
-      err(target, "level", "W2", `The item ${shown(rec.key, target.tracker)} names this record as its parent, but this record is not an epic. Give it \`level: "epic"\`, or change the parent of that item.`);
+    if (levelOf(target.item) !== "epic") {
+      err(rec, "parent", "W2", `The parent ${shown(target.key, rec.tracker)} is not an epic. The parent of a record is an epic: give that record \`level: "epic"\`, or name a different parent.`);
+      err(target, "level", "W2", `The record ${shown(rec.key, target.tracker)} names this record as its parent, but this record is not an epic. Give it \`level: "epic"\`, or change the parent of that record.`);
     }
   }
   // W4: a cycle of parent links. The text starts at the smallest key, so it is the same from each record of the cycle.
@@ -191,12 +196,32 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
     }
     return out;
   };
-  // The children of each epic: the items whose parent is the epic.
+  // W14: a merge names an epic, and the merges make no cycle. The readers follow the chain to its end.
+  const joined = (rec: Rec): Rec | undefined => {
+    const key = mergedIntoOf({ level: levelOf(rec.item), mergedInto: rec.item.extra["mergedInto"] }, rec.tracker);
+    return key === null ? undefined : records.get(key);
+  };
+  for (const rec of records.values()) {
+    const value = rec.item.extra["mergedInto"];
+    if (typeof value !== "string" || levelOf(rec.item) !== "epic" || refIn(value, rec) === null) continue;
+    const target = joined(rec);
+    if (target === undefined || levelOf(target.item) !== "epic") {
+      err(rec, "mergedInto", "W14", `The field mergedInto ${value.trim()} names no epic.`);
+      continue;
+    }
+    const seen = new Set<Rec>();
+    for (let at: Rec | undefined = rec; at !== undefined && !seen.has(at); ) {
+      seen.add(at);
+      at = joined(at);
+      if (at === rec) err(rec, "mergedInto", "W14", `The merge of ${rec.item.id} comes back to it. Remove one field \`mergedInto\` of the cycle.`);
+    }
+  }
+  // The children of each epic: the records whose parent is the epic.
   const children = new Map<string, Rec[]>();
   for (const [child, parent] of up) {
     const rec = records.get(child);
     const epic = records.get(parent);
-    if (rec === undefined || epic === undefined || levelOf(rec.item) !== "item" || levelOf(epic.item) !== "epic") continue;
+    if (rec === undefined || epic === undefined || levelOf(epic.item) !== "epic") continue;
     children.set(parent, [...(children.get(parent) ?? []), rec]);
   }
 
@@ -273,7 +298,7 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
     if (!open) continue;
     if (epic) {
       // W9: an open epic serves a goal.
-      if (rec.item.serves.length === 0 && !rec.item.goal) warn(rec, "serves", "W9", "The open epic serves no goal. Name its part of a goal in `serves`, or its goal in `goal`.");
+      if (rec.item.serves.length === 0 && !rec.item.goal && !up.has(rec.key)) warn(rec, "serves", "W9", "The open epic serves no goal. Name its part of a goal in `serves`, or its goal in `goal`.");
       const kids = (children.get(rec.key) ?? []).filter((child) => isOpen(child.item.status));
       // W10: an open epic has an open child.
       if (kids.length === 0) warn(rec, "level", "W10", "The open epic has no open child. Give it child items with `parent`, or close it.");

@@ -1,7 +1,7 @@
-/** The tests of the readers of the work structure, and of each rule: W1 to W13, P1, P2, L1, S1, B1, A1, A2, V1 and N1. */
+/** The tests of the readers of the work structure, and of each rule: W1 to W14, P1, P2, L1, S1, B1, A1, A2, V1 and N1. */
 import { describe, expect, it } from "vitest";
 import { readItem, type TrackerItem } from "./item.ts";
-import { hasAcceptance, ideaRefOf, layerOf, levelOf, parentOf, pointsOf, resolveRef, scopeOf, workLinksOf, workRefOf, workWeight } from "./refs.ts";
+import { hasAcceptance, ideaRefOf, layerOf, levelOf, mergedIntoOf, parentOf, parentRefOf, pointsOf, resolveRef, scopeOf, standingKeyOf, workLinksOf, workRefOf, workWeight } from "./refs.ts";
 import { COUNT_ONLY_RULES, workFieldProblems, workIssues, type WorkIssue, type WorkSource } from "./rules.ts";
 import { statusWords } from "./status.ts";
 
@@ -42,13 +42,31 @@ describe("the readers of the work structure", () => {
     expect(ideaRefOf("t2/I1", "t1")).toBeNull();
   });
 
-  it("gives the parent: the epic of an item, else the first part of a goal, else the goal, else null", () => {
+  it("gives the parent: the epic of a record, else the first part of a goal, else the goal, else null", () => {
     expect(parentOf(rec("A", { parent: "E", serves: ["g#p", "g#q"] }))).toEqual({ kind: "epic", ref: "E" });
     expect(parentOf(rec("A", { serves: ["g#q", "g#p"] }))).toEqual({ kind: "part", serves: "g#q" });
     expect(parentOf(rec("A", { serves: [], goal: "G1" }))).toEqual({ kind: "goal", goal: "G1" });
     expect(parentOf(rec("A", { serves: [] }))).toBeNull();
-    // An epic has no field parent: its parent is its part of a goal.
-    expect(parentOf(epic("E", { parent: "X" }))).toEqual({ kind: "part", serves: "g#p" });
+    // An epic can be in an epic.
+    expect(parentOf(epic("E", { parent: "X" }))).toEqual({ kind: "epic", ref: "X" });
+    expect(parentOf(epic("E"))).toEqual({ kind: "part", serves: "g#p" });
+    expect(parentRefOf({ level: "epic", parent: "X" }, "t1")?.key).toBe("t1/X");
+    expect(workLinksOf(epic("E", { parent: "X", serves: [] })).map((link) => link.target)).toEqual(["X"]);
+  });
+
+  it("reads the epic that an epic joined, and only an epic joins", () => {
+    expect(mergedIntoOf({ level: "epic", mergedInto: "E2" }, "t1")).toBe("t1/E2");
+    expect(mergedIntoOf({ level: "epic", mergedInto: "t2/E2" }, "t1")).toBe("t2/E2");
+    expect(mergedIntoOf({ mergedInto: "E2" }, "t1")).toBeNull();
+    expect(mergedIntoOf({ level: "epic", mergedInto: 7 }, "t1")).toBeNull();
+    expect(mergedIntoOf(null, "t1")).toBeNull();
+  });
+
+  it("follows the merges to the epic that stands, and a loop has one answer from each record", () => {
+    const line = new Map([["a", "b"], ["b", "c"]]);
+    expect(["a", "b", "c", "x"].map((key) => standingKeyOf(key, (at) => line.get(at)))).toEqual(["c", "c", "c", "x"]);
+    const loop = new Map([["z", "c"], ["c", "b"], ["b", "d"], ["d", "c"]]);
+    expect(["z", "c", "b", "d"].map((key) => standingKeyOf(key, (at) => loop.get(at)))).toEqual(["b", "b", "b", "b"]);
   });
 
   it("gives each typed link of a record from the side that stores it", () => {
@@ -99,8 +117,21 @@ describe("the rules of the fields of one document", () => {
     expect(fieldRules({ parent: "t2/E" })).toEqual([]);
   });
 
-  it("W3: an epic with a parent, or with a part that is not done or dropped, is an error", () => {
-    expect(fieldRules({ level: "epic", parent: "E" })).toEqual(["W3"]);
+  it("W14: a merge that is not a ref, is on an item or has no time is an error", () => {
+    const mergedAt = "2026-11-07T10:00:00Z";
+    expect(fieldRules({ level: "epic", mergedInto: "t2/E", mergedAt })).toEqual([]);
+    expect(fieldRules({ level: "epic", mergedInto: 7, mergedAt })).toEqual(["W14"]);
+    expect(fieldRules({ mergedInto: "E", mergedAt })).toEqual(["W14"]);
+    expect(fieldRules({ level: "epic", mergedInto: "E" })).toEqual(["W14"]);
+    expect(fieldRules({ level: "epic", mergedInto: "E", mergedAt: "soon" })).toEqual(["W14"]);
+  });
+
+  it("W2: an epic can have a parent, and a parent that is not a ref is an error", () => {
+    expect(fieldRules({ level: "epic", parent: "E" })).toEqual([]);
+    expect(fieldRules({ level: "epic", parent: 42 })).toEqual(["W2"]);
+  });
+
+  it("W3: an epic with a part that is not done or dropped is an error", () => {
     expect(fieldRules({ level: "epic", parts: [{ id: "p1", title: "One", state: "active" }] })).toEqual(["W3"]);
     expect(fieldRules({ level: "epic", parts: [{ id: "p1", title: "One", state: "done" }, { id: "p2", title: "Two", state: "dropped" }] })).toEqual([]);
   });
@@ -162,6 +193,24 @@ describe("the rules that read more than one record", () => {
     const one = workIssues([t("", rec("A", { parent: "t2/E" }))], false);
     expect(one.errors).toEqual([]);
     expect(check(t("t1", rec("A", { parent: "t2/E" }))).errors).toEqual(["t1/A W2"]);
+  });
+
+  it("accepts an epic in an epic: no goal of its own is necessary, and the two rules of a parent hold for it", () => {
+    const child = epic("F", { parent: "E", serves: [] });
+    const item = rec("A", { parent: "F", layer: "ui" });
+    expect(check(t("t1", epic("E"), child, item))).toMatchObject({ errors: [], warnings: [] });
+    expect(check(t("t1", epic("F", { parent: "E9" }), item)).errors).toEqual(["t1/F W2"]);
+    expect(check(t("t1", epic("E", { status: "done" }), child, item)).errors).toEqual(["t1/E W6", "t1/F W6"]);
+  });
+
+  it("W14: a merge that names no epic, and a cycle of merges, are errors", () => {
+    const into = (id: string, target: string): TrackerItem => epic(id, { status: "dropped", mergedInto: target, mergedAt: "2026-11-07T10:00:00Z" });
+    const kid = rec("A", { parent: "E", layer: "ui" });
+    expect(check(t("t1", epic("E"), kid, into("F", "E"))).errors).toEqual([]);
+    expect(check(t("t1", into("F", "E9"))).errors).toEqual(["t1/F W14"]);
+    expect(check(t("t1", epic("E"), kid, into("F", "A"))).errors).toEqual(["t1/F W14"]);
+    expect(check(t("t1", into("F", "G"), into("G", "F"), into("H", "F"))).errors).toEqual(["t1/F W14", "t1/G W14"]);
+    expect(workIssues([t("t1", into("F", "t2/E"))], false).errors).toEqual([]);
   });
 
   it("W4: a cycle of parent links is an error on each record of the cycle, with one text", () => {

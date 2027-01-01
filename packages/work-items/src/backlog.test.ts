@@ -142,6 +142,25 @@ describe("a parent and its children", () => {
     expect(byId.get("A")!.unblocks).toBe(1);
   });
 
+  it("holds an epic by the open work of an epic in it, and an epic is not in an item", () => {
+    const { byId } = at(doc("E", { status: "done", level: "epic" }), doc("F", { status: "done", level: "epic", parent: "E" }), doc("A", { status: "later", parent: "F" }), doc("G", { status: "active", level: "epic", parent: "A" }));
+    expect(byId.get("E")).toMatchObject({ status: "blocked", children: ["F"] });
+    expect(byId.get("F")).toMatchObject({ status: "blocked", parent: "E", children: ["A"] });
+    expect(byId.get("G")!.parent).toBeNull();
+  });
+
+  it("closes an epic that joined another epic, and leads each name of it to the epic that stands", () => {
+    const merge = (id: string, into: string, status = "active") => doc(id, { status, level: "epic", mergedInto: into, mergedAt: "2026-11-06T10:00:00Z", deps: ["X"] });
+    const { byId } = at(doc("E", { status: "active", level: "epic" }), merge("F", "G"), merge("G", "t/E"), merge("H", "other/E"), merge("D", "E", "done"), doc("X", { status: "active" }),
+      doc("A", { status: "later", parent: "F" }), doc("B", { status: "later", deps: ["F", "E", "X"] }), doc("C", { status: "later", deps: ["H"] }));
+    expect(["F", "G", "H", "D"].map((id) => [byId.get(id)!.status, byId.get(id)!.deps])).toEqual([["dropped", []], ["dropped", []], ["dropped", []], ["done", []]]);
+    expect(byId.get("E")!.children).toEqual(["A"]);
+    expect(byId.get("A")!.parent).toBe("E");
+    expect(byId.get("B")!.deps).toEqual(["E", "X"]);
+    // The epic that stands is in another tracker, so this read shows the merge only as closed.
+    expect(byId.get("C")).toMatchObject({ deps: ["H"], openDeps: [] });
+  });
+
   it("puts each child under its parent in a list, and a child with no listed parent at the depth 0", () => {
     const { items } = at(doc("P", { status: "active", order: 1 }), doc("Q", { status: "active", order: 2 }), doc("A", { status: "later", parent: "P", order: 3 }), doc("B", { status: "later", parent: "Z", order: 4 }));
     expect(underParents(items).map(({ item, depth }) => [item.id, depth])).toEqual([["P", 0], ["A", 1], ["Q", 0], ["B", 0]]);

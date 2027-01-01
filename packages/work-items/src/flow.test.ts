@@ -1,10 +1,17 @@
 /** The tests of the flow of the work: the days with no work, the sum of the days against the sum of the items, the filters, and the forecast with its band or with no end. */
 import { random, seedsFrom } from "@mark1russell7/rigor-generators";
+import * as statistics from "@mark1russell7/rigor-statistics";
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { forecastOf, workFlow, WORK_FLOW_FILTERS } from "./flow.ts";
 import { readItem } from "./item.ts";
 import type { WorkSource } from "./rules.ts";
+
+// The real statistics, with a count of the bootstrap calls.
+vi.mock("@mark1russell7/rigor-statistics", async (original) => {
+  const real = await original<typeof statistics>();
+  return { ...real, bootstrapMovingBlock: vi.fn(real.bootstrapMovingBlock) };
+});
 
 const seed = (base: number): number => seedsFrom(process.env["SEED"], [base])[0]!;
 const TODAY = "2026-12-18";
@@ -124,6 +131,16 @@ describe("the forecast", () => {
     expect(forecast.lowDay! < forecast.highDay!).toBe(true);
     // The seed of the draws is constant, so a second read gives the same band.
     expect(forecastOf(300, done, made, TODAY)).toEqual(forecast);
+  });
+
+  it("makes no draw when no draw can change the answer", () => {
+    const draws = vi.mocked(statistics.bootstrapMovingBlock);
+    draws.mockClear();
+    forecastOf(100, flat(3), flat(3), TODAY);
+    forecastOf(100, flat(3), flat(4), TODAY);
+    expect(draws).not.toHaveBeenCalled();
+    forecastOf(100, flat(4), flat(3), TODAY);
+    expect(draws).toHaveBeenCalledTimes(1);
   });
 
   it("shows no date when the new work is as fast as the done work, and tells it", () => {

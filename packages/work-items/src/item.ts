@@ -196,12 +196,15 @@ export function isOpen(status: Status): boolean {
 /** This function gives the last day of a change of an item file: the latest day of its date fields and of its history. */
 export function changedOf(data: unknown): string | null {
   if (!isRecord(data)) return null;
-  const history = Array.isArray(data["history"]) ? data["history"].map((entry: unknown) => (isRecord(entry) ? entry["at"] : null)) : [];
-  const days = [data["updated"], data["updatedAt"], data["created"], data["started"], data["done"], data["shipped"], ...history]
-    .map(dayOf)
-    .filter((day): day is string => day !== null)
-    .sort();
-  return days.at(-1) ?? null;
+  let last: string | null = null;
+  // One pass with no list: a reader asks this for each history entry of each item.
+  const take = (value: unknown): void => {
+    const day = dayOf(value);
+    if (day !== null && (last === null || day > last)) last = day;
+  };
+  for (const field of ["updated", "updatedAt", "created", "started", "done", "shipped"]) take(data[field]);
+  if (Array.isArray(data["history"])) for (const entry of data["history"] as readonly unknown[]) if (isRecord(entry)) take(entry["at"]);
+  return last;
 }
 
 /** The days with no change after which an item that did not start is stale. A stale item needs triage, and no worker takes it. */

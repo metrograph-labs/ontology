@@ -123,11 +123,11 @@ export type WorkParent =
 
 /**
  * This function gives the parent of an item or an epic, or null for a record with no parent.
- * An item has the epic of its field `parent`. Else a record has the first entry of `serves`, else its `goal`. An epic has no field `parent`.
+ * A record has the epic of its field `parent`. Else it has the first entry of `serves`, else its `goal`. An epic can be in an epic.
  */
 export function parentOf(item: Pick<TrackerItem, "extra" | "serves" | "goal">): WorkParent | null {
   const parent = item.extra["parent"];
-  if (levelOf(item) === "item" && typeof parent === "string" && parent.trim() !== "") return { kind: "epic", ref: parent.trim() };
+  if (typeof parent === "string" && parent.trim() !== "") return { kind: "epic", ref: parent.trim() };
   const first = item.serves[0];
   if (first !== undefined) return { kind: "part", serves: first };
   return item.goal ? { kind: "goal", goal: item.goal } : null;
@@ -156,7 +156,7 @@ export function workLinksOf(item: Pick<TrackerItem, "status" | "deps" | "blocked
   for (const dep of item.deps) links.push({ kind: "blocks", target: dep, field: "deps" });
   if (item.status === "blocked") for (const ref of parseBlockedBy(item.blockedBy).refs) if (ref.kind === "item") links.push({ kind: "blocks", target: ref.ref, field: "blockedBy" });
   const parent = item.extra["parent"];
-  if (levelOf(item) === "item" && typeof parent === "string" && parent.trim() !== "") links.push({ kind: "partOf", target: parent.trim(), field: "parent" });
+  if (typeof parent === "string" && parent.trim() !== "") links.push({ kind: "partOf", target: parent.trim(), field: "parent" });
   for (const entry of item.serves) links.push({ kind: "partOf", target: entry, field: "serves" });
   if (item.goal) links.push({ kind: "partOf", target: item.goal, field: "goal" });
   for (const ref of refList(item.extra["relates"])) links.push({ kind: "relates", target: ref, field: "relates" });
@@ -266,10 +266,31 @@ export function workWeight(item: Pick<TrackerItem, "size" | "extra">): number {
 
 /**
  * This function gives the record that the field `parent` of a raw item document names, or null with no good ref.
- * A plain id is a record of `tracker`, the folder of the item. An epic has no parent, so its field `parent` gives null (rule W3).
+ * A plain id is a record of `tracker`, the folder of the item. An epic can be in an epic.
  */
 export function parentRefOf(data: unknown, tracker: string): WorkRef | null {
-  return isRecord(data) && data["level"] !== "epic" ? workRefOf(data["parent"], tracker) : null;
+  return isRecord(data) ? workRefOf(data["parent"], tracker) : null;
+}
+
+/** This function gives the key `<tracker>/<id>` of the epic that an epic joined (its field `mergedInto`), or null. Only an epic joins. */
+export function mergedIntoOf(data: unknown, tracker: string): string | null {
+  return isRecord(data) && data["level"] === "epic" ? (workRefOf(data["mergedInto"], tracker)?.key ?? null) : null;
+}
+
+/**
+ * This function gives the key of the epic that stands for `key`: the end of the chain of merges. `into` gives undefined for a record that did not join.
+ * A loop of a broken store ends at its smallest key. Thus each record of the loop has one answer.
+ */
+export function standingKeyOf(key: string, into: (key: string) => string | undefined): string {
+  const path = [key];
+  for (let at = key; ; ) {
+    const next = into(at);
+    if (next === undefined) return at;
+    const from = path.indexOf(next);
+    if (from >= 0) return path.slice(from).reduce((a, b) => (b < a ? b : a));
+    path.push(next);
+    at = next;
+  }
 }
 
 /**

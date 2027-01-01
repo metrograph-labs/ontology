@@ -9,7 +9,7 @@
  */
 import { changedOf, isOpen, readiness, readItem, score, type RawDoc, type TrackerItem } from "./item.ts";
 import { parkHolds } from "./park.ts";
-import { levelOf, parentRefOf, parentStatus, workWeight } from "./refs.ts";
+import { levelOf, mergedIntoOf, parentRefOf, parentStatus, standingKeyOf, workWeight } from "./refs.ts";
 import { STATUSES, type Status, type StatusWords } from "./status.ts";
 import { DAY } from "./text.ts";
 
@@ -152,18 +152,37 @@ export function buildBacklog(input: BacklogInput): Backlog {
   const labels = input.areas ?? {};
   const settled = input.settled ?? new Map<string, boolean>();
   const options = input.words === undefined ? {} : { words: input.words };
-  const read = docs.map((doc) => readItem(doc, options));
+  // An epic that joined another epic is closed here, and each name of it leads to the epic that stands.
+  // The function reads one tracker, so a merge into another tracker shows only as closed.
+  const own = `${tracker}/`;
+  const joins = new Map<string, string>();
+  for (const doc of docs) {
+    const into = mergedIntoOf(doc.data, tracker);
+    if (into !== null) joins.set(own + doc.id, into);
+  }
+  const stands = (id: string): string => {
+    const root = standingKeyOf(own + id, (key) => joins.get(key));
+    return root.startsWith(own) ? root.slice(own.length) : id;
+  };
+  const read = docs.map((doc) => readItem(doc, options)).map((item) => {
+    if (joins.size === 0) return item;
+    if (joins.has(own + item.id)) return { ...item, deps: [], ...(isOpen(item.status) ? { status: "dropped" as const } : {}) };
+    return item.deps.some((dep) => stands(dep) !== dep) ? { ...item, deps: [...new Set(item.deps.map(stands))].filter((dep) => dep !== item.id) } : item;
+  });
   const changed = docs.map((doc) => changedOf(doc.data));
   const status = new Map(read.map((item) => [item.id, item.status]));
 
   // The parent of each child, and the children of each parent. A parent waits for its children, and with an open child it is not done.
   const parents = new Map<string, string>();
   const children = new Map<string, string[]>();
+  const epicIds = new Set(read.filter((item) => levelOf(item) === "epic").map((item) => item.id));
   for (const item of read) {
     const parent = parentRefOf(item.extra, tracker);
-    if (parent === null || parent.tracker !== tracker || parent.id === item.id || !status.has(parent.id)) continue;
-    parents.set(item.id, parent.id);
-    children.set(parent.id, [...(children.get(parent.id) ?? []), item.id]);
+    if (parent === null || parent.tracker !== tracker) continue;
+    const id = stands(parent.id);
+    if (id === item.id || !status.has(id) || (epicIds.has(item.id) && !epicIds.has(id))) continue;
+    parents.set(item.id, id);
+    children.set(id, [...(children.get(id) ?? []), item.id]);
   }
   for (let moved = true; moved; ) {
     moved = false;
@@ -201,7 +220,7 @@ export function buildBacklog(input: BacklogInput): Backlog {
     const waitsFor = needs.get(item.id) ?? item.deps;
     const epic = levelOf(item) === "epic";
     // A dependency of an epic holds each child of the epic. The children do not hold each other, so only the `deps` of the epic count.
-    const parent = typeof item.extra["parent"] === "string" ? epics.get(item.extra["parent"].trim()) : undefined;
+    const parent = typeof item.extra["parent"] === "string" ? epics.get(stands(item.extra["parent"].trim())) : undefined;
     const own = areOpen(waitsFor);
     const openDeps = parent === undefined || epic ? own : [...own, ...areOpen(parent.deps).filter((dep) => dep !== item.id && !own.includes(dep))];
     const count = unblocks(item.id);

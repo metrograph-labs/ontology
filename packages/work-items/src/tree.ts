@@ -225,8 +225,7 @@ export function workTree(input: WorkTreeInput): WorkTree {
     return rec === undefined ? undefined : refList(rec.item.extra["replacedBy"]);
   };
 
-  // The epic of each item: a ref of `parent` that names an epic.
-  const children = new Map<string, Rec[]>();
+  // The epic of each record: a ref of `parent` that names an epic.
   const epicOf = new Map<string, string>();
   for (const rec of records.values()) {
     const parent = parentOf(rec.item);
@@ -235,8 +234,23 @@ export function workTree(input: WorkTreeInput): WorkTree {
     const epic = ref === null ? undefined : records.get(ref.key);
     if (epic === undefined || levelOf(epic.item) !== "epic" || epic.key === rec.key) continue;
     epicOf.set(rec.key, epic.key);
-    children.set(epic.key, [...(children.get(epic.key) ?? []), rec]);
   }
+  // A cycle of epics has no top, so each epic of it loses its link here. Thus the tree keeps each open item below the cycle, and rule W4 reports it.
+  const inCycle = [...epicOf.keys()].filter((key) => {
+    const seen = new Set<string>();
+    let at = epicOf.get(key);
+    while (at !== undefined && at !== key && !seen.has(at)) {
+      seen.add(at);
+      at = epicOf.get(at);
+    }
+    return at === key;
+  });
+  for (const key of inCycle) epicOf.delete(key);
+  const children = new Map<string, Rec[]>();
+  for (const [key, epic] of epicOf) children.set(epic, [...(children.get(epic) ?? []), records.get(key)!]);
+
+  // A record is in the tree when it is shown, or when a record below it is shown. The links have no cycle, so the walk ends.
+  const visible = (rec: Rec): boolean => shown(rec) || (children.get(rec.key) ?? []).some(visible);
 
   const placed = new Set<string>();
   const sorted = (list: readonly Rec[]): Rec[] => [...list].sort((a, b) => (a.item.order ?? Infinity) - (b.item.order ?? Infinity) || byKey(a.key, b.key));
@@ -252,8 +266,9 @@ export function workTree(input: WorkTreeInput): WorkTree {
   const recordNode = (rec: Rec): WorkNode => {
     placed.add(rec.key);
     const epic = levelOf(rec.item) === "epic";
-    const own = epic ? sorted((children.get(rec.key) ?? []).filter(shown)) : [];
-    for (const child of own) placed.add(child.key);
+    const nodes = epic ? sorted((children.get(rec.key) ?? []).filter(visible)).map(recordNode) : subtaskNodes(rec);
+    // An epic can hold an epic, so its gauge and its points have each item below it.
+    const below = epic ? itemsBelow(nodes) : [];
     const replaced = lookup(rec.key) ?? [];
     return {
       key: rec.key,
@@ -262,14 +277,14 @@ export function workTree(input: WorkTreeInput): WorkTree {
       id: rec.item.id,
       title: rec.item.title,
       status: rec.item.status,
-      gauge: epic ? itemsGauge(own.map((child) => child.item)) : subtaskGauge(rec.item),
+      gauge: epic ? itemsGauge(below) : subtaskGauge(rec.item),
       points: epic ? null : pointsOf(rec.item),
-      sum: epic ? pointsSum(own.map((child) => child.item)) : null,
+      sum: epic ? pointsSum(below) : null,
       layer: epic ? null : layerOf(rec.item),
       size: epic ? null : rec.item.size,
       links: linksOf(rec.key),
       ...(replaced.length > 0 ? { replacedBy: resolveRef(rec.key, rec.tracker, lookup) } : {}),
-      children: epic ? own.map(recordNode) : subtaskNodes(rec),
+      children: nodes,
     };
   };
   // The items below a list of nodes: each item, and each child of each epic.
@@ -296,7 +311,6 @@ export function workTree(input: WorkTreeInput): WorkTree {
       atGoal.set(key, [...(atGoal.get(key) ?? []), rec]);
     }
   }
-  const visible = (rec: Rec): boolean => shown(rec) || (levelOf(rec.item) === "epic" && (children.get(rec.key) ?? []).some(shown));
   const goalKeyOf = (g: WorkGoal): string => (g.tracker === goalTracker ? g.goal.id : `${g.tracker}/${g.goal.id}`);
   const chosen = input.goal === undefined ? null : input.goal.trim();
   const goals = input.goals
@@ -325,8 +339,8 @@ export function workTree(input: WorkTreeInput): WorkTree {
   let noParent = 0;
   let closedNoParent = 0;
   if (chosen === null) {
-    const lost = sorted([...records.values()].filter((rec) => visible(rec) && !placed.has(rec.key) && !epicOf.has(rec.key)));
-    const openChild = (rec: Rec): boolean => (children.get(rec.key) ?? []).some((child) => shown(child) && isOpen(child.item.status));
+    const lost = sorted([...records.values()].filter((rec) => !epicOf.has(rec.key) && !placed.has(rec.key) && visible(rec)));
+    const openChild = (rec: Rec): boolean => (children.get(rec.key) ?? []).some((child) => (shown(child) && isOpen(child.item.status)) || openChild(child));
     const inGroup = lost.filter((rec) => input.closed === true || isOpen(rec.item.status) || openChild(rec));
     noParent = lost.filter((rec) => isOpen(rec.item.status)).length;
     closedNoParent = lost.length - noParent;
