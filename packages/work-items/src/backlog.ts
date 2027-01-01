@@ -9,15 +9,16 @@
  */
 import { changedOf, closedDay, isOpen, readiness, readItem, score, type RawDoc, type TrackerItem } from "./item.ts";
 import { parkHolds } from "./park.ts";
-import { levelOf, mergesOf, parentRefOf, parentStatus, workWeight } from "./refs.ts";
+import { levelOf, parentRefOf, workRefOf, workWeight } from "./refs.ts";
+import { workStates, type WorkStates } from "./states.ts";
 import { STATUSES, type Status, type StatusWords } from "./status.ts";
-import { DAY } from "./text.ts";
+import { dayNumber, dayOfNumber, realDay } from "./text.ts";
 
 /** One item of a backlog: the item of the document, with its calculated values. */
 export interface BacklogItem extends TrackerItem {
-  /** The dependencies in this tracker that are not done or dropped. */
+  /** What the item waits for and is not done or dropped: an id of this tracker, or `<tracker>/<id>` when `states` has the other tracker. It includes the dependencies of the epics above the item. */
   readonly openDeps: readonly string[];
-  /** The dependencies on other trackers. The backlog of one tracker cannot read their status. */
+  /** The dependencies with an unknown status, for example on a tracker that `states` does not have. They do not hold the item. */
   readonly outside: readonly string[];
   /** The record of the field `parent`, when it is an item of this tracker, or null. */
   readonly parent: string | null;
@@ -79,6 +80,8 @@ export interface BacklogInput {
   readonly now?: number;
   /** The name of the tracker. A `parent` with this name is in the backlog. */
   readonly tracker?: string;
+  /** The states of all the trackers, from `workStates`. With it, a link to another tracker holds an item as a link in this tracker does. The default has the states of this tracker only. */
+  readonly states?: WorkStates;
   /** The other records that a dependency can name, for example decisions: true for a record that is settled. */
   readonly settled?: ReadonlyMap<string, boolean>;
   /** The labels of the areas. Their order is the order of the areas. */
@@ -128,7 +131,7 @@ export function countItems(items: readonly Pick<BacklogItem, "status" | "ready">
 
 /** This function gives the first date of an item: its first history entry, or else the day in its field `created`, `started` or `shipped`. */
 function firstDay(item: TrackerItem): string | null {
-  const days = [item.history[0]?.at, item.created, item.started, item.shipped].filter((day): day is string => typeof day === "string" && DAY.test(day));
+  const days = [item.history[0]?.at, item.created, item.started, item.shipped].map(realDay).filter((day) => day !== null);
   return days.length > 0 ? days.sort()[0] ?? null : null;
 }
 
@@ -152,27 +155,27 @@ export function buildBacklog(input: BacklogInput): Backlog {
   const labels = input.areas ?? {};
   const settled = input.settled ?? new Map<string, boolean>();
   const options = input.words === undefined ? {} : { words: input.words };
-  // A dependency can name this tracker, so `<tracker>/<id>` and `<id>` are one dependency.
-  const own = `${tracker}/`;
-  const local = (item: TrackerItem): TrackerItem =>
-    tracker !== "" && item.deps.some((dep) => dep.startsWith(own)) ? { ...item, deps: [...new Set(item.deps.map((dep) => (dep.startsWith(own) ? dep.slice(own.length) : dep)))] } : item;
   // Two documents can have one id. Each view reads the first one, and rule D5 reports the other.
   const first = new Map<string, { readonly item: TrackerItem; readonly changed: string | null }>();
   for (const doc of docs) {
-    const item = local(readItem(doc, options));
+    const item = readItem(doc, options);
     if (!first.has(item.id)) first.set(item.id, { item, changed: changedOf(doc.data) });
   }
   const entries = [...first.values()];
+  const states = input.states ?? workStates([{ tracker, items: entries.map((entry) => entry.item) }]);
+  const { merges } = states;
+  // A record of this tracker has its id as its name here, and each other record has its key `<tracker>/<id>`.
+  const own = `${tracker}/`;
+  const nameOf = (key: string): string => (key.startsWith(own) ? key.slice(own.length) : key);
+  const keyOf = (name: string): string => workRefOf(name, tracker)?.key ?? name;
+  const stands = (name: string): string => nameOf(merges.standing(keyOf(name)));
   // An epic that joined another epic is closed here, and each name of it leads to the epic that stands.
-  // The function reads one tracker, so a merge into another tracker shows only as closed.
-  const merges = mergesOf([{ tracker, items: entries.map((entry) => entry.item) }]);
-  const stands = (id: string): string => merges.standing(own + id).slice(own.length);
   const read = entries.map(({ item: raw }) => {
     const item = merges.closed(tracker, raw);
-    if (item !== raw || stands(item.id) !== item.id) return { ...item, deps: [] };
-    return item.deps.some((dep) => stands(dep) !== dep) ? { ...item, deps: [...new Set(item.deps.map(stands))].filter((dep) => dep !== item.id) } : item;
+    const joined = item !== raw || stands(item.id) !== item.id;
+    return { ...item, deps: joined ? [] : [...new Set(item.deps.filter((dep) => stands(dep) !== item.id || keyOf(dep) === own + item.id).map(stands))] };
   });
-  const status = new Map(read.map((item) => [item.id, item.status]));
+  const status = new Map(read.map((item) => [item.id, states.status(own + item.id) ?? item.status]));
 
   // The parent of each child, and the children of each parent. A parent waits for its children, and with an open child it is not done.
   const parents = new Map<string, string>();
@@ -180,52 +183,34 @@ export function buildBacklog(input: BacklogInput): Backlog {
   const epicIds = new Set(read.filter((item) => levelOf(item) === "epic").map((item) => item.id));
   for (const item of read) {
     const parent = parentRefOf(item.extra, tracker);
-    if (parent === null || parent.tracker !== tracker) continue;
-    const id = stands(parent.id);
+    if (parent === null) continue;
+    const id = nameOf(merges.standing(parent.key));
     if (id === item.id || !status.has(id) || (epicIds.has(item.id) && !epicIds.has(id))) continue;
     parents.set(item.id, id);
     children.set(id, [...(children.get(id) ?? []), item.id]);
   }
-  for (let moved = true; moved; ) {
-    moved = false;
-    for (const [id, list] of children) {
-      const was = status.get(id) ?? "later";
-      const next = parentStatus(was, list.filter((child) => isOpen(status.get(child) ?? "done")).length);
-      if (next === was) continue;
-      status.set(id, next);
-      moved = true;
-    }
-  }
   const needs = new Map(read.map((item) => [item.id, [...new Set([...item.deps, ...(children.get(item.id) ?? [])])]]));
   const dependents = new Map<string, string[]>();
   for (const item of read) for (const dep of needs.get(item.id) ?? []) if (status.has(dep)) dependents.set(dep, [...(dependents.get(dep) ?? []), item.id]);
-  const epics = new Map(read.filter((item) => levelOf(item) === "epic").map((item) => [item.id, item]));
-
-  // The dependencies of each epic above an item hold the item. The children do not hold each other, so only the `deps` of an epic count.
-  const heldBy = (id: string): string[] => {
-    const above: string[] = [];
-    for (let at = parents.get(id); at !== undefined && at !== id && !above.includes(at); at = parents.get(at)) above.push(at);
-    return above.flatMap((epic) => epics.get(epic)?.deps ?? []).filter((dep) => dep !== id && !above.includes(dep));
-  };
   // What each item waits for: its own needs, and the dependencies of the epics above it.
-  const waitsOf = new Map(read.map((item) => [item.id, [...new Set([...(needs.get(item.id) ?? []), ...(epics.has(item.id) ? [] : heldBy(item.id))])]]));
+  const waitsOf = new Map(read.map((item) => [item.id, [...new Set([...(needs.get(item.id) ?? []), ...states.held(own + item.id).map(nameOf)])]]));
   const waiters = new Map<string, string[]>();
   for (const [id, waits] of waitsOf) for (const dep of waits) if (status.has(dep)) waiters.set(dep, [...(waiters.get(dep) ?? []), id]);
 
-  // The open items that wait for each item, directly or through other items. The count passes through an epic.
+  // The open items that wait for each item, directly or through other open items. The count passes through an epic.
   const unblocks = (id: string): number => {
     const seen = new Set<string>();
     const walk = (at: string): void => {
       for (const next of waiters.get(at) ?? []) {
-        if (seen.has(next)) continue;
+        if (seen.has(next) || !isOpen(status.get(next) ?? "later")) continue;
         seen.add(next);
         walk(next);
       }
     };
     walk(id);
-    return [...seen].filter((other) => !epics.has(other) && isOpen(status.get(other) ?? "later")).length;
+    return [...seen].filter((other) => !epicIds.has(other)).length;
   };
-  const areOpen = (refs: readonly string[]): string[] => refs.filter((dep) => (status.has(dep) ? isOpen(status.get(dep) ?? "later") : settled.get(dep) === false));
+  const areOpen = (refs: readonly string[]): string[] => refs.filter((dep) => states.open(keyOf(dep)) ?? settled.get(dep) === false);
 
   const items: BacklogItem[] = read.map((raw, index) => {
     const state = status.get(raw.id) ?? raw.status;
@@ -240,7 +225,7 @@ export function buildBacklog(input: BacklogInput): Backlog {
       children: children.get(item.id) ?? [],
       needs: waitsFor,
       openDeps,
-      outside: item.deps.filter((dep) => !status.has(dep) && !settled.has(dep)),
+      outside: item.deps.filter((dep) => states.open(keyOf(dep)) === null && !settled.has(dep)),
       dependents: dependents.get(item.id) ?? [],
       unblocks: count,
       score: epic ? 0 : score(item.priority, item.size, count),
@@ -307,13 +292,15 @@ function progressOf(items: readonly BacklogItem[], today: string): Pick<Backlog,
   const closed = items.filter((item) => item.status === "done").map(closedDay);
   const doneDays = closed.filter((day): day is string => day !== null).sort();
   const undatedDone = closed.length - doneDays.length;
-  const earliest = addDays(today, -PROGRESS_PAST_DAYS), latest = addDays(today, PROGRESS_FUTURE_DAYS);
-  const start = first < earliest ? earliest : first;
-  const last = [today, doneDays.at(-1) ?? today, knownDays.at(-1) ?? today].sort().at(-1) ?? today;
-  const end = last > latest ? latest : last;
+  // The days are numbers from the epoch. A first day after today starts the progress today, so the progress always has today.
+  const now = dayNumber(today);
+  const start = Math.max(Math.min(dayNumber(first), now), now - PROGRESS_PAST_DAYS);
+  const last = Math.max(now, dayNumber(doneDays.at(-1) ?? today), dayNumber(knownDays.at(-1) ?? today));
+  const end = Math.min(last, now + PROGRESS_FUTURE_DAYS);
   const progress: ProgressPoint[] = [];
   let done = 0, known = 0;
-  for (let day = start; day <= end; day = addDays(day, 1)) {
+  for (let at = start; at <= end; at += 1) {
+    const day = dayOfNumber(at);
     while (done < doneDays.length && (doneDays[done] ?? "") <= day) done += 1;
     while (known < knownDays.length && (knownDays[known] ?? "") <= day) known += 1;
     progress.push({ day, done: done + undatedDone, scope: known + undated });
@@ -385,15 +372,4 @@ export function longestChain(items: readonly BacklogItem[], byId: ReadonlyMap<st
     if (levelOf(item) !== "epic") chain.unshift(item);
   }
   return chain;
-}
-
-/**
- * This function gives the day `n` days after a day `YYYY-MM-DD`. A negative `n` gives a day before.
- * It takes the day of a document as it is: 2026-02-30 counts as 2026-03-02, so one bad date does not stop the read.
- * The `addDays` of `@mark1russell7/algebra/clock` refuses such a day. Use that one for a day that is already checked.
- */
-export function addDays(day: string, n: number): string {
-  const [y, m, d] = day.split("-").map(Number);
-  const date = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1) + n * 86_400_000);
-  return date.toISOString().slice(0, 10);
 }

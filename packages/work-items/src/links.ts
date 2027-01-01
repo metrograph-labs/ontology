@@ -15,7 +15,9 @@ export function lostLinks(
   records: { readonly sources: readonly WorkSource[]; readonly goals: readonly WorkGoal[]; readonly unreadable: readonly { readonly tracker: string; readonly doc: string }[] },
   options: { readonly goalTracker: string; readonly resources: readonly string[] },
 ): WorkIssue[] {
-  const unread = new Set(records.unreadable.map(({ tracker, doc }) => `${tracker}/${doc}`));
+  const keys = new Set(records.unreadable.map(({ tracker, doc }) => `${tracker}/${doc}`));
+  // A store that cannot read a folder gives the name of the collection with no id.
+  const unread = (tracker: string, collection: string, id: string): boolean => keys.has(`${tracker}/${collection}/${id}`) || keys.has(`${tracker}/${collection}`);
   const goals = new Set(records.goals.map(({ tracker, goal }) => `${tracker}/${goal.id}`));
   const parts = new Set(records.goals.filter(({ tracker }) => tracker === options.goalTracker).flatMap(({ goal }) => goal.parts.map((part) => `${goal.id}#${part.id}`)));
   const targets = new Set(records.sources.flatMap(({ tracker, items }) => items.flatMap((item) => [`${tracker}/${item.id}`, `area:${tracker}/${item.area}`])));
@@ -26,13 +28,13 @@ export function lostLinks(
       if (!isOpen(merges.closed(tracker, item).status)) continue;
       const warn = (field: string, rule: string, message: string): void => { out.push({ level: "warning", tracker, doc: `items/${item.id}`, field, message, rule }); };
       for (const entry of item.serves) {
-        if (!parts.has(entry) && !unread.has(`${options.goalTracker}/goals/${entry.split("#")[0]}`)) warn("serves", "W16", `The entry ${entry} of serves names no part of a goal.`);
+        if (!parts.has(entry) && !unread(options.goalTracker, "goals", entry.split("#")[0]!)) warn("serves", "W16", `The entry ${entry} of serves names no part of a goal.`);
       }
       const goal = item.goal ? workRefOf(item.goal, tracker) : null;
-      if (item.goal && (goal === null || (!goals.has(goal.key) && !unread.has(`${goal.tracker}/goals/${goal.id}`)))) warn("goal", "W16", `The goal ${item.goal} names no goal.`);
+      if (item.goal && (goal === null || (!goals.has(goal.key) && !unread(goal.tracker, "goals", goal.id)))) warn("goal", "W16", `The goal ${item.goal} names no goal.`);
       for (const { to } of impactFieldsOf(item.extra, options.resources).speeds) {
         const ref = workRefOf(to, "");
-        const isItem = ref !== null && ref.named && !unread.has(`${ref.tracker}/items/${ref.id}`);
+        const isItem = ref !== null && ref.named && !unread(ref.tracker, "items", ref.id);
         if ((isItem || to.startsWith("area:")) && !targets.has(to)) warn("speeds", "I2", `The target ${to} of speeds names nothing in the store, so it saves no hours.`);
       }
     }

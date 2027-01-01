@@ -43,9 +43,9 @@ export interface ItemRow {
   readonly stale: boolean;
   /** The count of the open items that wait for this item. */
   readonly unblocks: number;
-  /** The open dependencies in the tracker. */
+  /** The open records that the item waits for: an id of its own tracker, or `<tracker>/<id>`. They hold the flag `ready`. */
   readonly openDeps: readonly string[];
-  /** The dependencies on other trackers. The flag `ready` does not read them. */
+  /** The dependencies that name no known record. The flag `ready` does not read them. */
   readonly outside: readonly string[];
 }
 

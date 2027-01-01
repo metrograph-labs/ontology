@@ -104,10 +104,16 @@ export async function readRecords(store: ItemStore, trackers?: readonly string[]
   const unreadable: (UnreadableDoc & { readonly tracker: string })[] = [];
   for (const tracker of new Set(trackers ?? listed)) {
     const found = await store.read(tracker);
+    // The store lists a tracker that this caller cannot read. It stops only an answer that needs it.
+    if (found === null && trackers === undefined) {
+      unreadable.push({ tracker, doc: "items", message: `The store does not give the tracker ${JSON.stringify(tracker)} to this caller.` });
+      sources.push({ tracker, items: [], unreadable: [""] });
+      continue;
+    }
     if (found === null) throw unknown(tracker);
     docs.set(tracker, found.items);
     for (const doc of found.unreadable ?? []) unreadable.push({ ...doc, tracker });
-    const lost = (found.unreadable ?? []).flatMap(({ doc }) => (doc.startsWith("items/") ? [doc.slice("items/".length)] : []));
+    const lost = (found.unreadable ?? []).flatMap(({ doc }) => (doc === "items" || doc.startsWith("items/") ? [doc.slice("items/".length)] : []));
     // Two documents can have one id. Each view reads the first one, and rule D5 of the check reports the other.
     const items = new Map<string, TrackerItem>();
     for (const doc of found.items) {

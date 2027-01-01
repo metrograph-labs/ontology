@@ -8,10 +8,11 @@ import { directedCycles } from "@mark1russell7/collections/graph";
 import { isRecord } from "@mark1russell7/optional/read";
 import { isOpen, partsOf, partStateOf, pick, statusOfDoc, type Issue, type TrackerItem } from "./item.ts";
 import {
-  BLOCKER_SHAPES, hasAcceptance, ideaRefOf, isBlockedDoc, LAYERS, layerOf, levelOf, mergedIntoOf, mergesOf, parentOf, parseBlockedBy, POINT_BANDS, POINTS, pointsOf, resolveRef, scopeProblem, USER_LAYERS, WORK_LEVELS, workLinksOf, workRefOf,
+  BLOCKER_SHAPES, hasAcceptance, ideaRefOf, isBlockedDoc, LAYERS, layerOf, levelOf, mergedIntoOf, mergesOf, parentOf, parseBlockedBy, POINT_BANDS, POINTS, pointsOf, resolveRef, scopeProblem, USER_LAYERS, WORK_LEVELS, workLinksOf, unreadRefs, workRefOf,
   type ReplacedLookup, type WorkLink, type WorkRef,
 } from "./refs.ts";
 import { STATUS_WORDS, statusOfWord, type StatusWords } from "./status.ts";
+import { workStates, type StateSource } from "./states.ts";
 import { refList, text } from "./text.ts";
 
 /** The old names of the link fields (W13). The check only counts them. */
@@ -117,7 +118,7 @@ export interface WorkSource {
   readonly items: readonly TrackerItem[];
   /** The ids of the product ideas of the tracker: a target `idea:<tracker>/<id>` of `replacedBy` names one. */
   readonly ideas?: readonly string[];
-  /** The ids of the items that the store has and cannot read. No rule reports a ref to one as lost. */
+  /** The ids of the items that the store has and cannot read. No rule reports a ref to one as lost. An empty id stands for each item of the tracker. */
   readonly unreadable?: readonly string[];
 }
 
@@ -141,7 +142,7 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
   interface Rec { readonly tracker: string; readonly key: string; readonly item: TrackerItem; readonly links: readonly WorkLink[] }
   const records = new Map<string, Rec>();
   const merges = mergesOf(sources);
-  const unread = new Set(sources.flatMap((source) => (source.unreadable ?? []).map((id) => `${source.tracker}/${id}`)));
+  const unread = unreadRefs(sources);
   const ideas = new Set<string>();
   for (const source of sources) {
     for (const raw of source.items) {
@@ -162,7 +163,7 @@ export function workIssues(sources: readonly WorkSource[], whole: boolean): { re
   // A ref that the mode resolves. A ref to a document that the store cannot read is not lost, so no rule looks at it. A check of one tracker skips a ref that names a tracker: the check of the whole resolves it.
   const refIn = (value: string, rec: Rec): WorkRef | null => {
     const ref = workRefOf(value, rec.tracker);
-    return ref === null || (!whole && ref.named) || unread.has(ref.key) ? null : ref;
+    return ref === null || (!whole && ref.named) || unread(ref.key) ? null : ref;
   };
   const lookup: ReplacedLookup = (key) => {
     const rec = records.get(key);
@@ -374,10 +375,12 @@ export function blockedByProblems(data: unknown, words: StatusWords = STATUS_WOR
 }
 
 /**
- * This function gives the cycles of the dependencies of some trackers. Each cycle is a list of keys `<tracker>/<id>`, with the first key at the end again.
- * Items that all wait for each other give one shortest cycle.
+ * This function gives the cycles of the records that wait for each other, over some trackers. No record of a cycle can start.
+ * A record waits for its dependencies. An open record also waits for its open children and for the open dependencies of the epics above it.
+ * Each cycle is a list of keys `<tracker>/<id>`, with the first key at the end again. Items that all wait for each other give one shortest cycle.
  */
-export function dependencyCycles(sources: readonly { readonly tracker: string; readonly items: readonly Pick<TrackerItem, "id" | "deps">[] }[]): string[][] {
-  const deps = new Map<string, readonly string[]>(sources.flatMap(({ tracker, items }) => items.map((item) => [`${tracker}/${item.id}`, item.deps.flatMap((dep) => workRefOf(dep, tracker)?.key ?? [])] as const)));
-  return directedCycles(deps.keys(), (key) => deps.get(key) ?? []).map((cycle) => [...cycle.path]);
+export function dependencyCycles(sources: readonly StateSource[]): string[][] {
+  const states = workStates(sources);
+  const keys = new Set(sources.flatMap(({ tracker, items }) => items.map((item) => `${tracker}/${item.id}`)));
+  return directedCycles(keys, states.waits).map((cycle) => [...cycle.path]);
 }

@@ -57,7 +57,8 @@ describe("the records of a store", () => {
   it("give an error for a name that the store does not have, and for a tracker that the caller cannot read", async () => {
     await expect(readRecords(memoryStore(SAMPLE), ["t1", "t9"])).rejects.toMatchObject({ name: "WorkItemsError", code: "TRACKER_UNKNOWN", message: 'The store has no tracker "t9".' });
     await expect(readRecords(memoryStore(SAMPLE), ["constructor"])).rejects.toMatchObject({ code: "TRACKER_UNKNOWN" });
-    await expect(readRecords({ trackers: () => ["t1"], read: () => null })).rejects.toMatchObject({ code: "TRACKER_UNKNOWN" });
+    await expect(readRecords({ trackers: () => ["t1"], read: () => null }, ["t1"])).rejects.toMatchObject({ code: "TRACKER_UNKNOWN" });
+    await expect(readRecords({ trackers: () => ["t1"], read: () => null })).rejects.toMatchObject({ code: "STORE_UNREADABLE" });
     // The list of the store is the rule, also when its read gives more.
     await expect(readRecords({ trackers: () => ["t1"], read: () => ({ items: [] }) }, ["t2"])).rejects.toMatchObject({ code: "TRACKER_UNKNOWN" });
   });

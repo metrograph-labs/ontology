@@ -172,7 +172,8 @@ describe("the telemetry", () => {
     const parent = spans.find((span) => span.name === "work.items.progress");
     const read = spans.find((span) => span.name === STORE_READ_SPAN);
     expect(parent?.attributes).toMatchObject({ [WORK_ITEMS_ATTRIBUTES.method]: "work.items.progress", [WORK_ITEMS_ATTRIBUTES.outcome]: "ok" });
-    expect(read?.attributes).toMatchObject({ [WORK_ITEMS_ATTRIBUTES.trackers]: 1, [WORK_ITEMS_ATTRIBUTES.items]: 7 });
+    // A link can name a record of another tracker, so the read has the whole store.
+    expect(read?.attributes).toMatchObject({ [WORK_ITEMS_ATTRIBUTES.trackers]: 3, [WORK_ITEMS_ATTRIBUTES.items]: 9 });
     expect(read?.parentSpanContext?.spanId).toBe(parent?.spanContext().spanId);
     expect(await points()).toContainEqual({ attributes: { [WORK_ITEMS_ATTRIBUTES.method]: "work.items.progress", [WORK_ITEMS_ATTRIBUTES.outcome]: "ok" }, count: 1 });
   });

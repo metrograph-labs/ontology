@@ -17,6 +17,7 @@ import { z } from "zod";
 import { closedDay, isOpen, madeDay } from "./item.ts";
 import { layerOf, LAYERS, levelOf, pointsOf, type Layer } from "./refs.ts";
 import type { WorkSource } from "./rules.ts";
+import { dayNumber, dayOfNumber } from "./text.ts";
 
 /** The most days of one read. */
 export const FLOW_MAX_DAYS = 366;
@@ -133,14 +134,6 @@ export interface WorkFlowInput {
   /** The seed of the draws of the forecast. The default is `FORECAST_SEED`. */
   readonly seed?: number;
 }
-
-const DAY_MS = 86_400_000;
-
-/** This function gives the count of days from the epoch to a day. */
-const dayNumber = (day: string): number => Math.floor(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) / DAY_MS);
-
-/** This function gives the day text of a count of days from the epoch. */
-const dayOfNumber = (number: number): string => new Date(number * DAY_MS).toISOString().slice(0, 10);
 
 /** The last day with a text of 10 characters. A very slow pace gives a later day, and the forecast shows this day. */
 const LAST_DAY = dayNumber("9999-12-31");

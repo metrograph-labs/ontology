@@ -89,6 +89,7 @@ STATUSES: .#STATUSES
 STATUS_WORDS: .#STATUS_WORDS
 SetEffect: .#SetEffect
 Size: .#Size
+StateSource: .#StateSource
 Status: .#Status
 StatusCounts: .#StatusCounts
 StatusWords: .#StatusWords
@@ -122,10 +123,10 @@ WorkProblem: .#WorkProblem
 WorkRef: .#WorkRef
 WorkScope: .#WorkScope
 WorkSource: .#WorkSource
+WorkStates: .#WorkStates
 WorkTree: .#WorkTree
 WorkTreeCounts: .#WorkTreeCounts
 WorkTreeInput: .#WorkTreeInput
-addDays: .#addDays
 blockedByProblems: .#blockedByProblems
 buildBacklog: .#buildBacklog
 buildImpactGraph: .#buildImpactGraph
@@ -196,12 +197,14 @@ statusOfWord: .#statusOfWord
 statusWords: .#statusWords
 subtaskGauge: .#subtaskGauge
 underParents: .#underParents
+unreadRefs: .#unreadRefs
 wordKey: .#wordKey
 workFieldProblems: .#workFieldProblems
 workFlow: .#workFlow
 workIssues: .#workIssues
 workLinksOf: .#workLinksOf
 workRefOf: .#workRefOf
+workStates: .#workStates
 workTree: .#workTree
 workWeight: .#workWeight
 
@@ -330,6 +333,7 @@ standingKeyOf: .#standingKeyOf
 statusOfDoc: .#statusOfDoc
 statusOfWord: .#statusOfWord
 statusWords: .#statusWords
+unreadRefs: .#unreadRefs
 wordKey: .#wordKey
 workFieldProblems: .#workFieldProblems
 workIssues: .#workIssues
@@ -349,7 +353,6 @@ PROGRESS_FUTURE_DAYS: .#PROGRESS_FUTURE_DAYS
 PROGRESS_PAST_DAYS: .#PROGRESS_PAST_DAYS
 ProgressPoint: .#ProgressPoint
 StatusCounts: .#StatusCounts
-addDays: .#addDays
 buildBacklog: .#buildBacklog
 countItems: .#countItems
 longestChain: .#longestChain
@@ -494,6 +497,7 @@ export interface BacklogInput {
   readonly today: string;
   readonly now?: number;
   readonly tracker?: string;
+  readonly states?: WorkStates;
   readonly settled?: ReadonlyMap<string, boolean>;
   readonly areas?: Readonly<Record<string, AreaLabel>>;
   readonly words?: StatusWords;
@@ -938,6 +942,13 @@ export interface SetEffect {
 ### .#Size
 export type Size = "XS" | "S" | "M" | "L" | "XL";
 
+### .#StateSource
+export interface StateSource {
+  readonly tracker: string;
+  readonly items: readonly Pick<TrackerItem, "id" | "status" | "deps" | "extra">[];
+  readonly unreadable?: readonly string[];
+}
+
 ### .#Status
 export type Status = "active" | "waiting" | "blocked" | "later" | "done" | "dropped";
 
@@ -1191,6 +1202,15 @@ export interface WorkSource {
   readonly unreadable?: readonly string[];
 }
 
+### .#WorkStates
+export interface WorkStates {
+  readonly merges: Merges;
+  status(key: string): Status | null;
+  open(key: string): boolean | null;
+  held(key: string): readonly string[];
+  waits(key: string): readonly string[];
+}
+
 ### .#WorkTree
 export interface WorkTree {
   readonly roots: readonly WorkNode[];
@@ -1216,9 +1236,6 @@ export interface WorkTreeInput {
   readonly closed?: boolean;
 }
 
-### .#addDays
-export declare function addDays(day: string, n: number): string;
-
 ### .#blockedByProblems
 export declare function blockedByProblems(data: unknown, words?: StatusWords, shapes?: string): string[];
 
@@ -1238,10 +1255,7 @@ export declare function closedDay(item: Pick<TrackerItem, "status" | "created" |
 export declare function countItems(items: readonly Pick<BacklogItem, "status" | "ready">[]): StatusCounts;
 
 ### .#dependencyCycles
-export declare function dependencyCycles(sources: readonly {
-  readonly tracker: string;
-  readonly items: readonly Pick<TrackerItem, "id" | "deps">[];
-}[]): string[][];
+export declare function dependencyCycles(sources: readonly StateSource[]): string[][];
 
 ### .#depsOf
 export declare function depsOf(value: unknown): string[];
@@ -1452,6 +1466,12 @@ export declare function subtaskGauge(item: Pick<TrackerItem, "parts">): WorkGaug
 ### .#underParents
 export declare function underParents(items: readonly BacklogItem[]): NestedItem[];
 
+### .#unreadRefs
+export declare function unreadRefs(sources: readonly {
+  readonly tracker: string;
+  readonly unreadable?: readonly string[];
+}[]): (key: string) => boolean;
+
 ### .#wordKey
 export declare function wordKey(word: unknown): string;
 
@@ -1472,6 +1492,9 @@ export declare function workLinksOf(item: Pick<TrackerItem, "status" | "deps" | 
 
 ### .#workRefOf
 export declare function workRefOf(value: unknown, tracker: string): WorkRef | null;
+
+### .#workStates
+export declare function workStates(sources: readonly StateSource[]): WorkStates;
 
 ### .#workTree
 export declare function workTree(input: WorkTreeInput): WorkTree;

@@ -2,7 +2,7 @@
 import { seedOf, seedsFrom } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { addDays, buildBacklog, underParents, type BacklogInput } from "./backlog.ts";
+import { buildBacklog, underParents, type BacklogInput } from "./backlog.ts";
 import { score } from "./item.ts";
 
 const TODAY = "2026-11-07";
@@ -164,12 +164,5 @@ describe("a parent and its children", () => {
   it("puts each child under its parent in a list, and a child with no listed parent at the depth 0", () => {
     const { items } = at(doc("P", { status: "active", order: 1 }), doc("Q", { status: "active", order: 2 }), doc("A", { status: "later", parent: "P", order: 3 }), doc("B", { status: "later", parent: "Z", order: 4 }));
     expect(underParents(items).map(({ item, depth }) => [item.id, depth])).toEqual([["P", 0], ["A", 1], ["Q", 0], ["B", 0]]);
-  });
-});
-
-describe("the days", () => {
-  it("adds days across a month end", () => {
-    expect(addDays("2026-10-31", 1)).toBe("2026-11-01");
-    expect(addDays("2026-11-01", -14)).toBe("2026-10-18");
   });
 });

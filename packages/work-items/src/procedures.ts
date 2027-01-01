@@ -12,12 +12,13 @@ import { edgeKey, impactModel, type ImpactModel } from "./impact-model.ts";
 import { isOpen, readItem } from "./item.ts";
 import { lostLinks } from "./links.ts";
 import { donePartsProblem } from "./parts.ts";
-import { levelOf, mergesOf, workRefOf } from "./refs.ts";
+import { levelOf } from "./refs.ts";
 import { blockedByProblems, COUNT_ONLY_RULES, dependencyCycles, documentProblems, workFieldProblems, workIssues } from "./rules.ts";
 import {
   checkInput, checkOutput, forecastInput, forecastOutput, impactInput, impactOutput, itemListInput, itemListOutput, progressInput, progressOutput, rankInput, rankOutput, treeInput, treeOutput,
   type CheckInput, type CheckOutput, type CheckProblem, type ForecastInput, type ImpactInput, type ImpactOutput, type ItemListInput, type ItemListOutput, type ProgressInput, type ProgressOutput, type RankInput, type RankOutput, type SavedHours, type TreeInput, type TreeOutput,
 } from "./schema.ts";
+import { workStates } from "./states.ts";
 import type { StatusWords } from "./status.ts";
 import { readRecords, requireReadable, WorkItemsError, type ItemStore, type StoreRecords } from "./store.ts";
 import { log, observed, observedRead, WORK_ITEMS_ATTRIBUTES } from "./telemetry.ts";
@@ -72,24 +73,19 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
   };
   // A document that the store cannot read stops an answer that needs its tracker. `needs` has these trackers. With undefined, it is each tracker of the read, and an empty list is none.
   const read = async (trackers?: readonly string[], needs: readonly string[] | undefined = trackers, collections: readonly string[] = ["items"]): Promise<StoreRecords> => {
-    const records = await observedRead(async () => requireReadable(await readRecords(store, trackers, settings.words, "give"), needs, collections), ({ sources }) => ({
+    const records = await observedRead(async () => requireReadable(withTrackers(await readRecords(store, trackers, settings.words, "give"), needs), needs, collections), ({ sources }) => ({
       [WORK_ITEMS_ATTRIBUTES.trackers]: sources.length,
       [WORK_ITEMS_ATTRIBUTES.items]: sources.reduce((sum, source) => sum + source.items.length, 0),
     }));
     if (records.unreadable.length > 0) log.warn("The store has documents that it cannot read.", { [WORK_ITEMS_ATTRIBUTES.unreadable]: records.unreadable.length });
     return records;
   };
-  // The backlog of each tracker. A dependency can name an item of another tracker, so the read also has these trackers.
+  // The backlog of each tracker. A link can name a record of another tracker, so the read has the whole store.
   const backlogs = async (trackers?: readonly string[]): Promise<{ readonly tracker: string; readonly backlog: Backlog }[]> => {
-    const records = await read(trackers);
-    const named = new Set(records.sources.flatMap(({ tracker, items }) => items.flatMap((item) => item.deps.flatMap((dep) => workRefOf(dep, tracker)?.tracker ?? []))));
-    const more = [...named].some((tracker) => !records.docs.has(tracker)) ? (await store.trackers()).filter((tracker) => named.has(tracker) && !records.docs.has(tracker)) : [];
-    const sources = [...records.sources, ...(more.length === 0 ? [] : (await read(more, [])).sources)];
-    const merges = mergesOf(sources);
-    const open = new Map<string, boolean>(sources.flatMap(({ tracker, items }) => items.map((item) => [`${tracker}/${item.id}`, isOpen(merges.closed(tracker, item).status)] as const)));
-    const settled = new Map([...open.keys()].map((key) => [key, open.get(merges.standing(key)) === false]));
+    const records = await read(undefined, trackers);
+    const states = workStates(records.sources);
     const time = clock();
-    return [...records.docs].map(([tracker, docs]) => ({ tracker, backlog: buildBacklog({ docs, tracker, settled, ...time, ...words, areas: settings.areas?.(tracker) ?? {} }) }));
+    return [...records.docs].filter(([tracker]) => trackers?.includes(tracker) ?? true).map(([tracker, docs]) => ({ tracker, backlog: buildBacklog({ docs, tracker, states, ...time, ...words, areas: settings.areas?.(tracker) ?? {} }) }));
   };
   const impact = async (): Promise<{ readonly records: ReadonlyMap<string, ImpactRecord>; readonly model: ImpactModel }> => {
     const records = impactRecords((await read()).sources, resources);
@@ -143,7 +139,7 @@ export function createWorkItemsProcedures(settings: WorkItemsSettings): AnyProce
     .meta(meta("Give the tree of the work: the goals, the epics, the items and the subtasks, with their gauges and points", []))
     .handler((input: TreeInput): Promise<TreeOutput> => observed("work.items.tree", async () => {
       // A link can name a record of another tracker, so the tree reads the whole store.
-      const { sources, goals, unreadable } = withTrackers(await read(undefined, input.trackers, ["items", "goals"]), input.trackers);
+      const { sources, goals, unreadable } = await read(undefined, input.trackers, ["items", "goals"]);
       const wanted = input.goal?.trim();
       if (wanted !== undefined && !goals.some(({ tracker, goal }) => `${tracker}/${goal.id}` === wanted || (tracker === goalTracker && goal.id === wanted))) throw new WorkItemsError("GOAL_UNKNOWN", `The store has no goal ${JSON.stringify(wanted)}.`);
       const tree = workTree({

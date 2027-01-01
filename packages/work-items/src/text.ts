@@ -17,6 +17,20 @@ export function dayOf(value: unknown): string | null {
   return DAY.test(day) ? day : null;
 }
 
+const DAY_MS = 86_400_000;
+
+/** This function gives the count of days from the epoch to a day. */
+export const dayNumber = (day: string): number => Math.floor(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) / DAY_MS);
+
+/** This function gives the day text of a count of days from the epoch. */
+export const dayOfNumber = (number: number): string => new Date(number * DAY_MS).toISOString().slice(0, 10);
+
+/** This function gives the day of a date, or null for a value that is not a date of the calendar. */
+export const realDay = (value: string | null | undefined): string | null => {
+  const day = dayOf(value);
+  return day !== null && Number.isFinite(dayNumber(day)) ? day : null;
+};
+
 /** This function gives the texts of a list that are not empty, with no space at the ends. A value that is not a list gives none. */
 export function refList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((ref): ref is string => typeof ref === "string" && ref.trim() !== "").map((ref) => ref.trim()) : [];

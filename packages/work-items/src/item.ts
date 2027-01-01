@@ -10,7 +10,7 @@
 import { isRecord } from "@mark1russell7/optional/read";
 import { parkEnd } from "./park.ts";
 import { STATUS_WORDS, statusOfWord, wordKey, type Status, type StatusWords } from "./status.ts";
-import { dayOf, refList, text, type Data } from "./text.ts";
+import { dayOf, realDay, refList, text, type Data } from "./text.ts";
 
 /** The priorities. P0 is immediate, P1 is this week, P2 is next, P3 is later. */
 export type Priority = "P0" | "P1" | "P2" | "P3";
@@ -437,9 +437,6 @@ export function statusOfDoc(data: Readonly<Record<string, unknown>>, words: Stat
   const word = text(pick(data, "status", oldNames).value);
   return word === "" ? (data["done"] === true ? "done" : null) : statusOfWord(word, words);
 }
-
-/** This function gives the day of a date, or null for a value that is not a date of the calendar. */
-const realDay = (value: string | null | undefined): string | null => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) && Number.isFinite(Date.parse(value.slice(0, 10))) ? value.slice(0, 10) : null);
 
 /** This function gives the day on which an item was made, or null. */
 export function madeDay(item: Pick<TrackerItem, "created" | "history" | "shipped">): string | null {

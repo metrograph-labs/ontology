@@ -100,9 +100,22 @@ const store: ItemStore = {
 };
 ```
 
-`read` gives null for a tracker that the caller cannot read. Then the answer is the error `TRACKER_UNKNOWN`, not an empty tracker.
+`read` gives null for a tracker that the caller cannot read. When the caller names the tracker, the answer is the error `TRACKER_UNKNOWN`, not an empty tracker. When the caller does not name it, the tracker counts as a document that the store cannot read.
 
 A document that the store cannot read goes in the list `unreadable` of the answer of `read`. An answer that needs its tracker is then the error `STORE_UNREADABLE`. `work.items.tree` reads the whole store, so its output `unreadable` names each such document of the other trackers. `work.items.check` reports each such document, and still checks the others.
+
+## Links across trackers
+
+A dependency, a parent or a merge can name a record of another tracker. `workStates` reads all the trackers one time, and each backlog uses it:
+
+```ts
+import { buildBacklog, workStates } from "@mark1russell7/work-items";
+
+const states = workStates(sources);
+const backlog = buildBacklog({ docs, tracker: "site", states, today });
+```
+
+Without `states`, the backlog knows its own tracker only. The procedures always give it.
 
 ## Procedures
 

@@ -30,9 +30,17 @@ interface Collection {
   readonly unreadable: readonly UnreadableDoc[];
 }
 
-/** This function reads the documents of a collection: one JSON file for each document. The id is the file name without `.json`. */
+/**
+ * This function reads the documents of a collection: one JSON file for each document. The id is the file name without `.json`.
+ * A folder that the store cannot read gives one unreadable document with the name of the collection.
+ */
 async function docsIn(root: string, folder: string): Promise<Collection | null> {
-  const names = await namesIn(root, folder);
+  let names: string[] | null;
+  try {
+    names = await namesIn(root, folder);
+  } catch (error) {
+    return { docs: [], unreadable: [{ doc: basename(folder), message: (error as Error).message }] };
+  }
   if (names === null) return null;
   const docs: RawDoc[] = [];
   const unreadable: UnreadableDoc[] = [];
@@ -70,7 +78,8 @@ export function folderStore(root: string, options: FolderStoreOptions = {}): Ite
     const names = await namesIn(root, root);
     if (names === null) throw new WorkItemsError("STORE_UNREADABLE", "The folder of the store does not exist.");
     const found: string[] = [];
-    for (const name of names) if ((await namesIn(root, at(name, "items"))) !== null) found.push(name);
+    // A tracker with a closed folder is in the list. Its read names the folder, and the other trackers stay good.
+    for (const name of names) if ((await namesIn(root, at(name, "items")).catch(() => [])) !== null) found.push(name);
     return found;
   };
   return {

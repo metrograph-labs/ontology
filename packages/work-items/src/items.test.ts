@@ -179,7 +179,7 @@ describe("partsGauge groups", () => {
 
 describe("the dependency cycles", () => {
   it("finds each cycle and skips a dependency on a tracker that is not in the sources", () => {
-    expect(dependencyCycles([{ tracker: "t", items: [{ id: "a", deps: ["b"] }, { id: "b", deps: ["a", "u/a"] }, { id: "c", deps: ["c"] }] }])).toEqual([["t/a", "t/b", "t/a"], ["t/c", "t/c"]]);
+    expect(dependencyCycles([{ tracker: "t", items: [{ id: "a", deps: ["b"] }, { id: "b", deps: ["a", "u/a"] }, { id: "c", deps: ["c"] }].map((data) => readItem({ id: data.id, data })) }])).toEqual([["t/a", "t/b", "t/a"], ["t/c", "t/c"]]);
   });
 });
 

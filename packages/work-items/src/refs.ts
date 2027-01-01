@@ -293,6 +293,12 @@ export function standingKeyOf(key: string, into: (key: string) => string | undef
   }
 }
 
+/** This function gives the test of a key `<tracker>/<id>`: true for an item that the store has and cannot read. An empty id in `unreadable` stands for each item of the tracker. */
+export function unreadRefs(sources: readonly { readonly tracker: string; readonly unreadable?: readonly string[] }[]): (key: string) => boolean {
+  const keys = new Set(sources.flatMap(({ tracker, unreadable = [] }) => unreadable.map((id) => `${tracker}/${id}`)));
+  return (key) => keys.has(key) || keys.has(key.slice(0, key.indexOf("/") + 1));
+}
+
 /** The merges of the epics of some trackers. */
 export interface Merges {
   /** This function gives the key of the epic that stands for a key `<tracker>/<id>`. A key with no merge gives itself. */
@@ -310,10 +316,9 @@ export interface Merges {
 export function mergesOf(sources: readonly { readonly tracker: string; readonly items: readonly Pick<TrackerItem, "id" | "extra">[]; readonly unreadable?: readonly string[] }[]): Merges {
   const into = new Map<string, string>();
   const epics = new Set<string>();
-  const unread = new Set<string>();
+  const unread = unreadRefs(sources);
   const trackers = new Set(sources.map((source) => source.tracker));
-  for (const { tracker, items, unreadable = [] } of sources) {
-    for (const id of unreadable) unread.add(`${tracker}/${id}`);
+  for (const { tracker, items } of sources) {
     for (const { id, extra } of items) {
       if (extra["level"] !== "epic") continue;
       const key = `${tracker}/${id}`;
@@ -323,7 +328,7 @@ export function mergesOf(sources: readonly { readonly tracker: string; readonly 
     }
   }
   const endOf = (key: string): string => standingKeyOf(key, (at) => into.get(at));
-  const known = (key: string): boolean => epics.has(key) || unread.has(key) || !trackers.has(key.slice(0, key.indexOf("/")));
+  const known = (key: string): boolean => epics.has(key) || unread(key) || !trackers.has(key.slice(0, key.indexOf("/")));
   return {
     standing: (key) => {
       const end = endOf(key);
