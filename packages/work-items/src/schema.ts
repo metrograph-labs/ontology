@@ -127,7 +127,13 @@ const node: z.ZodType<WorkNode> = z.object({
   get children(): z.ZodType<readonly WorkNode[]> { return z.array(node); },
 });
 
-export const treeOutput: z.ZodType<WorkTree> = z.object({
+/** The output of `work.items.tree`: the tree, and the documents of other trackers that the store cannot read. A link to such a document has no place in the tree. */
+export interface TreeOutput extends WorkTree {
+  readonly unreadable: readonly { readonly tracker: string; readonly doc: string; readonly message: string }[];
+}
+
+export const treeOutput: z.ZodType<TreeOutput> = z.object({
+  unreadable: z.array(z.object({ tracker: z.string(), doc: z.string(), message: z.string() })),
   roots: z.array(node),
   counts: z.object({ goals: z.number(), epics: z.number(), items: z.number(), noParent: z.number(), closedNoParent: z.number() }),
 });
@@ -240,14 +246,18 @@ export interface CheckProblem {
   readonly message: string;
 }
 
-/** The output of `work.items.check`. The counts have each problem, also the problems after the limit. */
+/**
+ * The output of `work.items.check`. The counts have each problem, also the problems after the limit.
+ * `counted` has the count of the problems of each rule of `COUNT_ONLY_RULES`. They are not in the warnings, so they do not hide another warning.
+ */
 export interface CheckOutput {
   readonly errorCount: number;
   readonly warningCount: number;
+  readonly counted: Readonly<Record<string, number>>;
   readonly errors: readonly CheckProblem[];
   readonly warnings: readonly CheckProblem[];
 }
 
 const problem = z.object({ tracker: z.string(), doc: z.string(), field: z.string(), rule: z.string().nullable(), message: z.string() });
 
-export const checkOutput: z.ZodType<CheckOutput> = z.object({ errorCount: z.number(), warningCount: z.number(), errors: z.array(problem), warnings: z.array(problem) });
+export const checkOutput: z.ZodType<CheckOutput> = z.object({ errorCount: z.number(), warningCount: z.number(), counted: z.record(z.string(), z.number()), errors: z.array(problem), warnings: z.array(problem) });

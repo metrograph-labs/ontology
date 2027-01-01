@@ -83,7 +83,7 @@ export function folderStore(root: string, options: FolderStoreOptions = {}): Ite
       if (items === null) return null;
       const [goals, ideas] = [await docsIn(root, at(tracker, "goals")), await docsIn(root, at(tracker, "ideas"))];
       const unreadable = [items, goals, ideas].flatMap((collection) => collection?.unreadable ?? []);
-      return { items: items.docs, goals: goals?.docs ?? [], ideas: (ideas?.docs ?? []).map((doc) => doc.id), ...(unreadable.length === 0 ? {} : { unreadable }) };
+      return { items: items.docs, goals: goals?.docs ?? [], ideas: [...(ideas?.docs ?? []).map((doc) => doc.id), ...(ideas?.unreadable ?? []).map(({ doc }) => doc.slice(doc.indexOf("/") + 1))], ...(unreadable.length === 0 ? {} : { unreadable }) };
     },
   };
 }

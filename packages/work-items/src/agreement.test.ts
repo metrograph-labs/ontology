@@ -5,11 +5,12 @@ import { join } from "node:path";
 import { createRegistry, invokePath, outputValue } from "@procedures/client";
 import { afterAll, describe, expect, it } from "vitest";
 import { buildBacklog, PROGRESS_FUTURE_DAYS, PROGRESS_PAST_DAYS } from "./backlog.ts";
-import { closedDay, workFlow } from "./flow.ts";
+import { workFlow, type WorkFlow } from "./flow.ts";
+import { donePartsProblem } from "./parts.ts";
 import { impactFieldsOf, impactProblems } from "./impact-fields.ts";
-import { readItem, type RawDoc } from "./item.ts";
+import { closedDay, isReadyWord, readItem, type RawDoc } from "./item.ts";
 import { folderStore } from "./node.ts";
-import { createWorkItemsModule, type CheckOutput, type ImpactOutput, type ItemListOutput } from "./procedures.ts";
+import { createWorkItemsModule, type CheckOutput, type ImpactOutput, type ItemListOutput, type ProgressOutput, type TreeOutput } from "./procedures.ts";
 import { dependencyCycles, documentProblems } from "./rules.ts";
 import { memoryStore, readRecords, type ItemStore } from "./store.ts";
 import type { WorkNode, WorkTree } from "./tree.ts";
@@ -24,7 +25,8 @@ async function call<T>(name: string, store: ItemStore, input: unknown = {}): Pro
   const registry = createRegistry(createWorkItemsModule({ store, now: () => new Date(`${TODAY}T12:00:00Z`) }));
   return outputValue(await invokePath(["work", "items", name], input, { registry })) as T;
 }
-const store = (...items: RawDoc[]): ItemStore => memoryStore({ t: { items } });
+const GOALS = { items: [], goals: [{ id: "g", data: { title: "Goal", parts: [{ id: "p", title: "Part", status: "active" }] } }] };
+const store = (...items: RawDoc[]): ItemStore => memoryStore({ t: { items }, "products": GOALS });
 const rulesOf = (output: CheckOutput): string[] => [...output.errors, ...output.warnings].map((problem) => `${problem.doc} ${problem.rule}`);
 const find = (nodes: readonly WorkNode[], key: string): WorkNode | undefined => nodes.flatMap((node) => [node, ...[find(node.children, key)].filter((one) => one !== undefined)]).find((node) => node.key === key);
 
@@ -37,8 +39,8 @@ describe("a dependency holds an item", () => {
     expect(byId.get("B")).toMatchObject({ deps: ["A", "other/A"], openDeps: ["A"], outside: ["other/A"], ready: false });
     expect(byId.get("A")?.unblocks).toBe(1);
     const items = [{ id: "A", deps: ["t/B"] }, { id: "B", deps: ["t/A"] }];
-    expect(dependencyCycles(items, "t")).toEqual([["A", "B", "A"]]);
-    expect(dependencyCycles(items, "other")).toEqual([]);
+    expect(dependencyCycles([{ tracker: "t", items }])).toEqual([["t/A", "t/B", "t/A"]]);
+    expect(dependencyCycles([{ tracker: "other", items }])).toEqual([]);
   });
 
   it("when it is on an epic above the item, at each depth and in each form of the parent", () => {
@@ -155,5 +157,145 @@ describe("a changed factor", () => {
     const items = store(doc("A", { estimateHours: 4, speeds: [{ to: "t/B", factor: 2 }] }), doc("B", { estimateHours: 4 }));
     expect(await call<ImpactOutput>("impact", items, { ref: "t/A", factors: [{ from: "t/A", to: "t/B", factor: 4 }] })).toMatchObject({ total: 3 });
     await expect(call("impact", items, { ref: "t/A", factors: [{ from: "t/A", to: "t/b", factor: 4 }] })).rejects.toThrow('no link from "t/A" to "t/b"');
+  });
+});
+
+describe("the views of one record", () => {
+  const MERGED = { mergedInto: "E", mergedAt: "2026-12-10T10:00:00Z" };
+
+  it("count the work that waits under an epic in unblocks and in the longest chain", () => {
+    const { byId, longest } = backlog(doc("X", { status: "active" }), epic("E", { deps: ["X"] }), doc("A", { parent: "E" }), doc("B", { deps: ["A"] }));
+    expect(byId.get("X")?.unblocks).toBe(2);
+    expect(longest.map((item) => item.id).slice(0, 2)).toEqual(["X", "A"]);
+    expect(longest).toHaveLength(3);
+  });
+
+  it("give one day to a done item in the progress and in the forecast", () => {
+    const docs = [doc("A", { status: "done", created: "2026-12-01", history: [{ at: "2026-12-10", status: "done" }] }), { id: "B", data: { title: "B", status: "done" } }, doc("C", { created: "2026-12-01" })];
+    const { progress } = backlog(...docs);
+    expect(progress.find((point) => point.day === "2026-12-09")?.done).toBe(1);
+    expect(progress.find((point) => point.day === "2026-12-10")?.done).toBe(2);
+    expect(progress.at(-1)).toMatchObject({ done: 2, scope: 3 });
+    const flow = workFlow({ sources: [{ tracker: "t", items: docs.map((one) => readItem(one)) }], today: TODAY });
+    expect(flow.days.find((day) => day.day === "2026-12-10")?.done.items).toBe(1);
+  });
+
+  it("keep an open item with no date in the open work", () => {
+    const flow = workFlow({ sources: [{ tracker: "t", items: [readItem({ id: "A", data: { title: "A", status: "later", points: 3 } })] }], today: TODAY });
+    expect(flow.totals.open).toEqual({ items: 1, points: 3 });
+    expect(flow.undated).toBe(1);
+    expect(flow.totals.made.items).toBe(0);
+  });
+
+  it("close an open epic that joined another epic in the backlog, the tree and the check", async () => {
+    const items = [epic("E"), epic("F", MERGED), doc("A", { parent: "F", acceptance: "x", points: 1 })];
+    expect(backlog(...items).byId.get("F")?.status).toBe("dropped");
+    expect(find((await call<WorkTree>("tree", store(...items), { closed: true })).roots, "t/F")?.status).toBe("dropped");
+    expect(rulesOf(await call<CheckOutput>("check", store(...items))).filter((rule) => rule.startsWith("items/F"))).toEqual([]);
+  });
+
+  it("keep an epic open when it joined a record that does not exist", async () => {
+    const items = [epic("F", { mergedInto: "gone", mergedAt: "2026-12-10T10:00:00Z" }), doc("A", { parent: "F" })];
+    expect(backlog(...items).byId.get("F")).toMatchObject({ status: "active", children: ["A"] });
+    expect(find((await call<WorkTree>("tree", store(...items))).roots, "t/F")?.children.map((node) => node.key)).toEqual(["t/A"]);
+  });
+
+  it("read the state of a dependency on another tracker, also when the caller names one tracker", async () => {
+    const two = memoryStore({
+      t: { items: [doc("A", { deps: ["u/X"] }), doc("B", { deps: ["u/Y"] }), doc("C", { deps: ["v/Z"] }), doc("D", { deps: ["u/F"] })] },
+      u: { items: [doc("X"), doc("Y", { status: "done" }), epic("E", { status: "done" }), epic("F", MERGED)] },
+    });
+    const { items } = await call<ItemListOutput>("list", two, { trackers: ["t"] });
+    expect(Object.fromEntries(items.map((item) => [item.ref, [item.ready, item.openDeps, item.outside]]))).toEqual({
+      "t/A": [false, ["u/X"], []], "t/B": [true, [], []], "t/C": [true, [], ["v/Z"]], "t/D": [true, [], []],
+    });
+    expect(await call<ProgressOutput>("progress", two, { tracker: "t" })).toMatchObject({ tracker: "t", next: ["B", "C", "D"] });
+  });
+
+  it("read only the first of two documents with one id, and the check reports the other", async () => {
+    const twins = store(doc("A"), doc("A2", { id: "A" }));
+    expect(await call<ItemListOutput>("list", twins)).toMatchObject({ total: 1 });
+    expect((await call<WorkFlow>("forecast", twins)).totals.open.items).toBe(1);
+    expect(rulesOf(await call<CheckOutput>("check", twins)).filter((rule) => rule.endsWith("D5"))).toEqual(["items/A2 D5"]);
+  });
+});
+
+describe("the check", () => {
+  it("reports dependencies that are not a list of refs", () => {
+    const rules = (deps: unknown): string[] => documentProblems({ title: "A", status: "later", deps }).map((problem) => problem.rule);
+    expect([rules("B"), rules(["B", "no ref"]), rules([7])]).toEqual([["D4"], ["D4"], ["D4"]]);
+    expect([rules(undefined), rules(null), rules([]), rules(["B", "u/C"])]).toEqual([[], [], [], []]);
+  });
+
+  it("finds a cycle across two trackers, and each of them gets it", async () => {
+    const two = memoryStore({ t: { items: [doc("A", { deps: ["u/B"] })] }, u: { items: [doc("B", { deps: ["t/A"] })] } });
+    const { errors } = await call<CheckOutput>("check", two);
+    expect(errors.map(({ tracker, doc: at, message }) => [tracker, at, message])).toEqual([
+      ["t", "items/A", "The dependencies make a cycle: A -> u/B -> A."], ["u", "items/B", "The dependencies make a cycle: t/A -> B -> t/A."],
+    ]);
+    expect((await call<CheckOutput>("check", two, { trackers: ["u"] })).errorCount).toBe(1);
+  });
+
+  it("warns for a goal, a part of a goal and a target of speeds that do not exist", async () => {
+    const lost = { serves: ["g#p", "g#x"], goal: "no-goal", speeds: [{ to: "t/gone", factor: 2 }, { to: "area:t/none", factor: 2 }, { to: "t/B", factor: 2 }] };
+    const rules = rulesOf(await call<CheckOutput>("check", store(doc("A", lost), doc("B", { goal: "products/g" }), doc("C", { status: "done", ...lost }))));
+    expect(rules.filter((rule) => /W16|I2/.test(rule))).toEqual(["items/A W16", "items/A W16", "items/A I2", "items/A I2"]);
+  });
+
+  it("does not report a ref to a document that the store cannot read", async () => {
+    const hidden: ItemStore = {
+      reads: [], trackers: () => ["t", "products"],
+      read: (tracker) => tracker === "t"
+        ? { items: [doc("A", { deps: ["X"], parent: "X", serves: ["g#p"], speeds: [{ to: "t/X", factor: 2 }] })], unreadable: [{ doc: "items/X", message: "Broken." }] }
+        : { items: [], unreadable: [{ doc: "goals/g", message: "Broken." }] },
+    };
+    const output = await call<CheckOutput>("check", hidden);
+    expect(output.errors.map((problem) => problem.message)).toEqual(["Broken.", "Broken."]);
+    expect(output.warnings.filter((problem) => /names no/.test(problem.message))).toEqual([]);
+  });
+
+  it("counts the rules that only count outside the warnings", async () => {
+    const many = Array.from({ length: 5 }, (_, index) => doc(`A${index}`));
+    const { counted, warnings, warningCount } = await call<CheckOutput>("check", store(...many));
+    expect(Object.values(counted)).toContain(5);
+    expect(warnings.filter(({ rule }) => rule !== null && rule in counted)).toEqual([]);
+    expect(warningCount).toBe(warnings.length);
+  });
+
+  it("reads the sign done: true when a part is open", () => {
+    const parts = [{ id: "p", title: "P", status: "active" }];
+    expect(donePartsProblem({ title: "A", done: true, parts })).not.toBeNull();
+    expect(donePartsProblem({ title: "A", status: "active", done: true, parts })).toBeNull();
+  });
+});
+
+describe("the tree", () => {
+  it("names the documents of other trackers that the store cannot read, and no answer about items needs a goal", async () => {
+    const broken: ItemStore = {
+      reads: [], trackers: () => ["t", "u"],
+      read: (tracker) => (tracker === "t" ? { items: [doc("A")] } : { items: [], unreadable: [{ doc: "items/X", message: "Broken." }, { doc: "ideas/I", message: "Broken." }] }),
+    };
+    expect((await call<TreeOutput>("tree", broken, { trackers: ["t"] })).unreadable).toEqual([{ tracker: "u", doc: "items/X", message: "Broken." }]);
+    const without = (at: string): ItemStore => ({ reads: [], trackers: () => ["t"], read: () => ({ items: [doc("A")], unreadable: [{ doc: at, message: "Broken." }] }) });
+    for (const name of ["list", "forecast", "rank"]) expect(await call(name, without("goals/g")), name).toBeDefined();
+    await expect(call("tree", without("goals/g"))).rejects.toThrow("Broken.");
+    expect(await call("tree", without("ideas/i"))).toBeDefined();
+  });
+
+  it("gives an error for a goal that the store does not have", async () => {
+    await expect(call("tree", store(doc("A")), { goal: "gone" })).rejects.toThrow('no goal "gone"');
+    for (const goal of ["g", "products/g"]) expect((await call<TreeOutput>("tree", store(doc("A", { serves: ["g#p"] })), { goal })).roots.length, goal).toBeGreaterThan(0);
+  });
+});
+
+describe("the readers of old documents", () => {
+  it("read an old field name only with oldNames", () => {
+    const data = { name: "Old", state: "done", dependsOn: ["B"] };
+    expect(readItem({ id: "A", data }, { oldNames: true })).toMatchObject({ title: "Old", status: "done", deps: ["B"] });
+    expect(readItem({ id: "A", data })).toMatchObject({ status: "later", deps: [] });
+  });
+
+  it("know a word that means ready", () => {
+    expect([isReadyWord("ready"), isReadyWord(" Ready "), isReadyWord("done"), isReadyWord(7)]).toEqual([true, true, false, false]);
   });
 });

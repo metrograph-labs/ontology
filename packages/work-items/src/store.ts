@@ -5,7 +5,7 @@
  * - `readRecords` reads the trackers of a store into the canonical records. `memoryStore` is a store over documents in the memory.
  */
 import { isRecord } from "@mark1russell7/optional/read";
-import { partsOf, readItem, type RawDoc } from "./item.ts";
+import { partsOf, readItem, type RawDoc, type TrackerItem } from "./item.ts";
 import type { WorkSource } from "./rules.ts";
 import { STATUS_WORDS, type StatusWords } from "./status.ts";
 import { text } from "./text.ts";
@@ -40,7 +40,7 @@ export interface ItemStore {
 }
 
 /** The codes of a `WorkItemsError`. */
-export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "LINK_UNKNOWN" | "STORE_UNREADABLE";
+export type WorkItemsErrorCode = "TRACKER_UNKNOWN" | "ITEM_UNKNOWN" | "LINK_UNKNOWN" | "GOAL_UNKNOWN" | "STORE_UNREADABLE";
 
 /** The error of a question to a store. The store does not have the name or the link, or it cannot read a document. */
 export class WorkItemsError extends Error {
@@ -65,9 +65,10 @@ export interface StoreRecords {
 /**
  * This function gives the records again when the store can read each document of the trackers. With no `trackers`, it looks at each tracker.
  * Else it gives the error `STORE_UNREADABLE`, so a caller cannot read a part of the items as all the items.
+ * `collections` has the collections that the caller needs: `items`, `goals` or `ideas`. The default is each collection.
  */
-export function requireReadable(records: StoreRecords, trackers?: readonly string[]): StoreRecords {
-  const found = records.unreadable.filter(({ tracker }) => trackers?.includes(tracker) ?? true);
+export function requireReadable(records: StoreRecords, trackers?: readonly string[], collections?: readonly string[]): StoreRecords {
+  const found = records.unreadable.filter(({ tracker, doc }) => (trackers?.includes(tracker) ?? true) && (collections?.includes(doc.split("/")[0]!) ?? true));
   const first = found[0];
   if (first === undefined) return records;
   throw new WorkItemsError("STORE_UNREADABLE", found.length === 1 ? first.message : `${first.message} The store cannot read ${found.length} documents.`);
@@ -106,7 +107,17 @@ export async function readRecords(store: ItemStore, trackers?: readonly string[]
     if (found === null) throw unknown(tracker);
     docs.set(tracker, found.items);
     for (const doc of found.unreadable ?? []) unreadable.push({ ...doc, tracker });
-    sources.push({ tracker, items: found.items.map((doc) => readItem(doc, { words })), ...(found.ideas === undefined ? {} : { ideas: found.ideas }) });
+    const lost = (found.unreadable ?? []).flatMap(({ doc }) => (doc.startsWith("items/") ? [doc.slice("items/".length)] : []));
+    // Two documents can have one id. Each view reads the first one, and rule D5 of the check reports the other.
+    const items = new Map<string, TrackerItem>();
+    for (const doc of found.items) {
+      const item = readItem(doc, { words });
+      if (!items.has(item.id)) items.set(item.id, item);
+    }
+    sources.push({
+      tracker, items: [...items.values()],
+      ...(found.ideas === undefined ? {} : { ideas: found.ideas }), ...(lost.length === 0 ? {} : { unreadable: lost }),
+    });
     for (const doc of found.goals ?? []) goals.push({ tracker, goal: goalOf(doc, words) });
   }
   const records: StoreRecords = { sources, goals, docs, unreadable };

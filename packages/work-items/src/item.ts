@@ -9,7 +9,7 @@
  */
 import { isRecord } from "@mark1russell7/optional/read";
 import { parkEnd } from "./park.ts";
-import { normalizeStatus, STATUS_WORDS, statusOfWord, wordKey, type Status, type StatusWords } from "./status.ts";
+import { STATUS_WORDS, statusOfWord, wordKey, type Status, type StatusWords } from "./status.ts";
 import { dayOf, refList, text, type Data } from "./text.ts";
 
 /** The priorities. P0 is immediate, P1 is this week, P2 is next, P3 is later. */
@@ -429,6 +429,30 @@ export function depsOf(value: unknown): string[] {
   return refList(value);
 }
 
+/**
+ * This function gives the status of a raw item document, or null for a document with no status or with an unknown word.
+ * A document with no status word can carry the sign `done: true`. A status word always wins.
+ */
+export function statusOfDoc(data: Readonly<Record<string, unknown>>, words: StatusWords = STATUS_WORDS, oldNames = false): Status | null {
+  const word = text(pick(data, "status", oldNames).value);
+  return word === "" ? (data["done"] === true ? "done" : null) : statusOfWord(word, words);
+}
+
+/** This function gives the day of a date, or null for a value that is not a date of the calendar. */
+const realDay = (value: string | null | undefined): string | null => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) && Number.isFinite(Date.parse(value.slice(0, 10))) ? value.slice(0, 10) : null);
+
+/** This function gives the day on which an item was made, or null. */
+export function madeDay(item: Pick<TrackerItem, "created" | "history" | "shipped">): string | null {
+  return realDay(item.created) ?? realDay(item.history[0]?.at) ?? realDay(item.shipped);
+}
+
+/** This function gives the day on which an item closed (done or dropped), or null for an open item. A closed item with no day of its end closed on the day on which it was made. */
+export function closedDay(item: Pick<TrackerItem, "status" | "created" | "history" | "shipped" | "updated">): string | null {
+  if (isOpen(item.status)) return null;
+  const last = [...item.history].reverse().find((entry) => entry.status === item.status);
+  return (item.status === "done" ? realDay(item.shipped) : null) ?? realDay(last?.at) ?? realDay(item.updated) ?? madeDay(item);
+}
+
 /** The options of `readItem`. */
 export interface ReadOptions {
   /** True: also read the old field names of `FIELD_ALIASES`. */
@@ -446,8 +470,7 @@ export function readItem(doc: RawDoc, options: ReadOptions = {}): TrackerItem {
   const old = options.oldNames === true;
   const words = options.words ?? STATUS_WORDS;
   const word = text(pick(data, "status", old).value);
-  // A document with no status word can carry the sign `done: true`. A status word always wins.
-  const status = word === "" && data["done"] === true ? "done" : normalizeStatus(word, words);
+  const status = statusOfDoc(data, words, old) ?? "later";
   // The reader uses one field of each group of names. Each other field stays in `extra`, so that a view can show it.
   const used = new Set<string>([pick(data, "status", old).from ?? "status"]);
   const take = (field: string): unknown => { const found = pick(data, field, old); if (found.from) used.add(found.from); return found.value; };

@@ -293,14 +293,27 @@ export function standingKeyOf(key: string, into: (key: string) => string | undef
   }
 }
 
+/** The merges of the epics of some trackers. */
+export interface Merges {
+  /** This function gives the key of the epic that stands for a key `<tracker>/<id>`. A key with no merge gives itself. */
+  standing(key: string): string;
+  /** This function gives the item, closed when it is an epic that joined another epic. */
+  closed<T extends Pick<TrackerItem, "id" | "status">>(tracker: string, item: T): T;
+}
+
 /**
- * This function gives the reader of the merges of some trackers: it gives the key of the epic that stands for a key `<tracker>/<id>`.
- * A merge into a record that is not an epic of the trackers has no effect, and rule W14 reports it.
+ * This function reads the merges of some trackers. Each view uses it, so an epic that joined another epic is closed in each view.
+ *
+ * - A merge into a record of these trackers that is not an epic has no effect, and rule W14 reports it.
+ * - A merge into a tracker or a document that the caller did not read closes the epic. Its children stay with it.
  */
-export function mergesOf(sources: readonly { readonly tracker: string; readonly items: readonly Pick<TrackerItem, "id" | "extra">[] }[]): (key: string) => string {
+export function mergesOf(sources: readonly { readonly tracker: string; readonly items: readonly Pick<TrackerItem, "id" | "extra">[]; readonly unreadable?: readonly string[] }[]): Merges {
   const into = new Map<string, string>();
   const epics = new Set<string>();
-  for (const { tracker, items } of sources) {
+  const unread = new Set<string>();
+  const trackers = new Set(sources.map((source) => source.tracker));
+  for (const { tracker, items, unreadable = [] } of sources) {
+    for (const id of unreadable) unread.add(`${tracker}/${id}`);
     for (const { id, extra } of items) {
       if (extra["level"] !== "epic") continue;
       const key = `${tracker}/${id}`;
@@ -309,9 +322,19 @@ export function mergesOf(sources: readonly { readonly tracker: string; readonly 
       if (target !== null) into.set(key, target);
     }
   }
-  return (key) => {
-    const end = standingKeyOf(key, (at) => into.get(at));
-    return epics.has(end) ? end : key;
+  const endOf = (key: string): string => standingKeyOf(key, (at) => into.get(at));
+  const known = (key: string): boolean => epics.has(key) || unread.has(key) || !trackers.has(key.slice(0, key.indexOf("/")));
+  return {
+    standing: (key) => {
+      const end = endOf(key);
+      return epics.has(end) ? end : key;
+    },
+    closed: (tracker, item) => {
+      const key = `${tracker}/${item.id}`;
+      if (!into.has(key) || item.status === "done" || item.status === "dropped") return item;
+      const end = endOf(key);
+      return end !== key && known(end) ? { ...item, status: "dropped" } : item;
+    },
   };
 }
 

@@ -9,5 +9,6 @@ export * from "./backlog.ts";
 export * from "./flow.ts";
 export * from "./impact.ts";
 export * from "./items.ts";
+export * from "./links.ts";
 export * from "./store.ts";
 export * from "./tree.ts";

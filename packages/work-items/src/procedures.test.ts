@@ -195,6 +195,15 @@ describe("the telemetry", () => {
     expect(await points()).toContainEqual({ attributes: { [WORK_ITEMS_ATTRIBUTES.method]: "work.items.progress", [WORK_ITEMS_ATTRIBUTES.outcome]: "error", [WORK_ITEMS_ATTRIBUTES.errorType]: "TRACKER_UNKNOWN" }, count: 1 });
   });
 
+  it("gives a warning with the count of the documents that the store cannot read, with no name of a document", async () => {
+    const broken: ItemStore = { reads: [], trackers: () => ["t"], read: () => ({ items: [], unreadable: [{ doc: "goals/private", message: "A private message." }] }) };
+    await call("list", {}, { store: broken });
+    const [record, ...more] = await capture.logRecords();
+    expect(more).toEqual([]);
+    expect(record).toMatchObject({ severityText: "WARN", attributes: { [WORK_ITEMS_ATTRIBUTES.unreadable]: 1 } });
+    expect(JSON.stringify([record?.body, record?.attributes])).not.toContain("private");
+  });
+
   it("gives a warning with the counts when a check finds errors, with no title of an item, and no record for a clean store", async () => {
     await call("check");
     expect(await capture.logRecords()).toEqual([]);

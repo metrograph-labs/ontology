@@ -4,7 +4,7 @@
  *
  * - The unit is the item with its points (`pointsOf`). An epic has no points of its own, so it is not in the flow. An item with no points counts 0 points and 1 item.
  * - The done day of an item is its field `shipped`, or else the last `done` entry of its history, or else its `updated` day.
- *   The made day is `created`, or else the first day of its history. An item with no made day is not in the flow, and `undated` counts it.
+ *   The made day is `created`, or else the first day of its history. `undated` counts an item with no made day. When it is open, it is in the open work of each day.
  * - A day with no work counts 0. The sum of the days is the sum of the items with that day (the tests check it).
  * - The forecast is a flat count. It divides the open work by the mean net pace (done minus made) of the days of the read.
  *   Its band is the 80% interval of that mean, from the moving-block bootstrap of rigor-statistics. It shows no end when the new work is as fast as the done work.
@@ -14,7 +14,7 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { bootstrapMovingBlock, mean } from "@mark1russell7/rigor-statistics";
 import { z } from "zod";
-import { isOpen, type TrackerItem } from "./item.ts";
+import { closedDay, isOpen, madeDay } from "./item.ts";
 import { layerOf, LAYERS, levelOf, pointsOf, type Layer } from "./refs.ts";
 import type { WorkSource } from "./rules.ts";
 
@@ -135,7 +135,6 @@ export interface WorkFlowInput {
 }
 
 const DAY_MS = 86_400_000;
-const DAY = /^\d{4}-\d{2}-\d{2}/;
 
 /** This function gives the count of days from the epoch to a day. */
 const dayNumber = (day: string): number => Math.floor(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) / DAY_MS);
@@ -145,20 +144,6 @@ const dayOfNumber = (number: number): string => new Date(number * DAY_MS).toISOS
 
 /** The last day with a text of 10 characters. A very slow pace gives a later day, and the forecast shows this day. */
 const LAST_DAY = dayNumber("9999-12-31");
-
-const dayOf = (value: string | null | undefined): string | null => (typeof value === "string" && DAY.test(value) && Number.isFinite(Date.parse(value.slice(0, 10))) ? value.slice(0, 10) : null);
-
-/** This function gives the day on which an item was made, or null. */
-export function madeDay(item: TrackerItem): string | null {
-  return dayOf(item.created) ?? dayOf(item.history[0]?.at) ?? dayOf(item.shipped);
-}
-
-/** This function gives the day on which an item closed (done or dropped), or null for an open item. A closed item with no day of its end closed on the day on which it was made. */
-export function closedDay(item: TrackerItem): string | null {
-  if (isOpen(item.status)) return null;
-  const last = [...item.history].reverse().find((entry) => entry.status === item.status);
-  return (item.status === "done" ? dayOf(item.shipped) : null) ?? dayOf(last?.at) ?? dayOf(item.updated) ?? madeDay(item);
-}
 
 interface Flowing {
   readonly made: number;
@@ -219,15 +204,14 @@ export function workFlow(input: WorkFlowInput): WorkFlow {
       seen.add(key);
       const layer = layerOf(item);
       if (!inAreas(item.area) || !inLayers(layer ?? "none")) continue;
+      // An open item with no date is open on each day. It is not in the made work of a day.
       const made = madeDay(item);
-      if (made === null) {
-        undated += 1;
-        continue;
-      }
+      if (made === null) undated += 1;
+      if (made === null && !isOpen(item.status)) continue;
       const points = pointsOf(item);
       if (points !== null) pointed += 1;
       const closed = closedDay(item);
-      flowing.push({ made: dayNumber(made), closed: closed === null ? null : dayNumber(closed), done: item.status === "done", points: points ?? 0, area: item.area, layer: layer ?? "none" });
+      flowing.push({ made: made === null ? Number.NEGATIVE_INFINITY : dayNumber(made), closed: closed === null ? null : dayNumber(closed), done: item.status === "done", points: points ?? 0, area: item.area, layer: layer ?? "none" });
     }
   }
 

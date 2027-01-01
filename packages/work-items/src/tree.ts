@@ -171,10 +171,11 @@ export function pointsSum(items: readonly TrackerItem[]): WorkPoints | null {
 export function workTree(input: WorkTreeInput): WorkTree {
   interface Rec { readonly tracker: string; readonly key: string; readonly item: TrackerItem }
   const records = new Map<string, Rec>();
+  const merges = mergesOf(input.sources);
   for (const source of input.sources) {
     for (const item of source.items) {
       const key = `${source.tracker}/${item.id}`;
-      if (!records.has(key)) records.set(key, { tracker: source.tracker, key, item });
+      if (!records.has(key)) records.set(key, { tracker: source.tracker, key, item: merges.closed(source.tracker, item) });
     }
   }
   const goalTracker = input.goalTracker ?? PRODUCT_GOALS;
@@ -226,13 +227,12 @@ export function workTree(input: WorkTreeInput): WorkTree {
   };
 
   // The epic of each record: a ref of `parent` that names an epic. An epic that joined another epic gives its children to that epic.
-  const stands = mergesOf(input.sources);
   const epicOf = new Map<string, string>();
   for (const rec of records.values()) {
     const parent = parentOf(rec.item);
     if (parent?.kind !== "epic") continue;
     const ref = workRefOf(parent.ref, rec.tracker);
-    const epic = ref === null ? undefined : records.get(stands(ref.key));
+    const epic = ref === null ? undefined : records.get(merges.standing(ref.key));
     if (epic === undefined || levelOf(epic.item) !== "epic" || epic.key === rec.key) continue;
     epicOf.set(rec.key, epic.key);
   }

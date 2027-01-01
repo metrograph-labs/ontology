@@ -1,7 +1,7 @@
 /** The gauge of the parts of an item, and the rule of a done item. This module reads no file. */
 import { isRecord } from "@mark1russell7/optional/read";
-import { partsOf, pick, type ItemPart } from "./item.ts";
-import { STATUS_WORDS, statusOfWord, type StatusWords } from "./status.ts";
+import { partsOf, statusOfDoc, type ItemPart } from "./item.ts";
+import { STATUS_WORDS, type StatusWords } from "./status.ts";
 import { text } from "./text.ts";
 
 /** The name of the group of the parts that name no group, when another part names one. */
@@ -80,12 +80,12 @@ export function partsGauge(all: readonly Pick<ItemPart, "state" | "weight" | "gr
 /**
  * This function gives the problem of an item that is done while a part is not done, or null for a good item.
  *
- * - The input is the raw item document. Each word of done counts, for the status (`statusOfWord`) and for each part (`partStateOf`).
+ * - The input is the raw item document. Each word of done counts, for the status (`statusOfDoc`) and for each part (`partStateOf`).
  * - An item with no parts, or with a status that is not done, has no problem.
  * - The share in the text comes from `partsGauge`: the weights when each part has one, else a count of the parts.
  */
 export function donePartsProblem(data: unknown, words: StatusWords = STATUS_WORDS): string | null {
-  if (!isRecord(data) || statusOfWord(pick(data, "status").value, words) !== "done") return null;
+  if (!isRecord(data) || statusOfDoc(data, words) !== "done") return null;
   const parts = partsOf(data["parts"], words);
   const gauge = partsGauge(parts, text(data["partsUnit"]));
   if (gauge === null || gauge.done === gauge.total) return null;

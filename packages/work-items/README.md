@@ -102,7 +102,7 @@ const store: ItemStore = {
 
 `read` gives null for a tracker that the caller cannot read. Then the answer is the error `TRACKER_UNKNOWN`, not an empty tracker.
 
-A document that the store cannot read goes in the list `unreadable` of the answer of `read`. An answer that needs its tracker is then the error `STORE_UNREADABLE`. `work.items.check` reports each such document, and still checks the others.
+A document that the store cannot read goes in the list `unreadable` of the answer of `read`. An answer that needs its tracker is then the error `STORE_UNREADABLE`. `work.items.tree` reads the whole store, so its output `unreadable` names each such document of the other trackers. `work.items.check` reports each such document, and still checks the others.
 
 ## Procedures
 
@@ -116,7 +116,7 @@ A document that the store cannot read goes in the list `unreadable` of the answe
 | `work.items.forecast` | The work of each day, and the days to the end of the open work. |
 | `work.items.impact` | The hours that one item or epic saves, also with other factors. |
 | `work.items.rank` | The open items that save the most hours. |
-| `work.items.check` | The problems of the documents and of their links. |
+| `work.items.check` | The problems of the documents and of their links. `counted` has the rules that only count. |
 
 Each procedure only reads. The settings give the clock, the local day, the status words, the labels of the areas, and the queues and resources of the impact.
 

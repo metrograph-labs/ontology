@@ -71,7 +71,7 @@ function reasonsOf(extra: Readonly<Record<string, unknown>>, resources: readonly
 
 /** This function gives the records of the graph from the items of each tracker. `resources` has the names of the resources of the store. The parent of a child of a merged epic is the epic that stands. */
 export function impactRecords(sources: readonly WorkSource[], resources: readonly string[] = IMPACT_RESOURCES): ImpactRecord[] {
-  const stands = mergesOf(sources);
+  const merges = mergesOf(sources);
   return sources.flatMap(({ tracker, items }) =>
     items.map((item): ImpactRecord => {
       const parent = parentRefOf(item.extra, tracker);
@@ -79,7 +79,7 @@ export function impactRecords(sources: readonly WorkSource[], resources: readonl
       const reasons = reasonsOf(item.extra, resources);
       return {
         ref: `${tracker}/${item.id}`, tracker, title: item.title, status: item.status, level: levelOf(item),
-        parent: parent === null ? null : stands(parent.key), area: item.area, size: item.size, estimateHours,
+        parent: parent === null ? null : merges.standing(parent.key), area: item.area, size: item.size, estimateHours,
         speeds: speeds.map((edge) => ({ ...edge, why: reasons.get(edge.to) ?? "" })),
       };
     }),
