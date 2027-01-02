@@ -198,14 +198,14 @@ importers:
         specifier: ^0.4.0
         version: 0.4.3(@swc/core@1.16.32)(dependency-cruiser@18.9.1)
       '@mark1russell7/code-shape':
-        specifier: ^0.0.5
-        version: 0.0.5
+        specifier: ^0.1.0
+        version: 0.1.0
       '@mark1russell7/conventions':
         specifier: ^0.74.9
         version: 0.74.15(cb836cf1edc26233e01fb703de051df9)
       '@mark1russell7/cue':
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.0
+        version: 10.0.0
       '@mark1russell7/rigor-mutation':
         specifier: ^0.4.12
         version: 0.4.12(vitest@5.1.2)
@@ -219,8 +219,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.3
       '@mark1russell7/text':
-        specifier: ^0.2.0
-        version: 0.2.1
+        specifier: ^0.3.0
+        version: 0.3.0
       '@stryker-mutator/core':
         specifier: ^10.3.0
         version: 10.3.0(@types/node@26.6.12)
@@ -256,8 +256,8 @@ importers:
         version: 0.9.24(zod@4.6.7)
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.0
+        version: 10.0.0
       '@mark1russell7/quantity':
         specifier: ^0.5.3
         version: 0.5.4(zod@4.6.7)
@@ -302,8 +302,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.0
+        version: 10.0.0
       '@mark1russell7/site-pages':
         specifier: ^0.9.2
         version: 0.9.9
@@ -339,8 +339,8 @@ importers:
         version: 0.2.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.0
+        version: 10.0.0
       '@mark1russell7/otel-ts':
         specifier: ^0.21.5
         version: 0.21.13(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)
@@ -1056,8 +1056,8 @@ packages:
     resolution: {integrity: sha512-z/YDqwiJeAsVWqDOlhBEPninUC7k1veZsQwA0YNGIJ0JW4oywzL9fHAsmUzbCmEc8Ym8/AwJYH/MlhBTQaL/Iw==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/code-shape@0.0.5':
-    resolution: {integrity: sha512-f8J2nxx3089kDoDhfM/pbm+f/XV/sHnKerEENqZkLURGT1Ji16NhbPgr76wcMTZzDJcqrbcTmmqEDOe64J6JBg==}
+  '@mark1russell7/code-shape@0.1.0':
+    resolution: {integrity: sha512-qxjS8B3VVCNiGenjcZCLZ8U3E2SzD7qOSFZq0IfHTrMEhWl2DgxYZYhaev7AvdJUXHwcRdsUW4w4yGkkvv+edQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/coeval@0.38.3':
@@ -1095,8 +1095,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/cue@9.0.0':
-    resolution: {integrity: sha512-9Bqys10J2t6fTEfjmcry8jdlQXQJfDTjLA1MqferLTo/4m7gb/od9GV05cIezusZ8jNBapo7BE3eEVZx0Mp/iA==}
+  '@mark1russell7/cue@10.0.0':
+    resolution: {integrity: sha512-MeCDMvSy0OHz2+bhZGCXkAt4vN6RvnT+sC27fPT720JSEksF5nYl9GaU1bERF0TIz5qBbqPXLbRZ6GSHWdPdHA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1558,6 +1558,10 @@ packages:
 
   '@mark1russell7/text@0.2.1':
     resolution: {integrity: sha512-ct6MZyZMu8jAWH3JRGx63sjQpZUOKxOOSA89kZKAuyslBkJfV1/PUQ9GwoLfd578hJTAVNXuIMpdli1kuIdGkg==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.3.0':
+    resolution: {integrity: sha512-2OHF4nxqeMi5g7t0b32HiIdpwrJcmxlXaLybXMbwLFf+8Ll56UA4Zq/jWl8qWZsL56Oade/VaPPdGuDyQQ7e8A==}
     engines: {node: '>=22.12'}
 
   '@mozilla/readability@0.6.0':
@@ -3953,7 +3957,7 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.4': {}
 
-  '@mark1russell7/code-shape@0.0.5': {}
+  '@mark1russell7/code-shape@0.1.0': {}
 
   '@mark1russell7/coeval@0.38.3(zod@4.6.7)':
     dependencies:
@@ -4114,9 +4118,9 @@ snapshots:
       - async-browser-context
       - page-lifecycle-tracker
 
-  '@mark1russell7/cue@9.0.0':
+  '@mark1russell7/cue@10.0.0':
     dependencies:
-      '@mark1russell7/text': 0.2.1
+      '@mark1russell7/text': 0.3.0
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -4328,6 +4332,8 @@ snapshots:
   '@mark1russell7/text@0.0.6': {}
 
   '@mark1russell7/text@0.2.1': {}
+
+  '@mark1russell7/text@0.3.0': {}
 
   '@mozilla/readability@0.6.0': {}
 
